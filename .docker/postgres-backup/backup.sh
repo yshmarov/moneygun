@@ -29,8 +29,8 @@ retry() {
   delay="${BACKUP_RETRY_DELAY_SECONDS:-10}"
   attempt=1
   while true; do
-    if "$@"; then return 0; fi
-    status=$?
+    # $? after an else-less `if` is always 0, so the status must be read here.
+    if "$@"; then return 0; else status=$?; fi
     [ "$attempt" -ge "$attempts" ] && return "$status"
     log "Command failed (attempt ${attempt}/${attempts}); retrying in ${delay}s: $*"
     sleep "$delay"
