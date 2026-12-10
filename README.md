@@ -8,6 +8,8 @@
 
 Moneygun is deliberately plain Rails: route-based organizations, membership-scoped authorization, and reusable infrastructure without a framework layered over the application.
 
+[Sponsor Moneygun on Whop](https://whop.com/whoptools/sponsor-moneygun/) to help fund maintenance, documentation, and releases.
+
 ## Included
 
 - Route-based multi-tenancy with active/deactivated memberships, viewer access, and owner/admin invariants
