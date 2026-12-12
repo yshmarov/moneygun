@@ -3,6 +3,20 @@
 require "test_helper"
 
 class SessionsControllerTest < ActionDispatch::IntegrationTest
+  test "a user who has not accepted the current terms can still sign out" do
+    user = users(:one)
+    Agreements::Acceptance.where(subject_key: user.to_global_id.to_s).delete_all
+
+    sign_in user
+    delete session_path
+    assert_redirected_to new_session_path
+    assert_empty user.sessions.reload
+
+    sign_in user
+    delete session_path, as: :json
+    assert_response :no_content
+  end
+
   test "new session reloads the full page when reached from a turbo frame" do
     get new_session_path, headers: { "Turbo-Frame" => "modal" }
 

@@ -17,12 +17,14 @@ require "rails/test_help"
 require "factory_bot_rails"
 require "mocha/minitest"
 require "webmock/minitest"
+require "agreements/test_helper"
 
 WebMock.disable_net_connect!(allow_localhost: true)
 
 module ActiveSupport
   class TestCase
     include FactoryBot::Syntax::Methods
+    include Agreements::TestHelper
 
     workers = if ENV["TEST_WORKERS"]
                 ENV.fetch("TEST_WORKERS").to_i
@@ -66,12 +68,6 @@ module ActiveSupport
     def authenticate_sudo(user)
       magic_link = user.magic_links.create!(purpose: :sudo)
       post sudo_path, params: { code: magic_link.code }
-    end
-
-    def accept_agreement(agreement_key, subject:, actor: subject, authority: "self")
-      version = Agreements.current_version(agreement_key)
-      Agreements.accept!(agreement_key, version_id: version.id, subject:, actor:, authority:,
-                                        acceptance_statement: version.acceptance_statement, locale: "en")
     end
 
     def encrypt_cookie_value(name, value)

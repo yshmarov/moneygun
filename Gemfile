@@ -125,7 +125,7 @@ gem "stripe", "~> 20.1"
 
 # business logic
 gem "refer"
-gem "agreements", "~> 0.2.0"
+gem "agreements", "~> 0.5.0"
 gem "noticed"
 
 group :production do
