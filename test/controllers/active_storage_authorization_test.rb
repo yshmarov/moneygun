@@ -8,7 +8,7 @@ class ActiveStorageAuthorizationTest < ActionDispatch::IntegrationTest
     @project = projects(:one)
     @project.document.attach(io: StringIO.new("private"), filename: "private.txt", content_type: "text/plain")
     @blob = @project.document.blob
-    ActiveStorageSafety.update_scan_status!(@blob, "clean")
+    ActiveStorageClamav.update_scan_status!(@blob, "clean")
   end
 
   test "organization member can download a project file" do
@@ -27,6 +27,23 @@ class ActiveStorageAuthorizationTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "a data export is served only to the organization's admins" do
+    export = DataExport.create!(organization: organizations(:one), membership: memberships(:one))
+    export.file.attach(io: StringIO.new("zip"), filename: "export.zip", content_type: "application/zip")
+
+    sign_in users(:one)
+    get rails_blob_path(export.file.blob, disposition: "attachment")
+    assert_response :redirect
+
+    sign_in users(:two)
+    get rails_blob_path(export.file.blob, disposition: "attachment")
+    assert_response :forbidden
+
+    sign_out
+    get rails_blob_path(export.file.blob, disposition: "attachment")
+    assert_response :forbidden
+  end
+
   test "orphan blobs are not downloadable" do
     orphan = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("orphan"), filename: "orphan.txt")
     sign_in users(:one)
@@ -38,7 +55,7 @@ class ActiveStorageAuthorizationTest < ActionDispatch::IntegrationTest
   test "public avatars remain available without a session" do
     user = users(:one)
     user.avatar.attach(io: file_fixture("superails-logo.png").open, filename: "avatar.png", content_type: "image/png")
-    ActiveStorageSafety.update_scan_status!(user.avatar.blob, "clean")
+    ActiveStorageClamav.update_scan_status!(user.avatar.blob, "clean")
 
     get rails_blob_path(user.avatar.blob)
     assert_response :redirect
@@ -57,7 +74,7 @@ class ActiveStorageAuthorizationTest < ActionDispatch::IntegrationTest
       post rails_direct_uploads_path, params: direct_upload_params, as: :json
     end
     assert_response :success
-    assert ActiveStorage::Blob.order(:id).last.metadata[ActiveStorage::DirectUploadAuthorization::OWNER_KEY]
+    assert_equal users(:one).id, ActiveStorage::Blob.order(:id).last.metadata[ActiveStorageAuthorization::UPLOADER_METADATA_KEY]
   end
 
   test "a direct upload belongs only to the session that created it" do

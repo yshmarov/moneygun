@@ -3,8 +3,6 @@
 class User < ApplicationRecord
   class PlatformAdminGranted < StandardError; end
 
-  include ScansForViruses
-  include StripsFileMetadata
   include User::Authentication
   include User::Banning
   include User::MarketingConsent
@@ -24,7 +22,8 @@ class User < ApplicationRecord
     attachable.variant :thumb, resize_to_fit: [256, 256], saver: { keep: :none, quality: 80 }, format: :webp
   end
 
-  scans_attachments_for_viruses :avatar
+  strips_file_metadata :avatar
+  scans_for_viruses :avatar
 
   before_destroy :ensure_no_audit_footprint, prepend: true
   after_save { @preprocess_avatar = attachment_changes["avatar"].present? }

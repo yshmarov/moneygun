@@ -89,6 +89,9 @@ gem "sqids" # for obfuscating IDs
 gem "pagy", "~> 43.8"
 gem "ransack", "~> 6.0"
 gem "active_storage_validations"
+gem "active_storage_authorization"
+gem "active_storage_clamav"
+gem "active_storage_metadata_stripper"
 gem "fx", "~> 0.13.0"
 gem "invisible_captcha", "~> 2.3"
 

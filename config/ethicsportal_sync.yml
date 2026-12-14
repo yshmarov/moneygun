@@ -6,6 +6,9 @@ compare:
   - Dockerfile
   - config/deploy.yml
   - config/initializers/active_storage.rb
+  - config/initializers/active_storage_authorization.rb
+  - config/initializers/active_storage_clamav.rb
+  - config/initializers/active_storage_metadata_stripper.rb
   - config/initializers/filter_parameter_logging.rb
   - config/initializers/good_job.rb
   - config/allgood.rb
@@ -18,17 +21,8 @@ compare:
   - app/models/user.rb
 
 adapt:
-  - app/analyzers/active_storage/analyzer/safe_image_analyzer.rb
-  - app/controllers/concerns/active_storage/virus_scan_guard.rb
-  - app/jobs/virus_scan_job.rb
-  - app/jobs/virus_scan_sweep_job.rb
   - app/jobs/concerns/cron_check_in.rb
-  - app/models/concerns/scans_for_viruses.rb
-  - app/models/concerns/strips_file_metadata.rb
-  - app/services/antivirus_scanner.rb
-  - app/services/file_metadata_stripper.rb
   - app/controllers/concerns/upload_params.rb
-  - config/initializers/active_storage_direct_upload_authorization.rb
   - bin/backup-restore-test
   - .docker/postgres-backup
   - app/controllers/organizations/onboarding

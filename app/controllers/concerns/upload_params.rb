@@ -6,6 +6,8 @@
 module UploadParams
   extend ActiveSupport::Concern
 
+  DIRECT_UPLOAD_MAX_AGE = 1.hour
+
   private
 
   def uploads_only(permitted, record, *keys)
@@ -31,7 +33,7 @@ module UploadParams
     return false unless blob
     return true if record.persisted? && blob.attachments.exists?(record:, name: name.to_s)
 
-    blob.attachments.none? && ActiveStorage::DirectUploadAuthorization.owned_by_current_user?(blob)
+    blob.active_storage_uploaded_by?(Current.user) && blob.created_at >= DIRECT_UPLOAD_MAX_AGE.ago
   rescue ActiveSupport::MessageVerifier::InvalidSignature
     false
   end

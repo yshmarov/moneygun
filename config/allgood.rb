@@ -42,7 +42,7 @@ check "ClamAV virus scanner is installed" do
 end
 
 check "ClamAV signatures were refreshed in the past 25 hours", only: :production do
-  refreshed_at = last_cron_success_at.call("ClamavUpdateJob")
+  refreshed_at = last_cron_success_at.call("ActiveStorageClamav::UpdateSignaturesJob")
   make_sure refreshed_at.present? && refreshed_at.to_time > 25.hours.ago, "ClamAV signatures are stale or missing"
 end
 

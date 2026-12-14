@@ -57,6 +57,18 @@ GEM
     active_link_to (1.1.1)
       actionpack
       addressable
+    active_storage_authorization (1.0.0)
+      activestorage (>= 7.2, < 9)
+      railties (>= 7.2, < 9)
+    active_storage_clamav (1.0.0)
+      activejob (>= 7.2, < 9)
+      activestorage (>= 7.2, < 9)
+      railties (>= 7.2, < 9)
+    active_storage_metadata_stripper (1.0.0)
+      activestorage (>= 7.2, < 9)
+      marcel (>= 1.0)
+      railties (>= 7.2, < 9)
+      ruby-vips (>= 2.1)
     active_storage_validations (4.1.1)
       activejob (>= 7.0.1)
       activemodel (>= 7.0.1)
@@ -638,6 +650,9 @@ PLATFORMS
 DEPENDENCIES
   active_link_to (~> 1.1)
   active_record_doctor!
+  active_storage_authorization
+  active_storage_clamav
+  active_storage_metadata_stripper
   active_storage_validations
   agreements (~> 1.0)
   allgood (~> 0.3.0)

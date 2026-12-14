@@ -46,6 +46,10 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
+    # Tests run without the ClamAV binaries or signature database.
+    setup { ActiveStorageClamav.scanner = ActiveStorageClamav::FakeScanner.new }
+    teardown { ActiveStorageClamav.scanner = nil }
+
     def sign_in(user)
       session_record = user.sessions.create!(user_agent: "test", ip_address: "127.0.0.1")
       host! "example.com" if respond_to?(:host!)

@@ -8,8 +8,6 @@ class Organization < ApplicationRecord
   has_many :data_exports, dependent: :destroy
 
   include Organization::Multitenancy
-  include ScansForViruses
-  include StripsFileMetadata
   include Organization::Transfer
   include Organization::Billing
   include Organization::Logo
@@ -17,7 +15,8 @@ class Organization < ApplicationRecord
   include Organization::Onboarding
   include Auditable
 
-  scans_attachments_for_viruses :logo
+  strips_file_metadata :logo
+  scans_for_viruses :logo
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :website, format: { with: %r{\Ahttps?://.+\z}i }, allow_blank: true

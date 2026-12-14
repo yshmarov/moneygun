@@ -23,8 +23,8 @@ Rails.application.configure do
     purge_data_exports: { cron: "15 3 * * *", class: "DataExport::PurgeJob" },
     purge_unattached_blobs: { cron: "45 3 * * *", class: "ActiveStorage::PurgeUnattachedBlobsJob" },
     purge_soft_deleted_organizations: { cron: "30 4 * * *", class: "Organization::PurgeJob" },
-    sweep_unscanned_uploads: { cron: "10 * * * *", class: "VirusScanSweepJob" },
-    clamav_signature_update: { cron: "0 4 * * *", class: "ClamavUpdateJob" },
+    sweep_unscanned_uploads: { cron: "10 * * * *", class: "ActiveStorageClamav::SweepJob" },
+    clamav_signature_update: { cron: "0 4 * * *", class: "ActiveStorageClamav::UpdateSignaturesJob" },
     capture_pghero_query_stats: { cron: "*/15 * * * *", class: "PgHero::CaptureQueryStatsJob" },
     capture_pghero_space_stats: { cron: "30 5 * * *", class: "PgHero::CaptureSpaceStatsJob" }
   }
@@ -34,12 +34,12 @@ Rails.application.configure do
 
     recently_refreshed = ActiveRecord::Base.connection.select_value(<<~SQL.squish)
       SELECT 1 FROM good_jobs
-      WHERE serialized_params->>'job_class' = 'ClamavUpdateJob'
+      WHERE serialized_params->>'job_class' = 'ActiveStorageClamav::UpdateSignaturesJob'
         AND finished_at > NOW() - INTERVAL '24 hours'
         AND error IS NULL
       LIMIT 1
     SQL
-    ClamavUpdateJob.perform_later if recently_refreshed.blank?
+    ActiveStorageClamav::UpdateSignaturesJob.perform_later if recently_refreshed.blank?
   rescue ActiveRecord::ActiveRecordError => e
     Rails.logger.warn("[ClamAV] boot-time signature seed skipped: #{e.message}")
   end
