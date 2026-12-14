@@ -21,7 +21,7 @@ class User < ApplicationRecord
   has_many :notifications, as: :recipient, class_name: "Noticed::Notification", dependent: :destroy
 
   has_one_attached :avatar do |attachable|
-    attachable.variant :thumb, resize_to_fit: [256, 256], saver: { strip: true, quality: 80 }, format: :webp
+    attachable.variant :thumb, resize_to_fit: [256, 256], saver: { keep: :none, quality: 80 }, format: :webp
   end
 
   scans_attachments_for_viruses :avatar

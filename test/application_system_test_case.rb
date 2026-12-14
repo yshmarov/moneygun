@@ -4,6 +4,23 @@ require "test_helper"
 require "axe-capybara"
 require "axe/dsl"
 
+# Chrome 158 rejects the "*" origin Capybara 3.40 clears on reset!, so every
+# test errors in teardown and cookies leak into the next one. Remove once a
+# release ships teamcapybara/capybara#2867 or #2868.
+module ClearStorageWithoutWildcardOrigin
+  private
+
+  def execute_cdp(cmd, params = {})
+    return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    super("Network.clearBrowserCookies")
+    return unless params[:storageTypes].to_s.include?("local_storage") && Capybara.current_session.server
+
+    super("Storage.clearDataForOrigin", origin: Capybara.current_session.server.base_url, storageTypes: "local_storage")
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend ClearStorageWithoutWildcardOrigin if Gem.loaded_specs["capybara"].version == Gem::Version.new("3.40.0")
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   parallelize(workers: 1)
 

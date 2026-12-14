@@ -7,7 +7,7 @@ module Organization::Logo
 
   included do
     has_one_attached :logo do |attachable|
-      attachable.variant :thumb, resize_to_fit: [256, 256], saver: { strip: true, quality: 80 }, format: :webp
+      attachable.variant :thumb, resize_to_fit: [256, 256], saver: { keep: :none, quality: 80 }, format: :webp
     end
 
     after_save { @preprocess_logo = attachment_changes["logo"].present? }

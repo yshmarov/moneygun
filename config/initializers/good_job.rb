@@ -8,6 +8,7 @@ Rails.application.configure do
   config.good_job.on_thread_error = ->(exception) { Rails.logger.error(exception) }
   config.good_job.execution_mode = ENV.fetch("GOOD_JOB_EXECUTION_MODE", :external).to_sym
   config.good_job.queues = ENV.fetch("GOOD_JOB_QUEUES", "*")
+  config.good_job.dequeue_query_sort = :scheduled_at
   config.good_job.max_threads = ENV.fetch("GOOD_JOB_MAX_THREADS", 5).to_i
   config.good_job.poll_interval = ENV.fetch("GOOD_JOB_POLL_INTERVAL", 10).to_i
   config.good_job.shutdown_timeout = ENV.fetch("GOOD_JOB_SHUTDOWN_TIMEOUT", 25).to_i
