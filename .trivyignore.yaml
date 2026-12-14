@@ -1,0 +1,5 @@
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - .docker/postgres-backup/Dockerfile
+    statement: Runs as root until the hand-built image is rebuilt with USER postgres under a new tag.
