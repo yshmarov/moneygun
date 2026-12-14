@@ -11,7 +11,7 @@ gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record
-gem "pg", "~> 1.1"
+gem "pg", "~> 1.7"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
@@ -47,7 +47,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 2.1"
+gem "image_processing", "~> 2.3"
 gem "ruby-vips", "~> 2.3"
 
 group :development, :test do
@@ -87,9 +87,9 @@ end
 # active record
 gem "sqids" # for obfuscating IDs
 gem "pagy", "~> 43.8"
-gem "ransack", "~> 6.0"
+gem "ransack", "~> 6.1"
 gem "active_storage_validations"
-gem "fx", "~> 0.12.0"
+gem "fx", "~> 0.13.0"
 gem "invisible_captcha", "~> 2.3"
 
 # authentication
@@ -113,7 +113,7 @@ gem "simple_form", "~> 5.4"
 
 # admin
 gem "allgood", "~> 0.3.0"
-gem "avo", "~> 4.4"
+gem "avo", "~> 4.5"
 gem "pghero"
 # feature flags
 gem "flipper-active_record"
@@ -129,7 +129,7 @@ gem "agreements", "~> 0.5.0"
 gem "noticed"
 
 group :production do
-  gem "aws-sdk-s3", "~> 1.241", require: false
+  gem "aws-sdk-s3", "~> 1.247", require: false
 end
 
 gem "browser", "~> 6.2"
@@ -137,6 +137,6 @@ gem "rubyzip"
 
 gem "appsignal"
 
-gem "brakeman", "~> 8.0", group: :development
+gem "brakeman", "~> 8.1", group: :development
 gem "strong_migrations", "~> 2.8" # Catch unsafe migrations before they hit production
-gem "lograge", "~> 0.15.0" # Single-line structured logs for production
+gem "lograge", "~> 0.16.0" # Single-line structured logs for production
