@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Organizations::ProjectsController < Organizations::BaseController
+class Organizations::ProjectManagement::ProjectsController < Organizations::ProjectManagement::BaseController
   allow_api_access :index, scope: "projects:read"
   allow_api_access :show, scope: "projects:read"
   allow_api_access :create, scope: "projects:write", via: :post
@@ -17,44 +17,44 @@ class Organizations::ProjectsController < Organizations::BaseController
 
   before_action :set_project, only: %i[show edit update destroy]
 
-  # GET /organizations/1/projects
+  # GET /organizations/1/project_management/projects
   def index
-    authorize_api Project
+    authorize_api ProjectManagement::Project
     return render_api_index if Current.access_token
 
-    @projects = @organization.projects
+    @projects = @organization.project_management_projects
   end
 
-  # GET /organizations/1/projects/1
+  # GET /organizations/1/project_management/projects/1
   def show
     return unless Current.access_token
 
     audit_metadata_read(@project)
-    render json: Integrations::ProjectRepresentation.call(@project, urls: self)
+    render json: ProjectManagement::ProjectRepresentation.call(@project, urls: self)
   end
 
-  # GET /organizations/1/projects/new
+  # GET /organizations/1/project_management/projects/new
   def new
-    @project = @organization.projects.new
+    @project = @organization.project_management_projects.new
     authorize @project
   end
 
-  # GET /organizations/1/projects/1/edit
+  # GET /organizations/1/project_management/projects/1/edit
   def edit; end
 
-  # POST /organizations/1/projects
+  # POST /organizations/1/project_management/projects
   def create
-    @project = @organization.projects.new(project_params.merge(membership: Current.membership))
+    @project = @organization.project_management_projects.new(project_params.merge(membership: Current.membership))
     authorize_api @project
 
     if @project.save
-      log_project_event("project.created", subject: @project)
-      return render json: Integrations::ProjectRepresentation.call(@project, urls: self), status: :created, location: organization_project_url(@organization, @project) if Current.access_token
+      log_project_event("project_management.project.created", subject: @project)
+      return render json: ProjectManagement::ProjectRepresentation.call(@project, urls: self), status: :created, location: organization_project_management_project_url(@organization, @project) if Current.access_token
 
       respond_to do |format|
         flash[:notice] = t(".success")
-        format.html { redirect_to organization_project_url(@organization, @project) }
-        format.turbo_stream { render turbo_stream: turbo_stream.visit(organization_project_url(@organization, @project)) }
+        format.html { redirect_to organization_project_management_project_url(@organization, @project) }
+        format.turbo_stream { render turbo_stream: turbo_stream.visit(organization_project_management_project_url(@organization, @project)) }
       end
     elsif Current.access_token
       api_validation_failed(@project)
@@ -63,16 +63,16 @@ class Organizations::ProjectsController < Organizations::BaseController
     end
   end
 
-  # PATCH/PUT /organizations/1/projects/1
+  # PATCH/PUT /organizations/1/project_management/projects/1
   def update
     if @project.update(project_params)
-      log_project_event("project.updated", subject: @project, changes: @project.previous_changes.except("updated_at"))
-      return render json: Integrations::ProjectRepresentation.call(@project, urls: self) if Current.access_token
+      log_project_event("project_management.project.updated", subject: @project, changes: @project.previous_changes.except("updated_at"))
+      return render json: ProjectManagement::ProjectRepresentation.call(@project, urls: self) if Current.access_token
 
       respond_to do |format|
         flash[:notice] = t(".success")
-        format.html { redirect_to organization_project_url(@organization, @project) }
-        format.turbo_stream { render turbo_stream: turbo_stream.visit(organization_project_url(@organization, @project)) }
+        format.html { redirect_to organization_project_management_project_url(@organization, @project) }
+        format.turbo_stream { render turbo_stream: turbo_stream.visit(organization_project_management_project_url(@organization, @project)) }
       end
     elsif Current.access_token
       api_validation_failed(@project)
@@ -81,31 +81,31 @@ class Organizations::ProjectsController < Organizations::BaseController
     end
   end
 
-  # DELETE /organizations/1/projects/1
+  # DELETE /organizations/1/project_management/projects/1
   def destroy
     metadata = { project_id: @project.id, project_name: @project.name }
     @project.destroy!
-    log_project_event("project.deleted", **metadata)
+    log_project_event("project_management.project.deleted", **metadata)
     return head :no_content if Current.access_token
 
-    redirect_to organization_projects_url(@organization), notice: t(".success")
+    redirect_to organization_project_management_projects_url(@organization), notice: t(".success")
   end
 
   private
 
   def set_project
-    @project = @organization.projects.find(params.expect(:id))
+    @project = @organization.project_management_projects.find(params.expect(:id))
     authorize_api @project
   end
 
   def render_api_index
     raise Integrations::InvalidRequest unless request.query_parameters.except("cursor", "limit", "format").empty?
 
-    collection = Integrations::Collection.new(@organization.projects.includes(:organization), params, context: "projects:#{Current.access_token.reference}:#{@organization.to_param}")
+    collection = Integrations::Collection.new(@organization.project_management_projects.includes(:organization), params, context: "projects:#{Current.access_token.reference}:#{@organization.to_param}")
     records = collection.records
     audit_metadata_read(records)
-    next_url = organization_projects_url(@organization, cursor: collection.next_cursor, limit: params[:limit], format: :json)
-    render_api_list(records.map { Integrations::ProjectRepresentation.call(it, urls: self) }, collection:, next_url:)
+    next_url = organization_project_management_projects_url(@organization, cursor: collection.next_cursor, limit: params[:limit], format: :json)
+    render_api_list(records.map { ProjectManagement::ProjectRepresentation.call(it, urls: self) }, collection:, next_url:)
   end
 
   def project_params
@@ -134,6 +134,6 @@ class Organizations::ProjectsController < Organizations::BaseController
 
   def log_project_event(action, subject: nil, **metadata)
     AuditLog.log!(organization: @organization, actor: Current.audit_actor, subject: subject,
-                  action: action, actor_kind: Current.audit_actor_kind, mini_app: "projects", metadata: metadata)
+                  action: action, actor_kind: Current.audit_actor_kind, mini_app: "project_management", metadata: metadata)
   end
 end

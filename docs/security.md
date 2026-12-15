@@ -14,7 +14,7 @@ Applications can add actions without editing a central enum:
 AuditLog.log!(
   organization: Current.organization,
   mini_app: "invoicing",
-  action: "invoice.sent",
+  action: "invoicing.invoice.sent",
   actor: Current.membership,
   actor_kind: Current.audit_actor_kind,
   subject: invoice
@@ -24,10 +24,10 @@ AuditLog.log!(
 For routine model updates, include `Auditable` and declare the fields that carry useful business history. The concern records meaningful committed changes and keeps controller code out of the audit path:
 
 ```ruby
-class Project < ApplicationRecord
+class Invoicing::Invoice < ApplicationRecord
   include Auditable
 
-  audits :name, :status
+  audit_changes :number, :status, action: "invoicing.invoice.updated", mini_app: "invoicing"
 end
 ```
 

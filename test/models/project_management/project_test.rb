@@ -4,7 +4,7 @@ require "test_helper"
 
 class ProjectTest < ActiveSupport::TestCase
   test "requires the creator membership to belong to the project organization" do
-    project = Project.new(
+    project = ProjectManagement::Project.new(
       name: "Cross-tenant project",
       organization: organizations(:one),
       membership: memberships(:two)

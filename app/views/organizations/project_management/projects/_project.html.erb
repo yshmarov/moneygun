@@ -1,7 +1,7 @@
 <div id="<%= dom_id project %>" class="flex flex-col gap-4">
   <div>
     <strong class="block font-medium mb-1">
-      <%= Project.human_attribute_name(:name) %>:
+      <%= ProjectManagement::Project.human_attribute_name(:name) %>:
     </strong>
 
     <p><%= project.name %></p>
@@ -10,7 +10,7 @@
   <% if project.description.present? %>
     <div>
       <strong class="block font-medium mb-1">
-        <%= Project.human_attribute_name(:description) %>:
+        <%= ProjectManagement::Project.human_attribute_name(:description) %>:
       </strong>
 
       <p class="whitespace-pre-wrap"><%= project.description %></p>
@@ -19,7 +19,7 @@
 
   <div>
     <strong class="block font-medium mb-1">
-      <%= Project.human_attribute_name(:status) %>:
+      <%= ProjectManagement::Project.human_attribute_name(:status) %>:
     </strong>
 
     <p><%= project.status&.humanize %></p>
@@ -27,7 +27,7 @@
 
   <div>
     <strong class="block font-medium mb-1">
-      <%= Project.human_attribute_name(:priority) %>:
+      <%= ProjectManagement::Project.human_attribute_name(:priority) %>:
     </strong>
 
     <p><%= project.priority&.humanize %></p>
@@ -35,7 +35,7 @@
 
   <div>
     <strong class="block font-medium mb-1">
-      <%= Project.human_attribute_name(:category) %>:
+      <%= ProjectManagement::Project.human_attribute_name(:category) %>:
     </strong>
 
     <p><%= project.category %></p>
@@ -44,7 +44,7 @@
   <% if project.start_date.present? %>
     <div>
       <strong class="block font-medium mb-1">
-        <%= Project.human_attribute_name(:start_date) %>:
+        <%= ProjectManagement::Project.human_attribute_name(:start_date) %>:
       </strong>
 
       <p><%= local_time_tag(project.start_date, format: :short) %></p>
@@ -54,7 +54,7 @@
   <% if project.due_date.present? %>
     <div>
       <strong class="block font-medium mb-1">
-        <%= Project.human_attribute_name(:due_date) %>:
+        <%= ProjectManagement::Project.human_attribute_name(:due_date) %>:
       </strong>
 
       <p><%= local_time_tag(project.due_date, format: :short) %></p>
@@ -64,7 +64,7 @@
   <% if project.scheduled_at.present? %>
     <div>
       <strong class="block font-medium mb-1">
-        <%= Project.human_attribute_name(:scheduled_at) %>:
+        <%= ProjectManagement::Project.human_attribute_name(:scheduled_at) %>:
       </strong>
 
       <p><%= local_time_tag(project.scheduled_at, format: :short) %></p>
@@ -74,7 +74,7 @@
   <% if project.budget.present? %>
     <div>
       <strong class="block font-medium mb-1">
-        <%= Project.human_attribute_name(:budget) %>:
+        <%= ProjectManagement::Project.human_attribute_name(:budget) %>:
       </strong>
 
       <p><%= number_to_currency(project.budget) %></p>
@@ -83,7 +83,7 @@
 
   <div>
     <strong class="block font-medium mb-1">
-      <%= Project.human_attribute_name(:is_active) %>:
+      <%= ProjectManagement::Project.human_attribute_name(:is_active) %>:
     </strong>
 
     <p><%= project.is_active? ? t("shared.boolean.yes") : t("shared.boolean.no") %></p>
@@ -92,7 +92,7 @@
   <% if project.tags.present? %>
     <div>
       <strong class="block font-medium mb-1">
-        <%= Project.human_attribute_name(:tags) %>:
+        <%= ProjectManagement::Project.human_attribute_name(:tags) %>:
       </strong>
 
       <div class="flex flex-wrap gap-2">
@@ -106,7 +106,7 @@
   <% if project.document.attached? %>
     <div>
       <strong class="block font-medium mb-1">
-        <%= Project.human_attribute_name(:document) %>:
+        <%= ProjectManagement::Project.human_attribute_name(:document) %>:
       </strong>
 
       <p>
@@ -118,7 +118,7 @@
   <% if project.attachments.attached? %>
     <div>
       <strong class="block font-medium mb-1">
-        <%= Project.human_attribute_name(:attachments) %>:
+        <%= ProjectManagement::Project.human_attribute_name(:attachments) %>:
       </strong>
 
       <ul class="list-disc list-inside space-y-1">

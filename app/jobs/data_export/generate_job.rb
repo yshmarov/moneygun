@@ -3,6 +3,10 @@
 require "zip"
 
 class DataExport::GenerateJob < ApplicationJob
+  # One per mini-app. Each answers documents (name => data) and each_file, which
+  # yields a path inside the archive and the attachment to put there.
+  MINI_APPS = [ProjectManagement::Export].freeze
+
   discard_on ActiveRecord::RecordNotFound
 
   def perform(data_export)
@@ -22,13 +26,14 @@ class DataExport::GenerateJob < ApplicationJob
   private
 
   def build_zip(path, organization)
+    mini_apps = MINI_APPS.map { it.new(organization) }
     Zip::OutputStream.open(path) do |zip|
       write_json(zip, "organization.json", organization.attributes)
       write_json(zip, "memberships.json", memberships_data(organization))
-      write_json(zip, "projects.json", projects_data(organization))
+      mini_apps.each { |mini_app| mini_app.documents.each { |name, data| write_json(zip, name, data) } }
       write_json(zip, "api_tokens.json", api_tokens_data(organization))
       write_json(zip, "webhooks.json", webhooks_data(organization))
-      write_project_files(zip, organization)
+      mini_apps.each { |mini_app| write_files(zip, mini_app) }
     end
   end
 
@@ -60,19 +65,13 @@ class DataExport::GenerateJob < ApplicationJob
     end
   end
 
-  def projects_data(organization)
-    organization.projects.with_rich_text_body.map do |project|
-      project.attributes.merge("body" => project.body.to_s)
-    end
-  end
+  # Only files the virus scan cleared leave the application.
+  def write_files(zip, mini_app)
+    mini_app.each_file do |name, attachment|
+      next unless ActiveStorageClamav.scan_status(attachment.blob) == "clean"
 
-  def write_project_files(zip, organization)
-    organization.projects.with_attached_document.with_attached_attachments.with_attached_cover_image.with_attached_gallery.find_each do |project|
-      attachments = [project.document.attachment, project.cover_image.attachment].compact + project.attachments.attachments + project.gallery.attachments
-      attachments.select { |attachment| ActiveStorageClamav.scan_status(attachment.blob) == "clean" }.each do |attachment|
-        zip.put_next_entry("projects/#{project.id}/files/#{attachment.id}-#{attachment.filename.sanitized}")
-        attachment.blob.download { |chunk| zip.write(chunk) }
-      end
+      zip.put_next_entry(name)
+      attachment.blob.download { |chunk| zip.write(chunk) }
     end
   end
 end

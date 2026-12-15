@@ -24,10 +24,10 @@ Moneygun is deliberately plain Rails: route-based organizations, membership-scop
 - Per-organization SAML 2.0 SSO with verified domains, enforcement, JIT, signed assertions, and replay protection
 - SCIM 2.0 provisioning with one-time bearer tokens and safe member lifecycle rules
 - Tailwind CSS 4, daisyUI 5, Hotwire, ViewComponent, shared page/shell components, and dark mode
-- Avo, GoodJob, PgHero, Flipper, Noticed, AppSignal, accessibility checks, and production-oriented lint/security checks
+- Avo, GoodJob, PgHero, Flipper, Noticed, AppSignal, a built-in error list, uptime and host alerts, accessibility checks, and production-oriented lint/security checks
 - Kamal deployment, database backups with restore drills, image/configuration scanning, and conservative registry pruning
 - A standalone Hugo one-page website for the main domain, with the Rails application conventionally hosted at `app.<domain>`
-- `Project`, an example mini-app demonstrating tenant ownership, rich forms, files, policies, and audit events
+- `ProjectManagement`, an example mini-app: a namespaced, switchable, removable module with tenant ownership, rich forms, files, policies, audit events, an API and webhooks
 
 Moneygun contains no product-specific business domain. The example module is intended to be replaced.
 
