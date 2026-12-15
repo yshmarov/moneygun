@@ -2,9 +2,17 @@
 
 <div class="mx-auto w-full max-w-md text-center space-y-6">
   <h1 class="text-2xl font-bold"><%= t("users.sudo.new.title") %></h1>
-  <p class="text-base-content/60"><%= t(@two_factor ? "users.sudo.new.two_factor_instructions" : "users.sudo.new.email_instructions") %></p>
+  <p class="text-base-content/60 break-words">
+    <% if @two_factor %>
+      <%= t("users.sudo.new.two_factor_instructions_html", email: tag.strong(current_user.email, class: "break-all")) %>
+    <% else %>
+      <%= t("users.sudo.new.email_instructions_html", email: tag.strong(current_user.email, class: "break-all")) %>
+    <% end %>
+  </p>
 
   <%= form_with url: sudo_path, class: "space-y-4" do |form| %>
+    <%# Names the account, so a password manager offers the code of the right one. %>
+    <%= hidden_field_tag :username, current_user.email, autocomplete: "username" if @two_factor %>
     <%= form.text_field :code, required: true, autofocus: true, inputmode: "numeric", autocomplete: "one-time-code", class: "input input-bordered w-full text-center" %>
     <%= form.button t("users.sudo.new.submit"), class: "btn btn-primary w-full" %>
   <% end %>

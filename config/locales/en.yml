@@ -791,11 +791,11 @@ en:
     sudo:
       invalid_code: That code did not match.
       new:
-        email_instructions: Enter the code sent to your email address.
+        email_instructions_html: Enter the code sent to %{email}.
         resend: Send a new code
         submit: Confirm
         title: Confirm it is you
-        two_factor_instructions: Enter the code from your authenticator app.
+        two_factor_instructions_html: Enter the code from your authenticator app for %{email}.
       rate_limited: Too many attempts. Try again later.
       reasons:
         delete_account: You are about to delete your account.

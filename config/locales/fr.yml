@@ -304,6 +304,10 @@ fr:
         referrals_description: Amis qui ont rejoint en utilisant votre lien.
         subtitle: Partagez votre lien de parrainage unique et gagnez des récompenses lorsque vos amis s'inscrivent et effectuent leur premier achat.
         title: Programme D'affiliation
+    sudo:
+      new:
+        email_instructions_html: Saisissez le code envoyé à %{email}.
+        two_factor_instructions_html: Saisissez le code de votre application d'authentification pour %{email}.
     two_factor:
       edit:
         required_by: L'authentification à deux facteurs ne peut pas être désactivée tant qu'elle est exigée par %{organizations}.
