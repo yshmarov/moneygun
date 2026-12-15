@@ -5,7 +5,7 @@
 Moneygun uses **route-based multi-tenancy** where resources are scoped under organizations:
 
 ```
-/organizations/:organization_id/projects/:id
+/organizations/:organization_id/project_management/projects/:id
 /organizations/:organization_id/memberships/:id
 ```
 
@@ -30,10 +30,10 @@ Current.organizations  # All organizations the user belongs to
 
 ```ruby
 # Correct
-Current.organization.projects
+Current.organization.project_management_projects
 
 # Incorrect - exposes data across tenants
-Project.all
+ProjectManagement::Project.all
 ```
 
 ## Core Models
@@ -62,9 +62,9 @@ Join table connecting User and Organization.
 - Cannot remove last admin or owner
 - Retains deactivated members so ownership and audit history remain resolvable
 
-### Project
+### ProjectManagement::Project
 
-Example organization-scoped resource demonstrating the pattern.
+The record of the example mini-app. Product features live in modules like `ProjectManagement`: see [Mini-app pattern](mini-app-pattern.md).
 
 - Belongs to organization
 - Belongs to membership (creator)
@@ -75,10 +75,10 @@ Example organization-scoped resource demonstrating the pattern.
 Organization-scoped controllers inherit from `Organizations::BaseController`:
 
 ```ruby
-class Organizations::ProjectsController < Organizations::BaseController
+class Organizations::InvoicesController < Organizations::BaseController
   def index
-    authorize Project
-    @projects = @organization.projects
+    authorize Invoice
+    @invoices = @organization.invoices
   end
 end
 ```
@@ -114,6 +114,7 @@ Routes are split into separate files in `config/routes/`:
 
 - `users.rb` - User account routes
 - `organizations.rb` - Organization-scoped resources
+- `project_management.rb` - The example mini-app, drawn inside an organization
 - `admin.rb` - Admin panel routes
 - `sso.rb` - SAML discovery and callback routes
 - `scim.rb` - Token-authenticated SCIM endpoints
@@ -123,7 +124,7 @@ Routes are split into separate files in `config/routes/`:
 Associate organization-scoped resources with `membership` (not `user`):
 
 ```ruby
-class Project < ApplicationRecord
+class Invoice < ApplicationRecord
   belongs_to :organization
   belongs_to :membership  # Creator
 end

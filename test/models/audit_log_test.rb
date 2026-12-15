@@ -29,6 +29,17 @@ class AuditLogTest < ActiveSupport::TestCase
     end
   end
 
+  test "an entry written before its subject's class was renamed still finds the record" do
+    project = project_management_projects(:one)
+    log = AuditLog.log!(organization: organizations(:one), subject: project, action: "project_management.project.updated", actor_kind: "system")
+    renamed = AuditLog.create!(log.attributes.except("id").merge("subject_type" => "Project"))
+
+    assert_equal "ProjectManagement::Project", log.subject_type
+    assert_equal project, AuditLog.find(renamed.id).subject
+    assert_equal [project, project], AuditLog.where(id: [log.id, renamed.id]).includes(:subject).map(&:subject)
+    assert_equal(%w[project project], [log, renamed].map { Integrations::AuditLogRepresentation.call(it)[:subject][:type] })
+  end
+
   test "membership removal nullifies the actor while preserving its snapshot" do
     membership = organizations(:one).memberships.create!(user: users(:unassociated))
     log = AuditLog.log!(organization: membership.organization, actor: membership, action: "project.archived", actor_kind: "member")
