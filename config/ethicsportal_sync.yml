@@ -1,5 +1,5 @@
 source_repository: https://github.com/yshmarov/ethicsportal.eu.git
-last_reviewed_revision: 4ef73f57e341098cc6819ad7194f184deff4fdc7
+last_reviewed_revision: 7dd577c247a8168fd2daff58fe2356ac8e4681f4
 
 compare:
   - Gemfile

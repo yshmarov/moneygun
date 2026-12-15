@@ -30,6 +30,33 @@ The October 2026 review is the reference example. Moneygun adopted the runtime a
 
 That review deliberately excluded EthicsPortal's per-blob evidence encryption and cross-region evidence mirror. They are coupled to reporter evidence, a maintained fork of `active_storage_encryption`, and an application-specific storage topology. Moneygun still protects its generic uploads with authorization, short-lived URLs, malware scanning, metadata removal, non-cacheable private responses, and encrypted database backups. Revisit the exclusion when the encryption package has a stable upstream release and a generic direct-upload ownership contract.
 
+The December 2026 review covered EthicsPortal through `7dd577c24`, one pull request per area:
+
+- **Account security:** organizations can require two-factor authentication, sudo is asked before the action, sessions end for banned accounts, and email-change codes have a guess limit. Mail goes out in the reader's language, and a deleted organization's files and exports stop being served.
+- **Enterprise identity:** SAML assertions are bound to Moneygun's own AuthnRequest. Emailed-code sessions end once SSO is enforced, and SCIM deprovisioning and reactivation are safer.
+- **Runtime:** client headers and malformed requests no longer cause 500s. Production gets a query timeout and an honest container-aware health check. The container gets more memory and journald logging, and mail to reserved test domains is stopped.
+- **CI and tests:** workflows run with read-only tokens, Turbo-settled system tests and a no-sleep rule. New migrations are replayed before deploy, and fewer Actions minutes are spent.
+- **Forms and accessibility:** hints and errors are linked to their fields, groups are labelled, borders reach 3:1 contrast, stacks use gap, and the app is on daisyUI 5.8.3.
+- **Admin panel:** PgHero 4 query stats work and old stats are pruned. Flipper groups reach their actors, and Avo search and actions behave correctly.
+- **Billing and the rest:** past-due renewals keep access while Stripe retries, checkout accepts only configured active prices, and the billing button is named after invoices. Data exports handle non-Latin organization names, Gemfile.lock carries checksums, and Trusted Types violations are sampled in report-only mode before any enforcement.
+
+That review declined EthicsPortal's change that lets a verified domain's IdP sign in any existing account at that domain: it contradicts the rule that a tenant IdP never silently adopts a pre-existing global user.
+
+These were left open, because each needs a new dependency or a product decision:
+
+- recording errors in the app's own database (`solid_errors`);
+- the extracted `mock_saml_idp` gem;
+- the paid Avo authorization, menu and advanced-search plugins;
+- Lefthook;
+- campaign-source tracking on new users;
+- a welcome email;
+- a terms banner instead of a lockout;
+- an alert when the uptime monitor stops calling;
+- host-level crash and load alerts;
+- Stripe plans defined by lookup key with a setup task;
+- reverse-charge VAT pricing at checkout;
+- a project-specific threat model in SECURITY.md.
+
 Never merge the EthicsPortal branch into Moneygun or copy an entire directory. The repositories have different products, schemas, routes, translations, and deployment identities. Copying is appropriate only for self-contained files that are genuinely identical; otherwise adapt and test the behavior.
 
 Run the audit against a committed EthicsPortal revision. If the source checkout is dirty, the command reports that fact; do not copy those working-tree files. Review `git show <revision>:<path>` or a clean worktree so the recorded SHA is reproducible.
