@@ -6,7 +6,7 @@ class Avo::Resources::Organization < Avo::BaseResource
   }
   self.attachments = [:logo]
   self.search = {
-    query: -> { query.ransack(id_eq: params[:q], name_cont: params[:q], m: "or").result(distinct: false) },
+    query: -> { query.ransack(id_eq: q, name_i_cont: q, m: "or").result(distinct: false) },
     item: lambda {
       {
         title: [record.id, record.name].join(" ")
