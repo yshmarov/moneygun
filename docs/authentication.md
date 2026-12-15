@@ -25,4 +25,4 @@ Changing an email address requires sudo authentication and a code delivered to t
 
 ## SSO enforcement
 
-When an enabled SAML connection enforces a verified email domain, email-code sign-in for that domain is refused and the visitor is sent through SSO discovery. See [Enterprise identity](enterprise-identity.md).
+When an enabled SAML connection enforces a verified email domain, email-code sign-in for that domain is refused, every existing emailed-code session for it ends on its next request, and the visitor is sent through SSO discovery. See [Enterprise identity](enterprise-identity.md).
