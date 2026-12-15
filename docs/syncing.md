@@ -46,7 +46,7 @@ The integrations were ported afterwards from the same revision, in three pull re
 
 The rest of that review followed in December 2026:
 
-- **Mini-app boundary:** the example projects feature became the `Planner` module, which shows the pattern and can be removed in one go ([mini-app-pattern.md](mini-app-pattern.md)).
+- **Mini-app boundary:** the example projects feature became the `ProjectManagement` module, which shows the pattern and can be removed in one go ([mini-app-pattern.md](mini-app-pattern.md)).
 - **Watching production:** errors are recorded in the app's own database, the operator is emailed about new errors and an uptime monitor that stopped calling, and the host itself can report crashes and load to a webhook or by email ([deployment.md](deployment.md)).
 - **New accounts:** campaign source and a welcome email for people who sign up on their own ([authentication.md](authentication.md)).
 - **Agreements:** only the first acceptance is enforced; a newer version is offered in a banner ([agreements.md](agreements.md)).
