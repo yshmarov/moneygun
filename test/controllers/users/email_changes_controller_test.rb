@@ -13,6 +13,20 @@ class Users::EmailChangesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_sudo_path
   end
 
+  test "the confirmation page renders its code field" do
+    magic_link = @user.send_magic_link(for: :email_change, new_email: "newemail@example.com")
+    verifier = Rails.application.message_verifier(:pending_email_change)
+    cookies[:pending_email_change_token] = encrypt_cookie_value(
+      :pending_email_change_token,
+      verifier.generate(magic_link.new_email, expires_at: magic_link.expires_at)
+    )
+
+    get user_email_change_path
+
+    assert_response :success
+    assert_select "input[name=code][autocomplete=one-time-code][inputmode=numeric][maxlength='6']"
+  end
+
   test "valid new email sends a scoped code" do
     authenticate_sudo(@user)
 
