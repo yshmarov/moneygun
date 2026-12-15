@@ -3,6 +3,9 @@
 class Session < ApplicationRecord
   TOUCH_LAST_SEEN_INTERVAL = 15.minutes
   IDLE_TIMEOUT = 14.days
+  # Activity alone must not keep a session open: a stolen cookie in daily use
+  # would otherwise never end.
+  MAX_LIFETIME = 90.days
 
   belongs_to :user
 
@@ -16,7 +19,7 @@ class Session < ApplicationRecord
 
   before_create :generate_token
 
-  scope :expired, -> { where("COALESCE(last_seen_at, created_at) < ?", IDLE_TIMEOUT.ago) }
+  scope :expired, -> { where("COALESCE(last_seen_at, created_at) < ?", IDLE_TIMEOUT.ago).or(where(created_at: ...MAX_LIFETIME.ago)) }
 
   def self.cleanup
     expired.delete_all
@@ -53,7 +56,11 @@ class Session < ApplicationRecord
   end
 
   def expired?
-    (last_seen_at || created_at) < IDLE_TIMEOUT.ago
+    (last_seen_at || created_at) < IDLE_TIMEOUT.ago || created_at < MAX_LIFETIME.ago
+  end
+
+  def cookie_expires_at
+    [IDLE_TIMEOUT.from_now, created_at + MAX_LIFETIME].min
   end
 
   def browser

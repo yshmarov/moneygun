@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -864,11 +864,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
       $function$
   SQL
 
-  create_trigger :audit_logs_append_only_update, sql_definition: <<-SQL
-      CREATE TRIGGER audit_logs_append_only_update BEFORE UPDATE ON public.audit_logs FOR EACH ROW EXECUTE FUNCTION audit_logs_block_update()
-  SQL
-
   create_trigger :audit_logs_append_only_truncate, sql_definition: <<-SQL
       CREATE TRIGGER audit_logs_append_only_truncate BEFORE TRUNCATE ON public.audit_logs FOR EACH STATEMENT EXECUTE FUNCTION audit_logs_block_truncate()
+  SQL
+
+  create_trigger :audit_logs_append_only_update, sql_definition: <<-SQL
+      CREATE TRIGGER audit_logs_append_only_update BEFORE UPDATE ON public.audit_logs FOR EACH ROW EXECUTE FUNCTION audit_logs_block_update()
   SQL
 end

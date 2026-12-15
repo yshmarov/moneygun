@@ -204,6 +204,10 @@ fr:
       body: L'adresse e-mail de connexion de votre compte Moneygun, %{previous_email}, a été remplacée par %{new_email}. Les codes et les notifications sont désormais envoyés à la nouvelle adresse.
       not_you: Si vous n'êtes pas à l'origine de cette modification, répondez immédiatement à cet e-mail afin que nous puissions sécuriser votre compte.
       subject: L'adresse e-mail de connexion à Moneygun a été modifiée
+    two_factor_disabled:
+      body: L'authentification à deux facteurs a été désactivée pour votre compte Moneygun. La connexion ne demande plus de code de votre application d'authentification.
+      not_you: Si vous n'êtes pas à l'origine de cette modification, répondez immédiatement à cet e-mail afin que nous puissions sécuriser votre compte.
+      subject: L'authentification à deux facteurs a été désactivée pour votre compte Moneygun
   users:
     identities:
       destroy:

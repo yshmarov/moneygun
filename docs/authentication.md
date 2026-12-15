@@ -5,11 +5,11 @@ Moneygun uses passwordless email codes backed by first-party `Session` and `Magi
 ## Sign-in flow
 
 1. A visitor submits an email address.
-2. Moneygun creates a six-digit, 15-minute `MagicLink` code and emails it.
+2. Moneygun creates a six-digit, 15-minute `MagicLink` code and emails it. The code is stored with deterministic Active Record Encryption, so a database copy holds no usable code.
 3. Consuming the latest valid code verifies the address and creates a database-backed session.
 4. If TOTP is enabled, a five-minute pending token moves the visitor through the second-factor screen before a session is created.
 
-Responses do not reveal whether an address already exists. Session cookies are HTTP-only and SameSite=Lax, and sessions expire after 14 days of inactivity.
+Responses do not reveal whether an address already exists. Session cookies are HTTP-only and SameSite=Lax, and sessions expire after 14 days of inactivity and at the latest 90 days after sign-in.
 
 ## Sensitive actions
 
@@ -17,7 +17,7 @@ Responses do not reveal whether an address already exists. Session cookies are H
 
 ## Two-factor authentication
 
-`User::TwoFactor` supports standard six-digit TOTP plus ten one-time backup codes. Secrets and backup codes use Active Record Encryption with purpose-separated keys derived from the application's secret key base. A backup code is atomically removed when used.
+`User::TwoFactor` supports standard six-digit TOTP plus ten one-time backup codes. Secrets and backup codes use Active Record Encryption with purpose-separated keys derived from the application's secret key base. A backup code is atomically removed when used. Turning two-factor authentication off emails the account's address.
 
 ## Email changes and sessions
 

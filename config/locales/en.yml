@@ -645,6 +645,10 @@ en:
       body: The sign-in email for your Moneygun account was changed from %{previous_email} to %{new_email}. Codes and notifications now go to the new address.
       not_you: If you did not make this change, reply to this email immediately so we can secure your account.
       subject: Your Moneygun sign-in email was changed
+    two_factor_disabled:
+      body: Two-factor authentication was turned off for your Moneygun account. Signing in no longer asks for a code from your authenticator app.
+      not_you: If you did not make this change, reply to this email immediately so we can secure your account.
+      subject: Two-factor authentication was turned off for your Moneygun account
   users:
     closed_account_name: Closed account
     edit:
