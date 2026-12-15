@@ -1,7 +1,16 @@
 # frozen_string_literal: true
 
+# SCIM 2.0 /Users endpoint, scoped to the organization resolved from the bearer
+# token (see config/initializers/scimitar.rb). A SCIM User maps to a Membership,
+# so deprovisioning runs the same guards, notifications and audit trail as
+# removing a member in the app.
 module Scim
   class UsersController < Scimitar::ActiveRecordBackedResourcesController
+    # Bound provisioning throughput per SCIM connection so a leaked or misbehaving
+    # IdP token can't hammer the endpoint. The ceiling is generous enough for a
+    # legitimate initial-sync burst; keyed by the bearer token (not IP) because a
+    # single IdP fans out across many egress addresses. Digested to keep the raw
+    # secret out of cache keys.
     rate_limit to: 300, within: 1.minute,
                by: -> { Digest::SHA256.hexdigest(request.authorization.to_s) },
                with: lambda {
