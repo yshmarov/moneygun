@@ -23,6 +23,10 @@ Responses do not reveal whether an address already exists. Session cookies are H
 
 Changing an email address requires sudo authentication and a code delivered to the new address. Successful verification revokes every other active session.
 
+## Disposable email addresses
+
+New and changed addresses are checked against the `nondisposable` list, which a monthly job refreshes. Saved accounts are never re-checked, so an address whose domain joins the list later can still sign in and still be banned, and a domain an organization has verified for SSO is never treated as disposable. The refresh raises, and so reaches AppSignal, when it fails or when the new list blocks a domain that active members use; add such a domain to `excluded_domains` in `config/initializers/nondisposable.rb`.
+
 ## SSO enforcement
 
 When an enabled SAML connection enforces a verified email domain, email-code sign-in for that domain is refused and the visitor is sent through SSO discovery. See [Enterprise identity](enterprise-identity.md).

@@ -19,6 +19,14 @@ class UserTest < ActiveSupport::TestCase
     assert_not users(:two).update(email: "moved@superails.com")
   end
 
+  test "a domain an organization verified for SSO is never treated as disposable" do
+    Nondisposable::DisposableDomain.stubs(:disposable?).returns(true)
+    create_sso_connection(organizations(:one))
+
+    assert_predicate User.new(email: "alice@acme.com"), :valid?
+    assert_not User.new(email: "alice@other-domain.test").valid?
+  end
+
   test "platform admin access requires two-factor authentication" do
     user = users(:one)
 

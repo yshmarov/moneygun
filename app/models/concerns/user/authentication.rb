@@ -11,7 +11,9 @@ module User::Authentication
     validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }
     # Only a new or changing address: the upstream list grows monthly, and an
     # account whose domain joins it must still sign in and still be bannable.
-    validates :email, nondisposable: true, if: :will_save_change_to_email?
+    # A domain an organization proved it owns over DNS is no throwaway,
+    # whatever the list says.
+    validates :email, nondisposable: true, if: :will_save_change_to_email?, unless: :verified_sso_domain_email?
     validate :reject_blocked_email_tlds
 
     normalizes :email, with: ->(value) { value.strip.downcase.presence }
@@ -46,6 +48,10 @@ module User::Authentication
   end
 
   private
+
+  def verified_sso_domain_email?
+    SsoDomain.verified.exists?(domain: SsoConnection.domain_for(email))
+  end
 
   def deliver_magic_link(magic_link)
     case magic_link.purpose
