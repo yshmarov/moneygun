@@ -36,7 +36,8 @@ class DataExport < ApplicationRecord
   end
 
   def filename
-    "#{organization.name.parameterize}-data-export-#{created_at.to_date.iso8601}.zip"
+    # parameterize drops Cyrillic, Greek and other non-Latin letters entirely.
+    "#{organization.name.parameterize.presence || 'organization'}-data-export-#{created_at.to_date.iso8601}.zip"
   end
 
   def log_downloaded!(by:)
