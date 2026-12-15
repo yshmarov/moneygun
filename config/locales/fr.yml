@@ -48,7 +48,30 @@ fr:
       not_saved:
         one: "%{count} erreur a empêché ce %{resource} d'être enregistré :"
         other: "%{count} erreurs ont empêché ce %{resource} d'être enregistré :"
+  magic_link_mailer:
+    email_change_verification:
+      expires_in: Ce code sera valable %{time}.
+      greeting: Bonjour !
+      instruction: 'Saisissez ce code de vérification pour confirmer votre nouvelle adresse e-mail :'
+      subject: Votre code est %{code}
+    sign_in_instructions:
+      expires_in: Ce code sera valable %{time}.
+      greeting: Bonjour !
+      host_notice: Ne saisissez ce code que sur %{host}.
+      instruction: 'Votre code de vérification Moneygun est :'
+      subject: "%{code} est votre code de vérification Moneygun"
+    sudo_code:
+      expires_in: Ce code sera valable %{time}.
+      greeting: Bonjour !
+      instruction: 'Pour confirmer une modification sensible de votre compte, saisissez ce code :'
+      subject: "%{code} est votre code de confirmation Moneygun"
   membership_mailer:
+    invitation:
+      action: Voir l'invitation
+      body: Vous avez été invité à rejoindre %{organization_name}.
+      expires_in: Cette invitation expire dans %{time}.
+      greeting: Bonjour !
+      subject: Invitation à rejoindre %{organization_name}
     invitation_email:
       body: |
         %{invitor_email} vous a invité à rejoindre %{organization_name} !
@@ -82,6 +105,11 @@ fr:
       request_rejected_notifier:
         notification:
           message: Votre demande d'adhésion a été refusée pour %{organization_name}
+  organization_mailer:
+    ownership_transferred:
+      greeting: Bonjour,
+      message: Vous êtes désormais propriétaire de %{organization_name}.
+      subject: Vous êtes désormais propriétaire de %{organization_name}
   organizations:
     dashboard:
       index:

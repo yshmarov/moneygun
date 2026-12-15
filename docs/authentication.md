@@ -27,6 +27,10 @@ Changing an email address requires sudo authentication and a code delivered to t
 
 New and changed addresses are checked against the `nondisposable` list, which a monthly job refreshes. Saved accounts are never re-checked, so an address whose domain joins the list later can still sign in and still be banned, and a domain an organization has verified for SSO is never treated as disposable. The refresh raises, and so reaches AppSignal, when it fails or when the new list blocks a domain that active members use; add such a domain to `excluded_domains` in `config/initializers/nondisposable.rb`.
 
+## Language of emails
+
+Every email is written in its reader's language, never the language of the request or job that sent it. `MailLocale.resolve` takes the first of these that Moneygun is translated into: the language the reader chose (`users.locale`), the language they asked in (sign-in, confirmation and email-change codes, which they requested themselves), then English. A signed-in user's detected browser language is saved on their first request for exactly this reason. Mailers name their reader with `Mailer.with(recipient: user_or_invitation)`, and `ApplicationMailer` asks that recipient for `mail_locale`; an invitee without an account is represented by the invitation.
+
 ## SSO enforcement
 
 When an enabled SAML connection enforces a verified email domain, email-code sign-in for that domain is refused and the visitor is sent through SSO discovery. See [Enterprise identity](enterprise-identity.md).

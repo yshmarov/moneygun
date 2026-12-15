@@ -54,10 +54,13 @@ module User::Authentication
   end
 
   def deliver_magic_link(magic_link)
+    # The reader just asked for this code, so the request's language is theirs.
+    mailer = MagicLinkMailer.with(recipient: self, requested_in: I18n.locale)
+
     case magic_link.purpose
-    when "email_change" then MagicLinkMailer.email_change_verification(magic_link).deliver_later
-    when "sudo" then MagicLinkMailer.sudo_code(magic_link).deliver_later
-    else MagicLinkMailer.sign_in_instructions(magic_link).deliver_later
+    when "email_change" then mailer.email_change_verification(magic_link).deliver_later
+    when "sudo" then mailer.sudo_code(magic_link).deliver_later
+    else mailer.sign_in_instructions(magic_link).deliver_later
     end
   end
 

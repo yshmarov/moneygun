@@ -50,17 +50,15 @@ module Translation
     locale.is_a?(String) && locale.present? && I18n.available_locales.include?(locale.to_sym)
   end
 
-  # Only persist locale when the user made an explicit choice (URL param, cookie, or DB).
-  # Accept-Language detection is transient — re-evaluated each request so it stays
-  # in sync with the browser's language setting without locking users into a cookie.
+  # A visitor's browser language is re-read on each request rather than cookied,
+  # so it stays in sync with the browser. A signed-in user's is saved once, because
+  # mail sent to them outside their own requests has nothing else to go by.
   def persist_locale(locale)
     explicit_choice = params[:locale].present? || current_user&.locale.present? || cookies[:locale].present?
-    return unless explicit_choice
-
-    cookies[:locale] = { value: locale.to_s, expires: 1.year.from_now, httponly: true, same_site: :lax }
+    cookies[:locale] = { value: locale.to_s, expires: 1.year.from_now, httponly: true, same_site: :lax } if explicit_choice
 
     return unless user_signed_in? && current_user.locale.to_s != locale.to_s
 
-    current_user.update(locale: locale)
+    current_user.update(locale: locale) if explicit_choice || locale_from_accept_language
   end
 end

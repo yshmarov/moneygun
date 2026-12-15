@@ -43,6 +43,10 @@ class User < ApplicationRecord
     []
   end
 
+  def mail_locale(requested_in: nil)
+    MailLocale.resolve(saved: locale, requested_in: requested_in)
+  end
+
   def unseen_notifications_count
     @unseen_notifications_count ||= notifications.unseen.count
   end

@@ -27,7 +27,7 @@ module Organization::Transfer
       )
     end
 
-    OrganizationMailer.ownership_transferred(new_owner, self).deliver_later
+    OrganizationMailer.with(recipient: new_owner).ownership_transferred(new_owner, self).deliver_later
   end
 
   def owner?(user)

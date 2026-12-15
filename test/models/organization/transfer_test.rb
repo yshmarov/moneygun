@@ -37,7 +37,9 @@ class OrganizationTransferTest < ActiveSupport::TestCase
     new_owner = users(:two)
     organization.memberships.create!(user: new_owner, role: "member")
     delivery = mock
-    OrganizationMailer.stubs(:ownership_transferred).returns(delivery)
+    mailer = mock
+    OrganizationMailer.stubs(:with).returns(mailer)
+    mailer.stubs(:ownership_transferred).returns(delivery)
     delivery.stubs(:deliver_later).raises("queue unavailable")
 
     error = assert_raises(RuntimeError) do
