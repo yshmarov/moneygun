@@ -6,6 +6,10 @@ class MagicLink < ApplicationRecord
 
   belongs_to :user
 
+  # A copy of the database (a backup, a dump) must not hold codes that sign
+  # someone in. Deterministic so consume can still look a code up.
+  encrypts :code, deterministic: true
+
   enum :purpose, %w[sign_in sign_up email_change sudo].index_by(&:itself), prefix: :for, default: :sign_in
 
   SIGN_IN_PURPOSES = %w[sign_in sign_up].freeze
