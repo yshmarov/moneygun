@@ -16,7 +16,10 @@ Rails.application.configure do
   config.action_controller.perform_caching = true
 
   # Cache assets for far-future expiry since they are all digest stamped.
-  config.public_file_server.headers = { "cache-control" => "public, max-age=#{1.year.to_i}" }
+  config.public_file_server.headers = {
+    "cache-control" => "public, max-age=#{1.year.to_i}",
+    "x-content-type-options" => "nosniff"
+  }
 
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
@@ -89,6 +92,10 @@ Rails.application.configure do
   # CUSTOM
   routes.default_url_options = {host: ENV.fetch("HOST", "example.com")}
   config.action_mailer.default_url_options = {host: ENV.fetch("HOST", "example.com"), protocol: "https"}
+  # Never mail reserved test domains (example.com, .test, ...): seeded and demo
+  # users would bounce and cost the sending domain its reputation. Production
+  # only: development and test deliver to example.com fixtures on purpose.
+  config.action_mailer.interceptors = %w[ReservedDomainInterceptor]
   # config.action_mailer.delivery_method = :smtp
   # config.action_mailer.perform_deliveries = true
   # config.action_mailer.raise_delivery_errors = true

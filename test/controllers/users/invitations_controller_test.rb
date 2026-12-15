@@ -35,4 +35,26 @@ class Users::InvitationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "a revoked invitation link leads to the invitation that replaced it" do
+    old = invitations(:pending)
+    user = users(:unassociated)
+    old.destroy!
+    replacement = Invitation.create!(organization: old.organization, email: user.email, role: "member", invited_by: users(:one))
+    sign_in user
+
+    get user_invitation_path("revoked-link-token")
+
+    assert_redirected_to user_invitation_path(replacement)
+    assert_equal I18n.t("users.invitations.show.unavailable"), flash[:alert]
+  end
+
+  test "a link with no invitation left sends the person to their organizations" do
+    sign_in users(:three)
+
+    get user_invitation_path("revoked-link-token")
+
+    assert_redirected_to organizations_path
+    assert_equal I18n.t("users.invitations.show.unavailable"), flash[:alert]
+  end
 end

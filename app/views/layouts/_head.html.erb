@@ -14,13 +14,13 @@
 
 <%= csrf_meta_tags %>
 
-<%= csp_meta_tag %>
+<%# No csp_meta_tag: Turbo would copy the nonce onto every inline script it
+    loads, so an injected one that a full page load blocks would run after a
+    Turbo visit. %>
 
 <meta name="view-transition" content="same-origin">
 
-<% if response.cache_control[:no_store] %>
-  <meta name="turbo-cache-control" content="no-cache">
-<% end %>
+<%= turbo_exempts_page_from_cache_tag if response.cache_control[:no_store] %>
 
 <%= yield :head %>
 

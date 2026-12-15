@@ -17,6 +17,12 @@ class CspReportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
   end
 
+  test "accepts a JSON body that is not an object" do
+    post csp_reports_url, params: "[1]", headers: { "CONTENT_TYPE" => "application/csp-report" }
+
+    assert_response :no_content
+  end
+
   test "does not log document URLs" do
     output = StringIO.new
     original_logger = Rails.logger

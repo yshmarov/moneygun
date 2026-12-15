@@ -3,10 +3,12 @@
 class OrganizationsController < ApplicationController
   include OrganizationPrefill
   include OrganizationAgreements
+  include OrganizationTwoFactor
 
   layout "centered", only: %i[new create]
 
   before_action :set_organization, only: %i[show edit update destroy]
+  before_action :require_organization_two_factor, only: %i[show edit update destroy]
   before_action :require_organization_agreement, only: %i[show edit update destroy]
   before_action -> { require_sudo(:destroy_organization) }, only: :destroy
 

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Prints "true" when the suite already passed on this revision's exact tree: the
+# CI `test` job of the pull request this commit merged. Prints "false" on every
+# miss or lookup failure, so callers run the suite.
+# Usage: already-tested <sha>   (needs GH_TOKEN and GITHUB_REPOSITORY)
+set -u
+sha=$1
+api() { gh api "repos/${GITHUB_REPOSITORY}/$1" --jq "$2" 2>/dev/null || true; }
+
+# A squash or rebase merge of an up-to-date PR keeps the PR head's tree, so CI
+# has already run this exact code. A direct push has no merged PR and falls through.
+tree=$(api "git/commits/${sha}" .tree.sha)
+if [ -n "$tree" ]; then
+  for head in $(api "commits/${sha}/pulls" '.[] | select(.merged_at) | .head.sha'); do
+    [ "$(api "git/commits/${head}" .tree.sha)" = "$tree" ] || continue
+    for run in $(api "actions/workflows/ci.yml/runs?head_sha=${head}&event=pull_request" '.workflow_runs[].id'); do
+      # A green run is not proof the suite ran: ask for the system tests step.
+      passed=$(api "actions/runs/${run}/jobs" \
+        'any(.jobs[]; .name == "test" and .conclusion == "success" and any(.steps[]?; .name == "Run system tests" and .conclusion == "success"))')
+      if [ "$passed" = true ]; then
+        echo "PR head ${head} passed CI on this exact tree (run ${run})." >&2
+        echo true
+        exit 0
+      fi
+    done
+  done
+fi
+
+echo false

@@ -57,4 +57,21 @@ class ConventionsTest < ActiveSupport::TestCase
 
     assert_empty integer_backed
   end
+
+  test "tests never sleep" do
+    hits = Rails.root.glob("test/**/*.rb").flat_map do |file|
+      file.readlines.each_with_index.filter_map do |line, index|
+        "#{file.relative_path_from(Rails.root)}:#{index + 1}" if line.match?(/^\s*(Kernel\.)?sleep\b/)
+      end
+    end
+
+    assert_empty hits, "Wait on a condition instead: a Capybara matcher, travel_to, or perform_enqueued_jobs. A sleep is slow when long enough and flaky when not."
+  end
+
+  test "every coding agent reads the same project rules" do
+    agents = Rails.root.join("AGENTS.md")
+
+    assert agents.symlink? && agents.readlink.to_s == "CLAUDE.md",
+           "AGENTS.md is read by Codex, Cursor and Copilot but not Claude Code, which reads CLAUDE.md: keep one file, ln -s CLAUDE.md AGENTS.md"
+  end
 end

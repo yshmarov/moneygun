@@ -17,6 +17,9 @@ module Sudo
     session[:sudo_cancel_to] = sudo_cancel_to
     session[:sudo_return_to] = request.get? || request.head? ? request.fullpath : session[:sudo_cancel_to]
     session[:sudo_reason] = reason
+    # Whatever sent the person here (an organization demanding two-factor) has
+    # to be read on the challenge page, not dropped by this redirect.
+    flash.keep
     redirect_to new_sudo_path
   end
 

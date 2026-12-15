@@ -21,6 +21,30 @@ module ClearStorageWithoutWildcardOrigin
 end
 Capybara::Selenium::Driver::ChromeDriver.prepend ClearStorageWithoutWildcardOrigin if Gem.loaded_specs["capybara"].version == Gem::Version.new("3.40.0")
 
+# Every click and fill_in waits for Turbo to settle, so tests never act on the
+# page a navigation is about to replace. app/javascript/application.js sets the
+# data attributes.
+module WaitForTurboBeforeInteracting
+  TURBO_BUSY = "[aria-busy], html[data-turbo-not-loaded], html[data-turbo-loading], html[data-turbo-preview]"
+
+  def click(...)
+    wait_for_turbo_ancestors
+    super
+  end
+
+  def set(...)
+    wait_for_turbo_ancestors
+    super
+  end
+
+  private
+
+  def wait_for_turbo_ancestors
+    assert_no_ancestor(TURBO_BUSY, visible: :all) unless session.driver.is_a?(Capybara::RackTest::Driver)
+  end
+end
+Capybara::Node::Element.prepend WaitForTurboBeforeInteracting
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   parallelize(workers: 1)
 
@@ -34,8 +58,12 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.driver.browser.manage.add_cookie(name: "session_token", value: session_record.token, path: "/")
   end
 
+  def wait_for_turbo
+    assert_no_selector WaitForTurboBeforeInteracting::TURBO_BUSY, visible: :all
+  end
+
   def assert_axe_clean(excluding: nil, **options)
-    assert_no_selector "html[aria-busy='true']"
+    wait_for_turbo
 
     matcher = Axe::Matchers.send(:be_axe_clean)
     matcher = matcher.excluding(*excluding) if excluding

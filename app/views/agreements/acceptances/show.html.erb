@@ -16,7 +16,7 @@
       <span id="acceptance-statement" class="min-w-0 flex-1 text-left leading-relaxed"><%= linked_agreement_statement(@version) %></span>
     </label>
 
-    <% if user_terms? %>
+    <% if offer_marketing_consent? %>
       <label class="flex items-start gap-3">
         <%= form.check_box :marketing_consent, class: "checkbox mt-1 shrink-0" %>
         <span><%= t("onboarding.terms.marketing_label") %><span class="block text-sm text-base-content/70"><%= t("onboarding.terms.marketing_hint") %></span></span>

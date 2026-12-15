@@ -24,6 +24,8 @@ class Agreements::AcceptancesController < ApplicationController
       return render :show, status: :unprocessable_content
     end
 
+    collect_marketing_consent = offer_marketing_consent?
+
     Agreements.accept!(
       @agreement_key,
       version_id: params.dig(:acceptance, :agreement_version_id),
@@ -33,7 +35,7 @@ class Agreements::AcceptancesController < ApplicationController
       acceptance_statement: helpers.plain_agreement_statement(@version),
       locale: I18n.locale.to_s
     )
-    current_user.update!(marketing_consent: params.dig(:acceptance, :marketing_consent)) if user_terms?
+    current_user.update!(marketing_consent: params.dig(:acceptance, :marketing_consent)) if collect_marketing_consent
 
     redirect_to path_after_acceptance, status: :see_other
   rescue Agreements::VersionNotCurrent => e
@@ -91,7 +93,13 @@ class Agreements::AcceptancesController < ApplicationController
     @agreement_key == "organization_dpa"
   end
 
-  helper_method :acceptance_allowed?, :user_terms?, :organization_dpa?
+  # Asked once, with the first acceptance. A later version of the terms offers no
+  # checkbox, so its absence must not read as withdrawing the earlier choice.
+  def offer_marketing_consent?
+    user_terms? && !Agreements.accepted_any_version?(@agreement_key, subject: current_user)
+  end
+
+  helper_method :acceptance_allowed?, :user_terms?, :organization_dpa?, :offer_marketing_consent?
 
   def path_after_acceptance
     if organization_dpa?

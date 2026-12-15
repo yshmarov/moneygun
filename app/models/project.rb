@@ -31,6 +31,9 @@ class Project < ApplicationRecord
   validates :attachments, size: { less_than: 10.megabytes }
 
   def active_storage_accessible_to?(user, **)
+    # A deleted organization keeps its memberships active until the purge.
+    return false if organization.deleted?
+
     organization.memberships.active.exists?(user: user)
   end
 end

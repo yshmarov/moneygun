@@ -8,7 +8,14 @@ class SessionsController < ApplicationController
              with: -> { redirect_to new_session_path, alert: t("shared.errors.rate_limit") }
   rate_limit to: 5, within: 15.minutes, only: :create, name: "email",
              by: -> { params[:email_address].to_s.strip.downcase.presence || request.remote_ip },
-             with: -> { redirect_to new_session_path, alert: t("shared.errors.rate_limit") }
+             with: -> { show_code_form_without_sending }
+
+  # A stale login tab or cleared cookies submits without a valid CSRF token. Send
+  # the visitor back to a fresh form with their email prefilled instead of failing.
+  rescue_from ActionController::InvalidAuthenticityToken do
+    session[:prefill_email_address] = params[:email_address].to_s.strip.presence
+    redirect_to new_session_path, alert: t("shared.errors.session_expired")
+  end
 
   layout "centered"
 
@@ -46,6 +53,18 @@ class SessionsController < ApplicationController
 
   def email_address
     params.expect(:email_address).strip.downcase
+  end
+
+  # Past the per-inbox cap nothing more is sent, but a stranger spending it must
+  # not keep the owner out: the newest code already in their inbox still works
+  # for the whole window.
+  def show_code_form_without_sending
+    address = params[:email_address].to_s.strip.downcase.presence
+    return redirect_to new_session_path, alert: t("shared.errors.rate_limit") unless address
+    return redirect_to new_sso_path(email_address: address) if SsoConnection.enforced_for_email(address)
+
+    flash[:alert] = t("sessions.create.codes_recently_sent")
+    redirect_to_fake_session_magic_link(address)
   end
 
   def sign_up_with_magic_link

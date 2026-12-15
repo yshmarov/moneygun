@@ -9,6 +9,14 @@ class MembershipTest < ActiveSupport::TestCase
     assert_includes membership.errors.messages[:user_id], I18n.t("errors.messages.taken")
   end
 
+  test "a membership never moves to another organization or person" do
+    membership = organizations(:one).memberships.create!(user: users(:unassociated), role: "member")
+
+    assert_raises(ActiveRecord::ReadonlyAttributeError) { membership.update!(organization: organizations(:two)) }
+    assert_raises(ActiveRecord::ReadonlyAttributeError) { membership.update!(user: users(:two)) }
+    assert_equal [organizations(:one).id, users(:unassociated).id], membership.reload.values_at(:organization_id, :user_id)
+  end
+
   test "try_destroy deactivates removable memberships" do
     # does not destroy only admin
     organization = organizations(:one)

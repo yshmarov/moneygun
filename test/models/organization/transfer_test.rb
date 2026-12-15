@@ -37,7 +37,9 @@ class OrganizationTransferTest < ActiveSupport::TestCase
     new_owner = users(:two)
     organization.memberships.create!(user: new_owner, role: "member")
     delivery = mock
-    OrganizationMailer.stubs(:ownership_transferred).returns(delivery)
+    mailer = mock
+    OrganizationMailer.stubs(:with).returns(mailer)
+    mailer.stubs(:ownership_transferred).returns(delivery)
     delivery.stubs(:deliver_later).raises("queue unavailable")
 
     error = assert_raises(RuntimeError) do
@@ -46,5 +48,17 @@ class OrganizationTransferTest < ActiveSupport::TestCase
 
     assert_equal "queue unavailable", error.message
     assert_equal new_owner, organization.reload.owner
+  end
+
+  test "only an active admin of the organization can become its owner" do
+    organization = organizations(:one)
+    member = organization.memberships.create!(user: users(:unassociated), role: "member")
+
+    assert_not organization.update(owner: users(:two))
+    assert_not organization.update(owner: member.user)
+    assert_equal users(:one), organization.reload.owner
+
+    assert organization.transfer_ownership(member.user_id)
+    assert_equal member.user, organization.reload.owner
   end
 end

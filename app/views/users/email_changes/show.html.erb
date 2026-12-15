@@ -18,5 +18,7 @@
     <%= t("users.email_changes.show.expires_in", time: distance_of_time_in_words(MagicLink::EXPIRATION_TIME)) %>
   </p>
 
+  <%= render "shared/open_email", email: pending_email_change %>
+
   <%= link_to t("users.email_changes.show.try_again"), user_path, class: "py-2 link link-hover text-sm" %>
 </div>

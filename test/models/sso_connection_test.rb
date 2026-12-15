@@ -24,6 +24,17 @@ class SsoConnectionTest < ActiveSupport::TestCase
     assert_not_predicate connection.resolve_sign_in(users(:two).email), :granted?
   end
 
+  test "JIT reactivates a former member at the lower of their old role and the default" do
+    connection = organizations(:one).create_sso_connection!(jit_provisioning: true, default_membership_role: "member")
+    connection.sso_domains.create!(domain: "superails.com", verified_at: Time.current)
+    former = organizations(:one).memberships.create!(user: users(:two), role: "admin", deactivated_at: 1.day.ago)
+
+    assert_predicate connection.resolve_sign_in(users(:two).email), :granted?
+
+    assert_predicate former.reload, :active?
+    assert_equal "member", former.role
+  end
+
   test "JIT creates a new user only inside the asserted organization" do
     connection = organizations(:one).create_sso_connection!(jit_provisioning: true)
     connection.sso_domains.create!(domain: "acme.example", verified_at: Time.current)
