@@ -12,13 +12,21 @@ shared:
     - ✅ Access the paywalled page
   free_trial_days: 14
   organization_purge_after_days: 30
-  plan_price_ids:
-    - price_1SYWIEGHcaLYld8I3aEP3Qpp
-    - price_1SYWIdGHcaLYld8IFWrZkAho
-# production:
-#   plan_price_ids:
-#     - price_1SYWIEGHcaLYld8I3aEP3Qpp
-#     - price_1SYWIdGHcaLYld8IFWrZkAho
+  # Keyed by Stripe lookup key, amounts in cents. Changes take effect after
+  # `bin/rails stripe:setup`. Keys are unique per Stripe account, so start them
+  # with the name of your application.
+  plans:
+    moneygun_pro_monthly:
+      unit_amount: 9900
+      currency: usd
+      interval: month
+    moneygun_pro_yearly:
+      unit_amount: 99900
+      currency: usd
+      interval: year
+  # Charge tax on top of the price at checkout, with EU reverse charge. Needs
+  # Stripe Tax to be set up first: see docs/stripe-integration.md.
+  collect_tax: false
 
 development:
   site:

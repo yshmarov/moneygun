@@ -57,16 +57,24 @@ class StripePriceTest < ActiveSupport::TestCase
     assert_equal "month", price[:interval]
   end
 
-  test "all leaves out archived prices so they cannot be checked out" do
+  test "all asks Stripe for the active prices behind the configured lookup keys" do
     StripePrice.clear_cache
     StripePrice.stubs(:configured?).returns(true)
-    Rails.application.stubs(:config_for).with(:settings).returns(plan_price_ids: %w[price_old price_new])
-    Stripe::Price.stubs(:retrieve).with("price_old").returns(stripe_price("price_old", active: false))
-    Stripe::Price.stubs(:retrieve).with("price_new").returns(stripe_price("price_new", active: true))
+    StripePrice.stubs(:plans).returns("acme_monthly" => {}, "acme_yearly" => {})
+    Stripe::Price.expects(:list).with(lookup_keys: %w[acme_monthly acme_yearly], active: true, limit: 100)
+                 .returns(stub(data: [stripe_price("price_new", active: true)]))
 
     assert_equal %w[price_new], StripePrice.all.map(&:id)
   ensure
     StripePrice.clear_cache
+  end
+
+  test "a Stripe outage offers no plans instead of failing the page" do
+    StripePrice.clear_cache
+    StripePrice.stubs(:configured?).returns(true)
+    Stripe::Price.stubs(:list).raises(Stripe::APIConnectionError)
+
+    assert_empty StripePrice.all
   end
 
   test "find only returns offered prices while lookup still resolves a replaced one" do
@@ -83,6 +91,6 @@ class StripePriceTest < ActiveSupport::TestCase
   private
 
   def stripe_price(id, active:)
-    stub(id:, unit_amount: 1000, currency: "usd", recurring: stub(interval: "month"), product: "prod_1", active:, nickname: nil)
+    stub(id:, unit_amount: 1000, currency: "usd", recurring: stub(interval: "month"), product: "prod_1", active:, nickname: nil, lookup_key: "acme_monthly")
   end
 end

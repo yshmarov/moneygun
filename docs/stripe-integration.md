@@ -12,42 +12,70 @@ rails credentials:edit
 
 ```yaml
 stripe:
-  publishable_key: pk_test_...
-  secret_key: sk_test_...
+  public_key: pk_test_...
+  private_key: sk_test_...
   webhook_receive_test_events: true
   signing_secret:
     - whsec_...
 ```
 
-### 2. Create Products and Prices
+### 2. Define the plans
 
-**Option A: Via seeds**
-
-```bash
-rails db:seed
-```
-
-Creates a "Pro plan" with monthly ($99) and yearly ($999) prices.
-
-**Option B: Manually in Stripe Dashboard**
-
-1. Create a product named "Pro plan"
-2. Add prices:
-   - Monthly: $99/month
-   - Yearly: $999/year
-
-### 3. Configure Plans
-
-Add the Stripe price IDs to `config/settings.yml`. Amounts, currency and interval are read from Stripe:
+Plans live in `config/settings.yml`, keyed by a Stripe [lookup key](https://docs.stripe.com/products-prices/manage-prices#lookup-keys). Amounts are in cents:
 
 ```yaml
 shared:
-  plan_price_ids:
-    - price_xxx # Monthly price ID
-    - price_yyy # Yearly price ID
+  plans:
+    acme_pro_monthly:
+      unit_amount: 9900
+      currency: usd
+      interval: month
 ```
 
-Only these prices, and only while they are active in Stripe, are offered at checkout. To change a price, create a new one in Stripe, archive the old one and replace its ID here. Existing subscriptions keep billing at the archived price and still display it.
+Start the keys with the name of your application: a key is unique in a Stripe account. Leave out `interval` for a one-time payment. One `stripe:setup` handles up to ten plans, Stripe's limit for a lookup.
+
+### 3. Create them in Stripe
+
+Open the [customer portal settings](https://dashboard.stripe.com/settings/billing/portal) once and save them. Then run:
+
+```bash
+bin/rails stripe:setup
+```
+
+Run it once for test mode on your machine and once for live mode on the production server, with `bin/kamal app exec --roles=web "bin/rails stripe:setup"`. It prints which mode it works in. It is safe to run again, and does only what is missing:
+
+- creates the product and its prices, or updates them to match the settings;
+- offers the current prices in the customer portal;
+- on the server, where `HOST` is set, creates the webhook endpoint and prints its signing secret. Stripe shows that secret once: add it to `stripe.signing_secret` in the credentials and deploy.
+
+Until the prices exist in Stripe, the pricing page shows no plans.
+
+### Changing a price
+
+Edit the plan, deploy, then run `stripe:setup` again. It creates a new price, moves the lookup key to it and archives the old one. New customers pay the new price. Existing subscriptions keep billing at the archived one and still display it.
+
+### Upgrading from `plan_price_ids`
+
+Earlier versions listed price IDs in the settings. To keep those prices, give each one a lookup key in test and in live mode, before you deploy:
+
+```bash
+stripe prices update price_xxx -d lookup_key=acme_pro_monthly
+stripe prices update price_xxx -d lookup_key=acme_pro_monthly --live
+```
+
+Then describe them under `plans:` with the same amount, currency and interval. `stripe:setup` replaces a price that differs from the settings.
+
+## Tax and reverse charge
+
+Prices exclude tax. To charge VAT or sales tax on top of them at checkout:
+
+1. Set up [Stripe Tax](https://dashboard.stripe.com/settings/tax) with your business address, and [add a registration](https://dashboard.stripe.com/tax/registrations) for each place where you have to collect tax. Without the address checkout fails. Without a registration nothing is collected, and nothing tells you.
+2. Set `collect_tax: true` in `config/settings.yml` and deploy.
+3. Run `bin/rails stripe:setup`. It reports whether Stripe Tax is ready and lets customers edit their tax ID in the portal.
+
+Checkout then asks for a billing address and offers a field for a VAT or tax number. Stripe calculates the tax from both. Where the reverse charge applies, such as a business in another EU country with a valid VAT number, no VAT is added and the invoice says so.
+
+Stripe fixes whether a price includes tax, so `stripe:setup` sets prices to exclude it and replaces one that includes it. Subscriptions that started before you turned tax on are not changed: see Stripe's [migration guide](https://docs.stripe.com/billing/taxes/migration). Ask a tax adviser where you need to register.
 
 ## Webhooks
 
@@ -61,21 +89,7 @@ stripe listen --forward-to localhost:3000/pay/webhooks/stripe
 
 ### Production
 
-Create a webhook endpoint in Stripe Dashboard:
-
-- URL: `https://yourdomain.com/pay/webhooks/stripe`
-- Events to subscribe:
-  - `charge.succeeded`
-  - `charge.refunded`
-  - `customer.subscription.created`
-  - `customer.subscription.updated`
-  - `customer.subscription.deleted`
-  - `checkout.session.completed`
-
-Quick setup links with pre-filled events:
-
-- [Development webhook](https://dashboard.stripe.com/test/webhooks/create?events=charge.succeeded%2Ccharge.refunded%2Cpayment_intent.succeeded%2Cinvoice.upcoming%2Cinvoice.payment_action_required%2Ccustomer.subscription.created%2Ccustomer.subscription.updated%2Ccustomer.subscription.deleted%2Ccustomer.subscription.trial_will_end%2Ccustomer.updated%2Ccustomer.deleted%2Cpayment_method.attached%2Cpayment_method.updated%2Cpayment_method.automatically_updated%2Cpayment_method.detached%2Caccount.updated%2Ccheckout.session.completed%2Ccheckout.session.async_payment_succeeded)
-- [Production webhook](https://dashboard.stripe.com/webhooks/create?events=charge.succeeded%2Ccharge.refunded%2Cpayment_intent.succeeded%2Cinvoice.upcoming%2Cinvoice.payment_action_required%2Ccustomer.subscription.created%2Ccustomer.subscription.updated%2Ccustomer.subscription.deleted%2Ccustomer.subscription.trial_will_end%2Ccustomer.updated%2Ccustomer.deleted%2Cpayment_method.attached%2Cpayment_method.updated%2Cpayment_method.automatically_updated%2Cpayment_method.detached%2Caccount.updated%2Ccheckout.session.completed%2Ccheckout.session.async_payment_succeeded)
+`bin/rails stripe:setup` creates the endpoint at `https://yourdomain.com/pay/webhooks/stripe` with every event Pay handles, and adds missing events when you run it again. The list is `StripeSetup::WEBHOOK_EVENTS`.
 
 ## Requiring Subscriptions
 

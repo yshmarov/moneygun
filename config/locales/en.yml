@@ -650,6 +650,7 @@ en:
       pricing:
         cancel_security: "🛡️ Cancel anytime. Secured by Stripe."
         current_plan: Current plan
+        excluding_tax: Prices exclude tax. You can add your VAT or tax number at checkout.
         purchase: Buy
         save_yearly: Best value
         subscribe: Subscribe

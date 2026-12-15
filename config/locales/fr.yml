@@ -405,6 +405,7 @@ fr:
       pricing:
         cancel_security: "🛡️ Annulez à tout moment. Sécurisé par Stripe."
         current_plan: Plan actuel
+        excluding_tax: Prix hors taxes. Vous pouvez ajouter votre numéro de TVA lors du paiement.
         save_yearly: Meilleure valeur
         subscribe: Commencer
         title: Tarification

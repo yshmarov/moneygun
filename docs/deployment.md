@@ -209,7 +209,7 @@ These workflows are operational controls, not substitutes for watching AppSignal
 2. Apex DNS and the website deployment's `WEBSITE_URL` agree; application-subdomain DNS and `APP_HOST` agree.
 3. Registry, SSH, Rails, PostgreSQL, and object-storage secrets are present.
 4. Production email delivery is working; passwordless authentication depends on it.
-5. Stripe live keys and the `https://APP_HOST/pay/webhooks/stripe` endpoint are configured if billing is enabled.
+5. If billing is enabled, the Stripe live keys are configured and `bin/rails stripe:setup` has run in live mode.
 6. Object storage permits the application credentials to read, write, and delete only the intended bucket.
 7. Database and object-storage restore drills have succeeded, and `bin/backup-lifecycle check` reports no drift.
 8. `website/bin/smoke https://example.com`, `bin/smoke https://app.example.com`, the web role, the job role, ClamAV freshness, and a real email sign-in are healthy after deployment.
