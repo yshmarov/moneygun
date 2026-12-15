@@ -83,4 +83,18 @@ class Sessions::MagicLinksControllerTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t("sessions.magic_links.rate_limited"), flash[:alert]
     assert_predicate cookies[:session_token], :blank?
   end
+
+  test "the code page links to the inbox of a recognized provider" do
+    verifier = Rails.application.message_verifier(:pending_authentication)
+    cookies[:pending_authentication_token] = encrypt_cookie_value(:pending_authentication_token, verifier.generate("person@gmail.com", expires_at: 15.minutes.from_now))
+
+    get session_magic_link_path
+
+    assert_select "a[href='https://mail.google.com/'][target=_blank][rel~=noopener]", text: /Gmail/
+
+    cookies[:pending_authentication_token] = encrypt_cookie_value(:pending_authentication_token, verifier.generate("person@company.example", expires_at: 15.minutes.from_now))
+    get session_magic_link_path
+
+    assert_select "a[href='https://mail.google.com/']", count: 0
+  end
 end

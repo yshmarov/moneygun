@@ -18,6 +18,7 @@
   <% end %>
 
   <% unless @two_factor %>
+    <%= render "shared/open_email", email: current_user.email %>
     <%= button_to t("users.sudo.new.resend"), resend_sudo_path, class: "btn btn-ghost btn-sm" %>
   <% end %>
   <%= button_to t("shared.actions.cancel"), sudo_path, method: :delete, class: "btn btn-ghost btn-sm" %>

@@ -635,6 +635,7 @@ en:
       organizations: Organizations
       profile: Profile
       register: Sign up
+    open_email: Open %{provider}
     pagination:
       info: Showing %{from} to %{to} of %{count}
     sidebar:

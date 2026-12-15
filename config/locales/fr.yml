@@ -246,6 +246,7 @@ fr:
       logout: Se déconnecter
       organizations: Organisations
       register: Commencer
+    open_email: Ouvrir %{provider}
   static:
     index:
       title: Bienvenue dans l'application !
