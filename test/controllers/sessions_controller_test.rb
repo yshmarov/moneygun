@@ -62,4 +62,19 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to session_magic_link_path
   end
+
+  test "past the per-address cap nothing more is sent but the code form still opens for the latest code" do
+    user = users(:one)
+    code = user.magic_links.create!.code
+    SessionsController.cache_store.stubs(:increment).returns(1, 6)
+
+    assert_no_difference "MagicLink.count" do
+      post session_path, params: { email_address: user.email }
+    end
+
+    assert_redirected_to session_magic_link_path
+    assert_equal I18n.t("sessions.create.codes_recently_sent"), flash[:alert]
+    assert_predicate cookies[:pending_authentication_token], :present?
+    assert user.magic_links.exists?(code: code)
+  end
 end

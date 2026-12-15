@@ -166,6 +166,8 @@ fr:
     index:
       title: Rechercher...
   sessions:
+    create:
+      codes_recently_sent: Un code a été envoyé à cette adresse il y a un instant. Saisissez le dernier code reçu dans votre boîte mail ou réessayez dans 15 minutes.
     magic_links:
       something_went_wrong: Une erreur s'est produite. Veuillez vous reconnecter.
   shared:

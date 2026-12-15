@@ -516,6 +516,8 @@ en:
     index:
       title: Search
   sessions:
+    create:
+      codes_recently_sent: A code was sent to that address a moment ago. Enter the latest one from your inbox, or try again in 15 minutes.
     magic_links:
       enter_email_first: Enter your email address to sign in.
       invalid_code: That code did not match. Copy the latest 6-digit code from the email.
