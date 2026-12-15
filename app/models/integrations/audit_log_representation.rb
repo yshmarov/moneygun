@@ -5,7 +5,7 @@
 module Integrations::AuditLogRepresentation
   SUBJECT_TYPES = {
     "Project" => "project", "Organization" => "organization", "Membership" => "membership", "Invitation" => "invitation",
-    "Organization::AccessToken" => "organization_token", "User::AccessToken" => "personal_token", "DataExport" => "data_export"
+    "Organization::AccessToken" => "organization_token", "User::AccessToken" => "personal_token", "DataExport" => "data_export", "WebhookEndpoint" => "webhook"
   }.freeze
 
   def self.call(log)

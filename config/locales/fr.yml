@@ -39,6 +39,10 @@ fr:
       user/access_token:
         name: Nom
         scopes: Autorisations
+      webhook_endpoint:
+        events: Événements
+        name: Nom
+        url: Destination
     errors:
       models:
         sso_connection:

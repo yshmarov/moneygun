@@ -154,4 +154,62 @@ class ProjectIntegrationsTest < ActiveSupport::TestCase
       @project.destroy!
     end
   end
+
+  test "capture needs no membership, current user or request, so a project made without one is reported" do
+    Current.reset
+    project = @organization.projects.create!(name: "Automated", membership: memberships(:one))
+    project.stubs(:membership).returns(nil)
+    project.update!(status: "completed")
+    project.destroy!
+
+    assert_equal %w[project.created project.updated project.deleted], @organization.integration_events.order(:id).pluck(:event_type)
+  end
+
+  test "receiver URLs, signing secrets and event snapshots are ciphertext at rest" do
+    url = "https://receiver.example/private-key?token=receiver-credential"
+    @endpoint.update!(url:)
+    @project.update!(name: "Confidential launch name")
+    stored = WebhookEndpoint.connection.select_one("SELECT url, secret FROM webhook_endpoints WHERE id = #{@endpoint.id}")
+    data = IntegrationEvent.connection.select_value("SELECT data::text FROM integration_events WHERE id = #{@organization.integration_events.sole.id}")
+
+    assert_not_includes stored.fetch("url"), "receiver-credential"
+    assert_not_includes stored.fetch("secret"), @endpoint.secret
+    assert_not_includes data, "Confidential launch name"
+    assert_equal url, @endpoint.reload.url
+  end
+
+  test "dispatching twice yields one delivery, and an endpoint created later gets none" do
+    @project.update!(name: "Once")
+    event = @organization.integration_events.sole
+    2.times { event.dispatch! }
+
+    assert_equal 1, event.webhook_deliveries.count
+    late = @organization.webhook_endpoints.create!(name: "Late", url: "https://receiver.example/late", events: WebhookEndpoint::EVENTS)
+    event.update_columns(dispatched_at: nil, created_at: 1.minute.ago) # rubocop:disable Rails/SkipsModelValidations
+    late.update_columns(created_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    event.dispatch!
+
+    assert_empty late.webhook_deliveries
+  end
+
+  test "a queue outage does not fail the project write" do
+    Integrations::DispatchJob.stubs(:perform_later).raises(RuntimeError, "queue unavailable")
+
+    assert_nothing_raised { @project.update!(name: "Still saved") }
+    assert_equal "Still saved", @project.reload.name
+    assert_equal 1, @organization.integration_events.count
+  end
+
+  test "a soft-deleted organization neither records nor delivers" do
+    @project.update!(name: "Before")
+    event = @organization.integration_events.sole
+    @organization.update_columns(deleted_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_no_difference "IntegrationEvent.count" do
+      @project.reload.update!(name: "After")
+    end
+    event.dispatch!
+
+    assert_empty event.webhook_deliveries
+  end
 end

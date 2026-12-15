@@ -300,7 +300,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_110000) do
     t.datetime "dispatched_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["created_at"], name: "index_integration_events_on_created_at"
     t.index ["deduplication_key"], name: "index_integration_events_on_deduplication_key", unique: true
     t.index ["organization_id"], name: "index_integration_events_on_organization_id"
   end
@@ -886,7 +885,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_110000) do
     t.index ["integration_event_id"], name: "index_webhook_deliveries_on_integration_event_id"
     t.index ["status", "next_attempt_at"], name: "index_webhook_deliveries_on_status_and_next_attempt_at"
     t.index ["webhook_endpoint_id", "integration_event_id"], name: "webhook_delivery_event", unique: true
-    t.index ["webhook_endpoint_id"], name: "index_webhook_deliveries_on_webhook_endpoint_id"
   end
 
   create_table "webhook_endpoints", force: :cascade do |t|

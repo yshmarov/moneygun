@@ -64,6 +64,10 @@ en:
       user/access_token:
         name: Name
         scopes: Permissions
+      webhook_endpoint:
+        events: Events
+        name: Name
+        url: Destination
     errors:
       models:
         organization:

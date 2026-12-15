@@ -19,7 +19,6 @@ class CreateWebhooks < ActiveRecord::Migration[8.1]
       t.datetime :dispatched_at
       t.timestamps
       t.index :deduplication_key, unique: true
-      t.index :created_at
     end
 
     create_table :webhook_endpoints do |t|
@@ -38,7 +37,8 @@ class CreateWebhooks < ActiveRecord::Migration[8.1]
     end
 
     create_table :webhook_deliveries do |t|
-      t.references :webhook_endpoint, null: false, foreign_key: { on_delete: :cascade }
+      # The unique index below leads with the endpoint, so a plain one would repeat it.
+      t.references :webhook_endpoint, null: false, foreign_key: { on_delete: :cascade }, index: false
       t.references :integration_event, null: false, foreign_key: { on_delete: :cascade }
       t.integer :generation, null: false
       t.string :status, null: false, default: "pending"

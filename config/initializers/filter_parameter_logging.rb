@@ -11,3 +11,6 @@ Rails.application.config.filter_parameters += %i[
 ]
 
 Rails.application.config.filter_parameters << /\Acode\z/
+
+# A webhook URL often carries the receiver's own key in its path or query.
+Rails.application.config.filter_parameters += %w[webhook_endpoint.url webhook.url]
