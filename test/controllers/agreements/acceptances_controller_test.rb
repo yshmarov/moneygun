@@ -148,8 +148,8 @@ class Agreements::AcceptancesControllerTest < ActionDispatch::IntegrationTest
   test "personal and organization tokens keep working under the version accepted before" do
     publish_newer(@user_terms)
     publish_newer(@organization_dpa)
-    personal = @user.access_tokens.create!(name: "Personal", scopes: %w[projects:read])
-    shared = @organization.access_tokens.create!(name: "Shared", scopes: %w[projects:read])
+    personal = @user.access_tokens.create!(name: "Personal", scopes: %w[members:read])
+    shared = @organization.access_tokens.create!(name: "Shared", scopes: %w[members:read])
     sign_out @user
 
     [personal, shared].each do |token|
