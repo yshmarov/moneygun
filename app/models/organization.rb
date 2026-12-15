@@ -17,6 +17,7 @@ class Organization < ApplicationRecord
   include Organization::Community
   include Organization::Onboarding
   include Organization::TwoFactorRequirement
+  include AgreementSubject
   include Auditable
 
   strips_file_metadata :logo

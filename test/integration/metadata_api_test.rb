@@ -63,8 +63,7 @@ class MetadataApiTest < ActionDispatch::IntegrationTest
   end
 
   test "required agreements deny reads without a login redirect" do
-    Agreements.stubs(:pending_version).with("organization_dpa", subject: @organization).returns(Object.new)
-    Agreements.stubs(:pending_version).with("user_terms", subject: @user).returns(nil)
+    Agreements::Acceptance.where(subject_key: @organization.to_global_id.to_s).delete_all
     get organization_project_path(@organization, @project, format: :json), headers: @headers
 
     assert_response :forbidden

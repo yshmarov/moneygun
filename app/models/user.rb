@@ -3,6 +3,7 @@
 class User < ApplicationRecord
   class PlatformAdminGranted < StandardError; end
 
+  include AgreementSubject
   include User::Authentication
   include User::Banning
   include User::MarketingConsent

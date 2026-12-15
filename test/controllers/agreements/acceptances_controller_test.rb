@@ -85,7 +85,15 @@ class Agreements::AcceptancesControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
-  test "organization access requires its current DPA" do
+  test "someone who never accepted the terms is sent to accept them" do
+    remove_acceptance(@user_terms, @user)
+
+    get organization_path(@organization)
+
+    assert_redirected_to user_terms_agreement_path
+  end
+
+  test "organization access requires its first DPA acceptance" do
     remove_acceptance(@organization_dpa, @organization)
 
     get organization_path(@organization)
@@ -93,7 +101,70 @@ class Agreements::AcceptancesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to organization_dpa_agreement_path(@organization)
   end
 
+  test "nothing is shown while the accepted version is the current one" do
+    get organization_path(@organization)
+
+    assert_response :success
+    assert_select "[role=note]", text: /#{Regexp.escape(I18n.t('shared.terms_update_banner.cta'))}/, count: 0
+  end
+
+  test "a newer version of the terms is offered without blocking, until it is accepted" do
+    newer = publish_newer(@user_terms)
+
+    get organization_path(@organization)
+
+    assert_response :success
+    assert_select "[role=note] a[href=?]", user_terms_agreement_path, text: I18n.t("shared.terms_update_banner.cta")
+
+    post accept_user_terms_agreement_url, params: acceptance_params(newer)
+    get organization_path(@organization)
+
+    assert_select "[role=note] a[href=?]", user_terms_agreement_path, count: 0
+    assert_equal 2, Agreements::Acceptance.where(subject_key: @user.to_global_id.to_s).count
+  end
+
+  test "the owner is offered a newer organization agreement without being blocked" do
+    publish_newer(@organization_dpa)
+
+    get organization_path(@organization)
+
+    assert_response :success
+    assert_select "[role=note] a[href=?]", organization_dpa_agreement_path(@organization), text: I18n.t("shared.terms_update_banner.cta")
+  end
+
+  test "members keep working and are told the owner has to accept" do
+    publish_newer(@organization_dpa)
+    member = users(:two)
+    @organization.memberships.create!(user: member, role: "admin")
+    sign_in member
+
+    get organization_path(@organization)
+
+    assert_response :success
+    assert_select "[role=note]", text: /#{Regexp.escape(I18n.t('shared.terms_update_banner.organization_member'))}/
+    assert_select "[role=note] a", count: 0
+  end
+
+  test "personal and organization tokens keep working under the version accepted before" do
+    publish_newer(@user_terms)
+    publish_newer(@organization_dpa)
+    personal = @user.access_tokens.create!(name: "Personal", scopes: %w[projects:read])
+    shared = @organization.access_tokens.create!(name: "Shared", scopes: %w[projects:read])
+    sign_out @user
+
+    [personal, shared].each do |token|
+      get organization_projects_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{token.token}" }
+
+      assert_response :success
+    end
+    assert Integrations.ready?(@organization)
+  end
+
   private
+
+  def publish_newer(version)
+    Agreements::Version.create!(version.attributes.slice("agreement_key", "acceptance_statement", "documents").merge(version: "newer"))
+  end
 
   def acceptance_params(version)
     { acceptance: { agreement_version_id: version.id, confirmed: "1" } }

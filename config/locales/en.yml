@@ -832,6 +832,13 @@ en:
       org_navigation: Organization navigation
       search: Search... ⌘K
     skip_to_content: Skip to main content
+    terms_update_banner:
+      cta: Review and accept
+      organization_member: The owner of this organization needs to accept the new version. Your work is not affected.
+      organization_owner: As the owner, review and accept the new version for this organization. Until you do, the version you accepted before still applies.
+      organization_title: Updated Data Processing Agreement
+      title: Updated Terms of Service
+      user: Review and accept the new version for your account. Until you do, the version you accepted before still applies.
     time:
       ago: "%{time_ago} ago"
   simple_form:
