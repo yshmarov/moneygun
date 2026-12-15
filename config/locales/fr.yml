@@ -33,6 +33,16 @@ fr:
         start_date: Date de début
         status: Statut
         tags: Étiquettes
+    errors:
+      models:
+        sso_connection:
+          attributes:
+            base:
+              no_verified_domain: nécessite au moins un domaine vérifié avant de pouvoir être activée
+            enforced:
+              sign_in_through_sso_first: ne peut pas être activée tant que vous ne vous êtes pas connecté via votre fournisseur d'identité, car cela met fin à toutes les sessions par code e-mail dans ses domaines, y compris la vôtre
+            idp_cert:
+              not_a_certificate: doit contenir un ou plusieurs certificats X.509 au format PEM
     models:
       membership: Membre
       organization: Organisation
@@ -49,6 +59,15 @@ fr:
         one: "%{count} erreur a empêché ce %{resource} d'être enregistré :"
         other: "%{count} erreurs ont empêché ce %{resource} d'être enregistré :"
   membership_mailer:
+    deactivation_refused:
+      body: |
+        Votre fournisseur d'identité a essayé de retirer %{name} (%{email}) de %{organization_name}. Nous avons conservé son accès :
+
+        %{reasons}
+
+        Corrigez d'abord ce point, puis retirez à nouveau cette personne dans votre fournisseur d'identité ou sur la page Équipe :
+        %{url}
+      subject: "%{name} a toujours accès à %{organization_name}"
     invitation_email:
       body: |
         %{invitor_email} vous a invité à rejoindre %{organization_name} !
@@ -60,6 +79,13 @@ fr:
         Si vous avez des questions, veuillez contacter la personne qui vous a invité.
       someone: Quelqu'un
       subject: "%{invitor_email} vous a invité à rejoindre %{organization_name}"
+    provisioned:
+      body: |
+        %{organization_name} vous a donné accès via son fournisseur d'identité.
+
+        Connectez-vous avec votre adresse e-mail professionnelle, %{email} :
+        %{url}
+      subject: Vous avez accès à %{organization_name}
     request_accepted_email:
       subject: Bienvenue chez %{organization_name}
     request_rejected_email:
@@ -118,8 +144,46 @@ fr:
         success: Projet détruit
       update:
         success: Projet mis à jour
+    scim_connections:
+      show:
+        base_url: URL de base
+        description: Ajoutez et désactivez automatiquement les membres de l'organisation depuis un fournisseur d'identité grâce à SCIM 2.0.
+        documentation: Guide de configuration
+        documentation_body: Configurez votre fournisseur d'identité avec l'URL de base et le jeton porteur indiqués ci-dessus. Le jeton identifie cette organisation et doit être traité comme un secret.
+        generate: Générer un jeton SCIM
+        last_request: Dernière requête
+        never_used: Pas encore utilisé
+        not_configured: SCIM n'est pas configuré
+        remove: Supprimer la connexion SCIM
+        rotate: Renouveler le jeton
+        title: Provisionnement SCIM
+        token_ending: Le jeton actuel se termine par %{last_four}.
+        token_once: Copiez ce jeton maintenant. Il ne sera plus affiché.
     show:
       title: Paramètres
+    sso_connections:
+      show:
+        acs: URL du service consommateur d'assertions
+        cert_expired: Le certificat de signature a expiré le %{date}.
+        cert_valid_until: Le certificat de signature est valable jusqu'au %{date}.
+        description: Configurez l'authentification unique SAML 2.0 pour les domaines e-mail vérifiés de l'organisation.
+        documentation: Guide de configuration
+        documentation_body: Enregistrez les URL du fournisseur de services auprès de votre fournisseur d'identité, collez ses métadonnées SAML, vérifiez au moins un domaine e-mail, puis activez la connexion.
+        domains: Domaines e-mail vérifiés
+        domains_hint: Seuls les domaines prouvés via le DNS peuvent participer à la découverte ou à l'application obligatoire.
+        entity_id: ID d'entité du fournisseur de services
+        last_login: Dernière connexion
+        never_used: Pas encore utilisé
+        pending: Vérification en attente
+        remove: Supprimer la connexion SSO
+        service_provider_details: Détails du fournisseur de services
+        title: Authentification unique
+        verified: Vérifié
+        verify: Vérifier le DNS
+    sso_domains:
+      verify:
+        not_found: L'enregistrement TXT de vérification n'a pas encore été trouvé.
+        taken: Une autre organisation a déjà vérifié ce domaine. S'il vous appartient, contactez l'assistance.
     subscriptions:
       features:
         title: Fonctionnalités
@@ -165,6 +229,20 @@ fr:
   search:
     index:
       title: Rechercher...
+  sessions:
+    sso:
+      denied: Votre identité n'est pas provisionnée pour cette organisation.
+      failed: L'authentification unique n'a pas pu aboutir.
+      new:
+        explanation: Saisissez votre adresse e-mail professionnelle pour trouver le fournisseur d'identité de votre organisation.
+        submit: Continuer avec l'authentification unique
+        title: Authentification unique d'entreprise
+        use_magic_link: Utiliser plutôt un code par e-mail
+      not_available: L'authentification unique n'est pas configurée pour ce domaine e-mail.
+      show:
+        continue: Continuer vers le fournisseur d'identité
+        explanation: Continuez vers %{organization} pour vous authentifier.
+        title: Continuer avec l'authentification unique
   shared:
     actions:
       confirm: Êtes-vous sûr?
@@ -209,6 +287,9 @@ fr:
       not_you: Si vous n'êtes pas à l'origine de cette modification, répondez immédiatement à cet e-mail afin que nous puissions sécuriser votre compte.
       subject: L'authentification à deux facteurs a été désactivée pour votre compte Moneygun
   users:
+    email_changes:
+      sso_domain_of_other_organization: Cette adresse appartient à un domaine pour lequel une autre organisation exige l'authentification unique, et vous n'en êtes pas membre.
+      sso_domain_required: Votre organisation exige l'authentification unique pour votre domaine e-mail ; vous ne pouvez donc passer qu'à une autre adresse de ce domaine.
     identities:
       destroy:
         success: Compte déconnecté avec succès.

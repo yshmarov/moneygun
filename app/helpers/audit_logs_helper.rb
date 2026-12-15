@@ -13,7 +13,7 @@ module AuditLogsHelper
 
   def audit_log_details(log)
     case log.action
-    when "membership.added", "membership.deactivated", "membership.reactivated", "membership.removed"
+    when "membership.added", "membership.deactivated", "membership.deactivation_refused", "membership.reactivated", "membership.removed"
       log.metadata["target_user_email"].presence || log.metadata["removed_user_email"].presence
     when "invitation.created", "invitation.accepted", "invitation.declined", "invitation.revoked"
       log.metadata["email"].presence

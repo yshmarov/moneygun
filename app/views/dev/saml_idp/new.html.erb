@@ -13,7 +13,7 @@
       <span>No AuthnRequest to answer. Start at <%= link_to "/sso", new_sso_path, class: "link" %>.</span>
     </div>
   <% else %>
-    <%= form_with url: dev_saml_sign_in_path, method: :post, class: "space-y-3" do |f| %>
+    <%= form_with url: dev_saml_sign_in_path, method: :post, data: { turbo: false }, class: "space-y-3" do |f| %>
       <%= f.hidden_field :in_response_to, value: @authn_request[:id] %>
       <%= f.hidden_field :acs_url, value: @authn_request[:acs_url] %>
       <%= f.hidden_field :sp_entity_id, value: @authn_request[:issuer] %>
