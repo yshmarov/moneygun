@@ -9,7 +9,7 @@
 </div>
 
 <% if acceptance_allowed? %>
-  <%= form_with scope: :acceptance, url: (user_terms? ? accept_user_terms_agreement_path : accept_organization_dpa_agreement_path(@organization)), class: "space-y-6" do |form| %>
+  <%= form_with scope: :acceptance, url: (user_terms? ? accept_user_terms_agreement_path : accept_organization_dpa_agreement_path(@organization)), class: "flex flex-col gap-6" do |form| %>
     <%= form.hidden_field :agreement_version_id, value: @version.id %>
     <label class="flex items-start gap-3">
       <%= form.check_box :confirmed, class: "checkbox mt-1 shrink-0", required: true, aria: { labelledby: "acceptance-statement" } %>

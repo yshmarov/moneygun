@@ -1,8 +1,8 @@
 <% content_for :title, t("organizations.onboarding.team.title") %>
 
-<div class="space-y-8">
+<div class="flex flex-col gap-8">
   <%= render "organizations/onboarding/progress", current: 2 %>
-  <div class="space-y-2">
+  <div class="flex flex-col gap-2">
     <h1 class="text-2xl font-bold"><%= t("organizations.onboarding.team.title") %></h1>
     <p class="text-base-content/70"><%= t("organizations.onboarding.team.subtitle") %></p>
   </div>

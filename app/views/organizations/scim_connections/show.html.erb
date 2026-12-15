@@ -3,11 +3,11 @@
 <%= render SectionComponent.new do |component| %>
   <% component.with_page_title t("organizations.scim_connections.show.title"), back_to: organization_path(@organization) %>
 
-  <div class="max-w-2xl space-y-6">
+  <div class="max-w-2xl flex flex-col gap-6">
     <p class="text-sm text-base-content/70"><%= t("organizations.scim_connections.show.description") %></p>
 
     <% if @generated_token.present? %>
-      <div class="alert alert-success block space-y-2" role="alert">
+      <div class="alert alert-success block flex flex-col gap-2" role="alert">
         <strong><%= t("organizations.scim_connections.show.token_once") %></strong>
         <%= render "shared/copy_field", value: @generated_token %>
       </div>
@@ -34,7 +34,7 @@
         <%= render "shared/copy_field", value: scim_base_url %>
       </div>
 
-      <%= simple_form_for @connection, url: organization_scim_connection_path(@organization), method: :patch, html: { class: "space-y-4" } do |form| %>
+      <%= simple_form_for @connection, url: organization_scim_connection_path(@organization), method: :patch, html: { class: "flex flex-col gap-4" } do |form| %>
         <%= form.input :default_membership_role, collection: Membership.roles.keys.map { |role| [t("organizations.memberships.roles.#{role}.label"), role] }, include_blank: false %>
         <%= form.input :enabled, as: :boolean %>
         <%= form.button :button, t("shared.actions.save_changes"), class: "btn btn-primary" %>

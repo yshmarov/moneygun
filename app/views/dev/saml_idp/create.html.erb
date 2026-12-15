@@ -4,11 +4,11 @@
 <% content_for :title, "Posting assertion" %>
 <% content_for :robots, "noindex" %>
 
-<div class="w-full max-w-md mx-auto space-y-6 text-center">
+<div class="w-full max-w-md mx-auto flex flex-col gap-6 text-center">
   <h1 class="text-xl font-semibold">Assertion signed</h1>
   <p class="text-sm text-base-content/70">Post it back to <span class="font-mono break-all"><%= @acs_url %></span>.</p>
 
-  <%= form_with url: @acs_url, method: :post, data: { turbo: false }, class: "space-y-3" do |f| %>
+  <%= form_with url: @acs_url, method: :post, data: { turbo: false }, class: "flex flex-col gap-3" do |f| %>
     <%= f.hidden_field :SAMLResponse, value: @saml_response %>
     <%= f.button "Continue", class: "btn btn-primary btn-block" %>
   <% end %>
