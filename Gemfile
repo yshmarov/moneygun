@@ -72,6 +72,7 @@ group :development do
   gem "letter_opener_web"
   gem "herb", require: false
   gem "bundler-audit", "~> 0.9", require: false
+  gem "lefthook", "~> 2.2", require: false # git hooks, see lefthook.yml
 end
 
 group :test do
