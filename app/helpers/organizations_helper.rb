@@ -3,7 +3,7 @@
 module OrganizationsHelper
   def connection_status_badge(connection)
     if connection.enabled?
-      tag.span t("organizations.connections.status.enabled"), class: "badge badge-success"
+      tag.span t("organizations.connections.status.enabled"), class: "badge badge-soft badge-success"
     else
       tag.span t("organizations.connections.status.disabled"), class: "badge badge-ghost"
     end

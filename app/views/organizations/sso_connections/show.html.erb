@@ -62,7 +62,7 @@
             <li class="rounded-box border border-base-300 p-4 flex flex-col gap-2">
               <div class="flex items-center justify-between gap-2">
                 <strong><%= domain.domain %></strong>
-                <span class="badge <%= domain.verified? ? "badge-success" : "badge-warning" %>"><%= domain.verified? ? t("organizations.sso_connections.show.verified") : t("organizations.sso_connections.show.pending") %></span>
+                <span class="badge <%= domain.verified? ? "badge-soft badge-success" : "badge-warning" %>"><%= domain.verified? ? t("organizations.sso_connections.show.verified") : t("organizations.sso_connections.show.pending") %></span>
               </div>
               <% unless domain.verified? %>
                 <%= render "shared/copy_field", value: domain.txt_record %>

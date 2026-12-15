@@ -204,3 +204,44 @@
     }
   }
 }
+
+/* Soft badges tint their own colour at low strength, so on dark surfaces the
+   coloured text needs a lighter shade to clear 4.5:1 (WCAG 1.4.3). Solid badges
+   and buttons keep the theme palette. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    .badge-soft.badge-primary {
+      color: oklch(80% 0.12 277);
+    }
+
+    .badge-soft.badge-success {
+      color: oklch(82% 0.15 145);
+    }
+
+    .badge-soft.badge-warning {
+      color: oklch(84% 0.13 75);
+    }
+
+    .badge-soft.badge-error {
+      color: oklch(80% 0.13 25);
+    }
+  }
+}
+
+[data-theme='linear-dark'] {
+  .badge-soft.badge-primary {
+    color: oklch(80% 0.12 277);
+  }
+
+  .badge-soft.badge-success {
+    color: oklch(82% 0.15 145);
+  }
+
+  .badge-soft.badge-warning {
+    color: oklch(84% 0.13 75);
+  }
+
+  .badge-soft.badge-error {
+    color: oklch(80% 0.13 25);
+  }
+}
