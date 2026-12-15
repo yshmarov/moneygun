@@ -64,5 +64,12 @@ Rails.application.config.middleware.use OmniAuth::Builder do
            slo_enabled: false,
            idp_sso_service_url: "https://sso.invalid/placeholder",
            idp_cert: "",
-           name_identifier_format: "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
+           name_identifier_format: "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress",
+           # The metadata is built from these defaults, not the per-request
+           # options, so it must state the signing rule SsoConnection enforces.
+           security: { want_assertions_signed: true },
+           request_attributes: [
+             { name: "email", name_format: "urn:oasis:names:tc:SAML:2.0:attrname-format:basic", friendly_name: "Email address" },
+             { name: "name", name_format: "urn:oasis:names:tc:SAML:2.0:attrname-format:basic", friendly_name: "Full name" }
+           ]
 end
