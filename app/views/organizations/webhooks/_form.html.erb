@@ -1,0 +1,14 @@
+<%= simple_form_for @endpoint, url: @endpoint.persisted? ? organization_webhook_path(@organization, @endpoint) : organization_webhooks_path(@organization), html: { class: "flex flex-col gap-4" } do |f| %>
+  <%= render "shared/errors", object: f.object %>
+  <%= f.input :name, label: t("integrations.name"), input_html: { autocomplete: "off" } %>
+  <%= f.input :url, as: :url, label: t("integrations.webhooks.url"), hint: t("integrations.webhooks.url_hint"), input_html: { autocomplete: "off" } %>
+  <%= f.input :enabled, as: :boolean, label: t("integrations.enabled") %>
+  <div role="group" aria-labelledby="webhook-events-heading">
+    <p id="webhook-events-heading" class="font-medium"><%= t("integrations.webhooks.events") %></p>
+    <%= f.collection_check_boxes :events, WebhookEndpoint::EVENTS.map { [it, it] }, :first, :last do |b| %>
+      <div class="flex items-center gap-2 py-1"><%= b.check_box(class: "checkbox") %><%= b.label %></div>
+    <% end %>
+    <%= f.error :events %>
+  </div>
+  <%= f.button :button, t("integrations.save"), class: "btn btn-primary self-start" %>
+<% end %>

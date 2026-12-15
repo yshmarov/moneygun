@@ -27,6 +27,7 @@ class DataExport::GenerateJob < ApplicationJob
       write_json(zip, "memberships.json", memberships_data(organization))
       write_json(zip, "projects.json", projects_data(organization))
       write_json(zip, "api_tokens.json", api_tokens_data(organization))
+      write_json(zip, "webhooks.json", webhooks_data(organization))
       write_project_files(zip, organization)
     end
   end
@@ -47,6 +48,15 @@ class DataExport::GenerateJob < ApplicationJob
   def api_tokens_data(organization)
     organization.access_tokens.order(:id).map do |token|
       token.as_json(only: %w[id name scopes token_last_four expires_at revoked_at last_used_at last_successful_at last_refused_at created_at]).merge("id" => token.to_param)
+    end
+  end
+
+  # The configuration only. Never the signing secret, and only the destination's host:
+  # a webhook URL's path often carries the receiver's own key. Events and deliveries
+  # hold project snapshots already exported above, so they are not repeated.
+  def webhooks_data(organization)
+    organization.webhook_endpoints.order(:id).map do |endpoint|
+      endpoint.as_json(only: %w[name enabled events failure_started_at created_at updated_at]).merge("id" => endpoint.to_param, "host" => URI.parse(endpoint.url.to_s).host)
     end
   end
 

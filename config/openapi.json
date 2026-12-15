@@ -3,7 +3,7 @@
   "info": {
     "title": "Moneygun API",
     "version": "1.0.0",
-    "description": "Projects, members, invitations, audit trail and billing for organizations. Each token carries the scopes chosen at issuance; write scopes are opt-in. Files, secrets, payment details and the contents of audit changes are never returned. Operations are reached with a bearer token; see docs/api.md for credentials, pagination, idempotency, rate limits and stop flags. When the API is paused, every call answers 503 temporarily_unavailable with a Retry-After header."
+    "description": "Projects, members, invitations, audit trail, billing and webhooks for organizations. Each token carries the scopes chosen at issuance; write scopes are opt-in. Files, secrets, payment details and the contents of audit changes are never returned. Operations are reached with a bearer token; see docs/api.md for credentials, pagination, idempotency, rate limits and stop flags. When the API is paused, every call answers 503 temporarily_unavailable with a Retry-After header."
   },
   "servers": [
     {
@@ -67,7 +67,8 @@
                       "members_url": "https://app.example.com/organizations/gHiJkl/members.json",
                       "invitations_url": "https://app.example.com/organizations/gHiJkl/invitations.json",
                       "audit_trail_url": "https://app.example.com/organizations/gHiJkl/audit_logs.json",
-                      "billing_url": "https://app.example.com/organizations/gHiJkl/subscriptions.json"
+                      "billing_url": "https://app.example.com/organizations/gHiJkl/subscriptions.json",
+                      "webhooks_url": "https://app.example.com/organizations/gHiJkl/webhooks.json"
                     }
                   ],
                   "next_cursor": null
@@ -223,7 +224,8 @@
                   "members_url": "https://app.example.com/organizations/gHiJkl/members.json",
                   "invitations_url": "https://app.example.com/organizations/gHiJkl/invitations.json",
                   "audit_trail_url": "https://app.example.com/organizations/gHiJkl/audit_logs.json",
-                  "billing_url": "https://app.example.com/organizations/gHiJkl/subscriptions.json"
+                  "billing_url": "https://app.example.com/organizations/gHiJkl/subscriptions.json",
+                  "webhooks_url": "https://app.example.com/organizations/gHiJkl/webhooks.json"
                 }
               }
             }
@@ -3120,9 +3122,1474 @@
           }
         }
       }
+    },
+    "/organizations/{organization_id}/webhooks.json": {
+      "get": {
+        "operationId": "listWebhooks",
+        "summary": "List webhooks",
+        "description": "List the organization's webhooks. Secrets are never included. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": ["webhooks:read"]
+          },
+          {
+            "organizationToken": ["webhooks:read"]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organization's webhooks (at most ten).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "pQrStu",
+                      "name": "Project dashboard",
+                      "url": "https://receiver.example/moneygun",
+                      "enabled": true,
+                      "events": ["project.created", "project.deleted"],
+                      "failing_since": null,
+                      "created_at": "2026-11-09T10:00:00Z",
+                      "updated_at": "2026-11-09T10:00:00Z",
+                      "deliveries_url": "https://app.example.com/organizations/gHiJkl/webhooks/pQrStu/deliveries.json"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified since the ETag sent in If-None-Match. No body."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWebhook",
+        "summary": "Create a webhook",
+        "description": "Register a public HTTPS destination for the selected events. The response contains the signing secret once. A personal token also needs its user to be a current administrator of the organization. Each organization can have up to ten webhooks.",
+        "security": [
+          {
+            "personalToken": ["webhooks:write"]
+          },
+          {
+            "organizationToken": ["webhooks:write"]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookCreateInput"
+              },
+              "example": {
+                "webhook": {
+                  "name": "Project dashboard",
+                  "url": "https://receiver.example/moneygun",
+                  "events": ["project.created", "project.deleted"]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Webhook created; store the secret now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookWithSecret"
+                },
+                "example": {
+                  "id": "pQrStu",
+                  "name": "Project dashboard",
+                  "url": "https://receiver.example/moneygun",
+                  "enabled": true,
+                  "events": ["project.created", "project.deleted"],
+                  "failing_since": null,
+                  "created_at": "2026-11-09T10:00:00Z",
+                  "updated_at": "2026-11-09T10:00:00Z",
+                  "secret": "whsec_example",
+                  "deliveries_url": "https://app.example.com/organizations/gHiJkl/webhooks/pQrStu/deliveries.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "409": {
+            "description": "This Idempotency-Key was already used with a different request, or its first request is still running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "idempotency_key_reused"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; fields are named, values are not echoed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "error": {
+                    "code": "validation_failed",
+                    "fields": ["name"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/webhooks/{webhook_id}.json": {
+      "get": {
+        "operationId": "getWebhook",
+        "summary": "Read a webhook",
+        "description": "Read one webhook without its secret. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": ["webhooks:read"]
+          },
+          {
+            "organizationToken": ["webhooks:read"]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The webhook.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                },
+                "example": {
+                  "id": "pQrStu",
+                  "name": "Project dashboard",
+                  "url": "https://receiver.example/moneygun",
+                  "enabled": true,
+                  "events": ["project.created", "project.deleted"],
+                  "failing_since": null,
+                  "created_at": "2026-11-09T10:00:00Z",
+                  "updated_at": "2026-11-09T10:00:00Z",
+                  "deliveries_url": "https://app.example.com/organizations/gHiJkl/webhooks/pQrStu/deliveries.json"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified since the ETag sent in If-None-Match. No body."
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateWebhook",
+        "summary": "Update a webhook",
+        "description": "Change the name, URL, enabled state or events; only supplied fields change. Changing the URL, events or enabled state cancels pending deliveries from the previous configuration. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": ["webhooks:write"]
+          },
+          {
+            "organizationToken": ["webhooks:write"]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          }
+        ],
+        "x-mcp-destructive": true,
+        "x-destructive": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookUpdateInput"
+              },
+              "example": {
+                "webhook": {
+                  "enabled": false
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated webhook.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                },
+                "example": {
+                  "id": "pQrStu",
+                  "name": "Project dashboard",
+                  "url": "https://receiver.example/moneygun",
+                  "enabled": false,
+                  "events": ["project.created", "project.deleted"],
+                  "failing_since": null,
+                  "created_at": "2026-11-09T10:00:00Z",
+                  "updated_at": "2026-11-09T10:00:00Z",
+                  "deliveries_url": "https://app.example.com/organizations/gHiJkl/webhooks/pQrStu/deliveries.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; fields are named, values are not echoed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "error": {
+                    "code": "validation_failed",
+                    "fields": ["name"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteWebhook",
+        "summary": "Delete a webhook",
+        "description": "Delete the webhook and its delivery history. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": ["webhooks:write"]
+          },
+          {
+            "organizationToken": ["webhooks:write"]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          }
+        ],
+        "x-mcp-destructive": true,
+        "x-destructive": true,
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/webhooks/{webhook_id}/rotate.json": {
+      "post": {
+        "operationId": "rotateWebhookSecret",
+        "summary": "Rotate a webhook's signing secret",
+        "description": "Replace the signing secret immediately; there is no overlap period. Pending deliveries from the previous secret are cancelled. The response contains the new secret once. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": ["webhooks:write"]
+          },
+          {
+            "organizationToken": ["webhooks:write"]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "x-mcp-destructive": true,
+        "x-destructive": true,
+        "responses": {
+          "200": {
+            "description": "The webhook with its new secret.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookWithSecret"
+                },
+                "example": {
+                  "id": "pQrStu",
+                  "name": "Project dashboard",
+                  "url": "https://receiver.example/moneygun",
+                  "enabled": true,
+                  "events": ["project.created", "project.deleted"],
+                  "failing_since": null,
+                  "created_at": "2026-11-09T10:00:00Z",
+                  "updated_at": "2026-11-09T10:00:00Z",
+                  "secret": "whsec_example",
+                  "deliveries_url": "https://app.example.com/organizations/gHiJkl/webhooks/pQrStu/deliveries.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "409": {
+            "description": "This Idempotency-Key was already used with a different request, or its first request is still running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "idempotency_key_reused"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/webhooks/{webhook_id}/test.json": {
+      "post": {
+        "operationId": "testWebhook",
+        "summary": "Send a test event",
+        "description": "Queue a webhook.test event containing only the organization ID. A queued delivery is not proof of receipt; check its status. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": ["webhooks:write"]
+          },
+          {
+            "organizationToken": ["webhooks:write"]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Test delivery queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Delivery"
+                },
+                "example": {
+                  "id": "vWxYza",
+                  "event_id": "bCdEfg",
+                  "event_type": "webhook.test",
+                  "status": "pending",
+                  "attempts": 0,
+                  "response_code": null,
+                  "error_code": null,
+                  "created_at": "2026-11-09T10:05:00Z",
+                  "delivered_at": null,
+                  "next_attempt_at": "2026-11-09T10:05:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "409": {
+            "description": "This Idempotency-Key was already used with a different request, or its first request is still running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "idempotency_key_reused"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/webhooks/{webhook_id}/deliveries.json": {
+      "get": {
+        "operationId": "listWebhookDeliveries",
+        "summary": "List webhook deliveries",
+        "description": "Deliveries retained for 30 days, oldest first. Receiver response bodies are never stored. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": ["webhooks:read"]
+          },
+          {
+            "organizationToken": ["webhooks:read"]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deliveries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "vWxYza",
+                      "event_id": "bCdEfg",
+                      "event_type": "webhook.test",
+                      "status": "pending",
+                      "attempts": 0,
+                      "response_code": null,
+                      "error_code": null,
+                      "created_at": "2026-11-09T10:05:00Z",
+                      "delivered_at": null,
+                      "next_attempt_at": null
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified since the ETag sent in If-None-Match. No body."
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/webhooks/{webhook_id}/deliveries/{delivery_id}/retry.json": {
+      "post": {
+        "operationId": "retryWebhookDelivery",
+        "summary": "Retry a failed or cancelled delivery",
+        "description": "Retry a failed or cancelled delivery with the webhook's current URL and secret, keeping its event ID. Only failed and cancelled deliveries can be retried. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": ["webhooks:write"]
+          },
+          {
+            "organizationToken": ["webhooks:write"]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/DeliveryId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Retry queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Delivery"
+                },
+                "example": {
+                  "id": "vWxYza",
+                  "event_id": "bCdEfg",
+                  "event_type": "project.created",
+                  "status": "pending",
+                  "attempts": 0,
+                  "response_code": null,
+                  "error_code": null,
+                  "created_at": "2026-11-09T10:05:00Z",
+                  "delivered_at": null,
+                  "next_attempt_at": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "409": {
+            "description": "The delivery is not failed or cancelled, the Idempotency-Key was used for a different request, or its first request is still running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_retryable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
-  "webhooks": {},
+  "webhooks": {
+    "projectEvent": {
+      "post": {
+        "operationId": "receiveProjectEvent",
+        "summary": "Receive a webhook event",
+        "security": [],
+        "description": "Moneygun sends a signed POST request to your HTTPS endpoint when a project is created, changed or deleted, and when you send a test event. A project.updated event is sent only when a field in the snapshot changed. The destination must be public. Signed as Standard Webhooks: verify webhook-signature with a Standard Webhooks library and the whsec_ secret, then check timestamp freshness and that the payload id matches webhook-id. At-least-once delivery; no ordering guarantee.",
+        "parameters": [
+          {
+            "name": "webhook-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The event ID. A retry keeps it."
+          },
+          {
+            "name": "webhook-timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Unix seconds when this attempt was signed."
+          },
+          {
+            "name": "webhook-signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "`v1,<base64 HMAC-SHA256>` over `webhook-id.webhook-timestamp.raw body`, keyed with the base64-decoded part of the secret after `whsec_`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ProjectEvent"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TestEvent"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Receipt accepted. Process asynchronously and deduplicate by event ID."
+          },
+          "default": {
+            "description": "Non-2xx responses are retried; redirects are never followed."
+          }
+        }
+      }
+    }
+  },
   "components": {
     "securitySchemes": {
       "personalToken": {
@@ -3211,6 +4678,24 @@
           "type": "string"
         },
         "description": "The ETag of a response you already hold. If nothing changed, the response is 304 Not Modified with no body. It still counts toward rate limits and, where reads are audited, the audit trail."
+      },
+      "WebhookId": {
+        "name": "webhook_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Obfuscated webhook ID."
+      },
+      "DeliveryId": {
+        "name": "delivery_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Obfuscated delivery ID."
       }
     },
     "headers": {
@@ -3248,7 +4733,8 @@
                   "idempotency_key_in_progress",
                   "invitation_unavailable",
                   "already_subscribed",
-                  "no_subscription"
+                  "no_subscription",
+                  "not_retryable"
                 ]
               }
             }
@@ -3315,10 +4801,12 @@
                 "billing:write",
                 "organizations:write",
                 "organizations:create",
-                "invitations:respond"
+                "invitations:respond",
+                "webhooks:read",
+                "webhooks:write"
               ]
             },
-            "maxItems": 10,
+            "maxItems": 12,
             "uniqueItems": true
           },
           "expires_at": {
@@ -3336,7 +4824,7 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["id", "name", "projects_url", "members_url", "invitations_url", "audit_trail_url", "billing_url"],
+              "required": ["id", "name", "projects_url", "members_url", "invitations_url", "audit_trail_url", "billing_url", "webhooks_url"],
               "properties": {
                 "id": {
                   "type": "string"
@@ -3361,6 +4849,10 @@
                   "format": "uri"
                 },
                 "billing_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "webhooks_url": {
                   "type": "string",
                   "format": "uri"
                 }
@@ -3551,7 +5043,17 @@
       "CreatedOrganization": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "membership_id", "projects_url", "members_url", "invitations_url", "audit_trail_url", "billing_url"],
+        "required": [
+          "id",
+          "name",
+          "membership_id",
+          "projects_url",
+          "members_url",
+          "invitations_url",
+          "audit_trail_url",
+          "billing_url",
+          "webhooks_url"
+        ],
         "properties": {
           "id": {
             "type": "string"
@@ -3580,6 +5082,10 @@
             "format": "uri"
           },
           "billing_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "webhooks_url": {
             "type": "string",
             "format": "uri"
           }
@@ -3933,6 +5439,395 @@
             }
           }
         }
+      },
+      "Webhook": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "url", "enabled", "events", "failing_since", "created_at", "updated_at", "deliveries_url"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The destination Moneygun sends events to, as in Stripe's API. Other *_url fields are links within this API."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["project.created", "project.updated", "project.deleted"]
+            }
+          },
+          "failing_since": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "Set when a delivery failed permanently or exhausted its retries; cleared by a later success or a configuration change."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deliveries_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "WebhookWithSecret": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "url", "enabled", "events", "failing_since", "created_at", "updated_at", "secret", "deliveries_url"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The destination Moneygun sends events to, as in Stripe's API. Other *_url fields are links within this API."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["project.created", "project.updated", "project.deleted"]
+            }
+          },
+          "failing_since": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "Set when a delivery failed permanently or exhausted its retries; cleared by a later success or a configuration change."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret. Returned only when created or rotated; store it immediately."
+          },
+          "deliveries_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "WebhookList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["data", "next_cursor"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/Webhook"
+            }
+          },
+          "next_cursor": {
+            "type": "null"
+          }
+        }
+      },
+      "WebhookCreateInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["webhook"],
+        "properties": {
+          "webhook": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "url", "events"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "url": {
+                "type": "string",
+                "description": "Public HTTPS URL on port 443. Redirects are not followed."
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "events": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": ["project.created", "project.updated", "project.deleted"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "WebhookUpdateInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["webhook"],
+        "properties": {
+          "webhook": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "url": {
+                "type": "string",
+                "description": "Public HTTPS URL on port 443. Redirects are not followed."
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "events": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": ["project.created", "project.updated", "project.deleted"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Delivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "event_id",
+          "event_type",
+          "status",
+          "attempts",
+          "response_code",
+          "error_code",
+          "created_at",
+          "delivered_at",
+          "next_attempt_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string",
+            "description": "Matches the payload id and the webhook-id header."
+          },
+          "event_type": {
+            "type": "string",
+            "enum": ["project.created", "project.updated", "project.deleted", "webhook.test"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "delivering", "delivered", "failed", "cancelled"]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "response_code": {
+            "type": ["integer", "null"]
+          },
+          "error_code": {
+            "type": ["string", "null"],
+            "enum": ["connection_failed", "unsafe_destination", null]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delivered_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "next_attempt_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "Earliest time of the next scheduled attempt for a pending delivery of the current configuration; queue delays can postpone it."
+          }
+        }
+      },
+      "DeliveryList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["data", "next_cursor"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Delivery"
+            }
+          },
+          "next_cursor": {
+            "type": ["string", "null"],
+            "description": "Pass as the cursor parameter for the next page; null on the last page. The Link header carries the same next page."
+          }
+        }
+      },
+      "ProjectSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "organization_id",
+          "name",
+          "description",
+          "status",
+          "priority",
+          "category",
+          "is_active",
+          "start_date",
+          "due_date",
+          "completion_percentage",
+          "tags",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "organization_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "type": ["string", "null"],
+            "enum": ["planning", "in_progress", "on_hold", "completed", null]
+          },
+          "priority": {
+            "type": ["string", "null"],
+            "enum": ["low", "medium", "high", "urgent", null]
+          },
+          "category": {
+            "type": ["string", "null"]
+          },
+          "is_active": {
+            "type": ["boolean", "null"]
+          },
+          "start_date": {
+            "type": ["string", "null"],
+            "format": "date"
+          },
+          "due_date": {
+            "type": ["string", "null"],
+            "format": "date"
+          },
+          "completion_percentage": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "tags": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "The project as of the event. The API's project fields without its links; files, secrets, money and contact fields are never included."
+      },
+      "ProjectEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "created_at", "data"],
+        "title": "Project event",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["project.created", "project.updated", "project.deleted"]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ProjectSnapshot"
+          }
+        }
+      },
+      "TestEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "created_at", "data"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["webhook.test"]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["organization_id"],
+            "properties": {
+              "organization_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "title": "Test event"
       }
     }
   }

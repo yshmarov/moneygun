@@ -33,6 +33,23 @@ class DataExportTest < ActiveSupport::TestCase
     end
   end
 
+  test "lists webhook configuration only: never the signing secret or the destination's path" do
+    endpoint = organizations(:one).webhook_endpoints.create!(name: "Dashboard", url: "https://receiver.example/key-in-the-path?token=abc", events: %w[project.created])
+    export = DataExport.create!(organization: organizations(:one), membership: memberships(:one))
+
+    DataExport::GenerateJob.perform_now(export)
+
+    Zip::File.open_buffer(export.reload.file.download) do |zip|
+      body = zip.read("webhooks.json")
+      listed = JSON.parse(body)
+
+      assert_equal ["Dashboard"], listed.pluck("name")
+      assert_equal "receiver.example", listed.first["host"]
+      assert_equal %w[project.created], listed.first["events"]
+      [endpoint.secret, "key-in-the-path", "token=abc"].each { assert_not_includes body, it }
+    end
+  end
+
   test "a non-Latin organization name still gives the export a named file" do
     organization = organizations(:one)
     organization.update!(name: "Българска компания")

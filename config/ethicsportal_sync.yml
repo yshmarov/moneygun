@@ -26,11 +26,31 @@ compare:
   - app/models/organization/access_token.rb
   - app/models/integrations.rb
   - app/jobs/integrations/upkeep_job.rb
+  - app/models/webhooks
+  - app/models/webhook_attempt.rb
+  - app/models/webhook_delivery.rb
+  - app/jobs/integrations/dispatch_job.rb
+  - app/jobs/integrations/delivery_job.rb
+  - app/jobs/integrations/sweep_job.rb
+  - app/services/integrations/webhook_metrics.rb
+  - config/initializers/webhooks.rb
+  - test/models/webhooks/transport_test.rb
   - app/controllers/identities_controller.rb
   - test/integration/openapi_contract_test.rb
 
 adapt:
   - app/models/integrations
+  - app/models/webhook_endpoint.rb
+  - app/models/integration_event.rb
+  - app/models/concerns/whistleblower_report_integrations.rb
+  - app/policies/webhook_endpoint_policy.rb
+  - app/controllers/organizations/webhooks_controller.rb
+  - app/controllers/organizations/webhooks
+  - app/views/organizations/webhooks
+  - app/notifiers/webhook_endpoint
+  - app/mailers/webhook_mailer.rb
+  - app/views/webhook_mailer
+  - app/avo/resources/webhook_endpoint.rb
   - app/controllers/users/access_tokens_controller.rb
   - app/controllers/organizations/access_tokens_controller.rb
   - app/controllers/organizations/profiles_controller.rb

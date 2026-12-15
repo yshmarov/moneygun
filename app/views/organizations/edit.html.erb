@@ -7,6 +7,8 @@
 
   <%= render "api_tokens", organization: @organization %>
 
+  <%= render "webhooks", organization: @organization %>
+
   <%= render "shared/danger_zone", label: t("shared.danger_zone.label") do %>
     <% if @organization.owner?(current_user) %>
       <% transfer_reasons = @organization.non_transferable_reasons %>

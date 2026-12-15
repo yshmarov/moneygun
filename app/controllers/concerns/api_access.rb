@@ -183,7 +183,8 @@ module ApiAccess
       members_url: organization_memberships_url(organization, format: :json),
       invitations_url: organization_invitations_url(organization, format: :json),
       audit_trail_url: organization_audit_logs_url(organization, format: :json),
-      billing_url: organization_subscriptions_url(organization, format: :json)
+      billing_url: organization_subscriptions_url(organization, format: :json),
+      webhooks_url: organization_webhooks_url(organization, format: :json)
     }
   end
 
