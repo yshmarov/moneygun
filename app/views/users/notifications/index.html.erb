@@ -18,7 +18,7 @@
       </div>
       <%= render "shared/pagination", pagy: @pagy %>
     <% else %>
-      <%= render EmptyStateComponent.new(icon: "svg/bell.svg") %>
+      <%= empty_state icon: "svg/bell.svg" %>
     <% end %>
   <% end %>
 <% end %>

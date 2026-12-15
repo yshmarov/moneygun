@@ -11,5 +11,5 @@
     </div>
   </div>
 <% else %>
-  <%= render EmptyStateComponent.new(title: t("organizations.data_exports.index.empty")) %>
+  <%= empty_state icon: "svg/arrow-down-tray.svg", title: t("organizations.data_exports.index.empty") %>
 <% end %>

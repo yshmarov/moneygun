@@ -15,6 +15,12 @@ module ApplicationHelper
     end
   end
 
+  # The block is captured here rather than yielded from the partial, so a lazy
+  # `t(".key")` inside it resolves against the calling view, not shared/empty_state.
+  def empty_state(icon:, title: t("shared.empty_state.title"), subtitle: t("shared.empty_state.subtitle"), &block)
+    render "shared/empty_state", icon:, title:, subtitle:, actions: (capture(&block) if block)
+  end
+
   def modal(**, &)
     render("shared/modal", **, &)
   end

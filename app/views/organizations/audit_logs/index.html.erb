@@ -29,6 +29,6 @@
     </div>
     <%= render "shared/pagination", pagy: @pagy %>
   <% else %>
-    <%= render EmptyStateComponent.new(icon: "svg/document-duplicate.svg", title: t("organizations.audit_logs.index.empty")) %>
+    <%= empty_state icon: "svg/document-duplicate.svg", title: t("organizations.audit_logs.index.empty") %>
   <% end %>
 <% end %>
