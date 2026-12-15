@@ -27,9 +27,9 @@ class Organizations::SubscriptionsControllerTest < ActionDispatch::IntegrationTe
   end
 
   test "#checkout" do
-    price_ids = Rails.application.config_for(:settings)[:plan_price_ids] || []
-    skip "No price IDs configured" if price_ids.empty?
-    get organization_subscriptions_checkout_path(@organization, price_id: price_ids.first)
+    price = StripePrice.first
+    skip "No prices in Stripe, run stripe:setup" unless price
+    get organization_subscriptions_checkout_path(@organization, price_id: price.id)
     assert_match %r{\Ahttps://checkout.stripe.com/c/pay/cs_test_}, response.redirect_url
   end
 end

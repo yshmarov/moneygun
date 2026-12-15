@@ -94,7 +94,7 @@ Split into `config/routes/`:
 
 ### Payments
 
-Stripe via Pay gem. Plans in `config/settings.yml`. Webhook: `/pay/webhooks/stripe`
+Stripe via Pay gem. Plans in `config/settings.yml`, created in Stripe by `bin/rails stripe:setup`. Webhook: `/pay/webhooks/stripe`
 
 Use `before_action :require_subscription` for paywalled features.
 
