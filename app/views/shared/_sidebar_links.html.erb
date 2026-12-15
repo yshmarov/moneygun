@@ -4,7 +4,7 @@
 
 <%= nav_link t("organizations.dashboard.paywalled_page.title"), organization_paywalled_page_path(Current.organization), icon: "🔐" if Rails.application.credentials.dig(:stripe, :private_key).present? %>
 
-<%= nav_link t("organizations.planner.projects.index.title"), organization_planner_projects_path(Current.organization), icon: "svg/question-mark-circle.svg" if Current.organization.planner_enabled? && policy(Planner::Project).index? %>
+<%= nav_link t("organizations.project_management.projects.index.title"), organization_project_management_projects_path(Current.organization), icon: "svg/question-mark-circle.svg" if Current.organization.project_management_enabled? && policy(ProjectManagement::Project).index? %>
 
 <%= nav_link t("organizations.audit_logs.index.title"), organization_audit_logs_path(Current.organization), icon: "svg/list-bullet.svg" if policy(AuditLog).index? %>
 

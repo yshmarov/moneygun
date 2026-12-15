@@ -5,7 +5,7 @@ class Organization < ApplicationRecord
   AUDITED_FIELDS = %w[name privacy_setting website admin_granted_access require_two_factor assistants_allowed].freeze
 
   # Before Multitenancy: a membership refuses to go while it still has projects.
-  include Organization::Planner
+  include Organization::ProjectManagement
 
   has_many :data_exports, dependent: :destroy
   has_many :access_tokens, class_name: "Organization::AccessToken", dependent: :delete_all

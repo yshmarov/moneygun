@@ -4,7 +4,7 @@
 # snapshots of emails, IP addresses and field values.
 module Integrations::AuditLogRepresentation
   SUBJECT_TYPES = {
-    "Planner::Project" => "project", "Project" => "project", "Organization" => "organization", "Membership" => "membership", "Invitation" => "invitation",
+    "ProjectManagement::Project" => "project", "Project" => "project", "Organization" => "organization", "Membership" => "membership", "Invitation" => "invitation",
     "Organization::AccessToken" => "organization_token", "User::AccessToken" => "personal_token", "DataExport" => "data_export", "WebhookEndpoint" => "webhook"
   }.freeze
 

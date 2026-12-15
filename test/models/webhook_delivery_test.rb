@@ -9,7 +9,7 @@ class WebhookDeliveryTest < ActiveSupport::TestCase
     @organization = organizations(:one)
     @membership = @organization.memberships.create!(user: users(:unassociated), role: "admin")
     @endpoint = @organization.webhook_endpoints.create!(name: "Test", url: "https://receiver.example/events", events: WebhookEndpoint::EVENTS)
-    @event = @organization.integration_events.create!(event_type: "project.created", data: Planner::ProjectRepresentation.snapshot(planner_projects(:one)))
+    @event = @organization.integration_events.create!(event_type: "project.created", data: ProjectManagement::ProjectRepresentation.snapshot(project_management_projects(:one)))
     @event.dispatch!
     @delivery = @event.webhook_deliveries.sole
   end

@@ -27,7 +27,7 @@ class Mcp::ApiCallTest < ActiveSupport::TestCase
   test "links in the answer use the canonical host" do
     result = call("get_identity")
 
-    assert_equal "http://example.com/organizations/#{organizations(:one).to_param}/planner/projects.json",
+    assert_equal "http://example.com/organizations/#{organizations(:one).to_param}/project_management/projects.json",
                  result.structured_content.dig("organizations", 0, "projects_url")
   end
 

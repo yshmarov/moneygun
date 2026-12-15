@@ -18,7 +18,7 @@ class OpenapiContractTest < ActionDispatch::IntegrationTest
 
   setup do
     @organization = organizations(:one)
-    @project = planner_projects(:one)
+    @project = project_management_projects(:one)
     @token = users(:one).access_tokens.create!(name: "Contract", scopes: User::AccessToken::SCOPES)
     @headers = { "Authorization" => "Bearer #{@token.token}" }
   end
@@ -82,12 +82,12 @@ class OpenapiContractTest < ActionDispatch::IntegrationTest
     get identity_path(format: :json), headers: @headers
 
     assert_contract_response("/identity.json")
-    get organization_planner_projects_path(@organization, format: :json), headers: @headers
+    get organization_project_management_projects_path(@organization, format: :json), headers: @headers
 
-    assert_contract_response("/organizations/{organization_id}/planner/projects.json")
-    get organization_planner_project_path(@organization, @project, format: :json), headers: @headers
+    assert_contract_response("/organizations/{organization_id}/project_management/projects.json")
+    get organization_project_management_project_path(@organization, @project, format: :json), headers: @headers
 
-    assert_contract_response("/organizations/{organization_id}/planner/projects/{id}.json")
+    assert_contract_response("/organizations/{organization_id}/project_management/projects/{id}.json")
     get organization_memberships_path(@organization, format: :json), headers: @headers
 
     assert_contract_response("/organizations/{organization_id}/members.json")
@@ -97,17 +97,17 @@ class OpenapiContractTest < ActionDispatch::IntegrationTest
   end
 
   test "project writes follow the published contract" do
-    post organization_planner_projects_path(@organization, format: :json), params: { project: { name: "Contract project", status: "planning" } }, headers: @headers, as: :json
+    post organization_project_management_projects_path(@organization, format: :json), params: { project: { name: "Contract project", status: "planning" } }, headers: @headers, as: :json
 
-    assert_contract_response("/organizations/{organization_id}/planner/projects.json", 201, method: "post")
-    project = Planner::Project.find(Planner::Project.decode_id(response.parsed_body["id"]))
-    patch organization_planner_project_path(@organization, project, format: :json), params: { project: { completion_percentage: 40 } }, headers: @headers, as: :json
+    assert_contract_response("/organizations/{organization_id}/project_management/projects.json", 201, method: "post")
+    project = ProjectManagement::Project.find(ProjectManagement::Project.decode_id(response.parsed_body["id"]))
+    patch organization_project_management_project_path(@organization, project, format: :json), params: { project: { completion_percentage: 40 } }, headers: @headers, as: :json
 
-    assert_contract_response("/organizations/{organization_id}/planner/projects/{id}.json", 200, method: "patch")
-    patch organization_planner_project_path(@organization, project, format: :json), params: { project: { name: "" } }, headers: @headers, as: :json
+    assert_contract_response("/organizations/{organization_id}/project_management/projects/{id}.json", 200, method: "patch")
+    patch organization_project_management_project_path(@organization, project, format: :json), params: { project: { name: "" } }, headers: @headers, as: :json
 
-    assert_contract_response("/organizations/{organization_id}/planner/projects/{id}.json", 422, method: "patch")
-    delete organization_planner_project_path(@organization, project, format: :json), headers: @headers
+    assert_contract_response("/organizations/{organization_id}/project_management/projects/{id}.json", 422, method: "patch")
+    delete organization_project_management_project_path(@organization, project, format: :json), headers: @headers
 
     assert_response :no_content
   end
@@ -257,7 +257,7 @@ class OpenapiContractTest < ActionDispatch::IntegrationTest
 
   test "the events a webhook receives follow the published event schemas" do
     @organization.webhook_endpoints.create!(name: "Contract", url: "https://receiver.example/events", events: WebhookEndpoint::EVENTS)
-    project = @organization.planner_projects.create!(name: "Evented", membership: memberships(:one))
+    project = @organization.project_management_projects.create!(name: "Evented", membership: memberships(:one))
     project.update!(status: "completed")
     project.destroy!
     events = @organization.integration_events.order(:id).to_a

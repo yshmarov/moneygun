@@ -2,7 +2,7 @@
 
 class Membership < ApplicationRecord
   include Membership::ScimProvisionable
-  include Membership::Planner
+  include Membership::ProjectManagement
 
   DEACTIVATION_ERRORS = {
     owner: "cannot_deactivate_owner",

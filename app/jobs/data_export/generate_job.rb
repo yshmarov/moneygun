@@ -5,7 +5,7 @@ require "zip"
 class DataExport::GenerateJob < ApplicationJob
   # One per mini-app. Each answers documents (name => data) and each_file, which
   # yields a path inside the archive and the attachment to put there.
-  MINI_APPS = [Planner::Export].freeze
+  MINI_APPS = [ProjectManagement::Export].freeze
 
   discard_on ActiveRecord::RecordNotFound
 

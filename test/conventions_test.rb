@@ -51,7 +51,7 @@ class ConventionsTest < ActiveSupport::TestCase
 
   # Where a mini-app meets the rest of the application. docs/mini-app-pattern.md
   # explains each, and removing the module means visiting exactly these.
-  PLANNER_TOUCHPOINTS = %w[
+  PROJECT_MANAGEMENT_TOUCHPOINTS = %w[
     app/controllers/concerns/api_access.rb
     app/helpers/organizations_helper.rb
     app/jobs/data_export/generate_job.rb
@@ -64,13 +64,13 @@ class ConventionsTest < ActiveSupport::TestCase
     config/routes/organizations.rb
   ].freeze
 
-  test "only the listed files outside the planner module mention it" do
+  test "only the listed files outside the project management module mention it" do
     mentions = Rails.root.glob("{app,lib,config/routes,config/initializers}/**/*.{rb,erb,js}").filter_map do |file|
       path = file.relative_path_from(Rails.root).to_s
-      path if path.exclude?("/planner") && file.read.match?(/planner/i)
+      path if path.exclude?("/project_management") && file.read.match?(/project_?management/i)
     end
 
-    assert_equal PLANNER_TOUCHPOINTS, mentions.sort, "A mini-app stays removable when the rest of the application does not call into it. See docs/mini-app-pattern.md."
+    assert_equal PROJECT_MANAGEMENT_TOUCHPOINTS, mentions.sort, "A mini-app stays removable when the rest of the application does not call into it. See docs/mini-app-pattern.md."
   end
 
   test "enums are string-backed" do

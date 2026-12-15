@@ -30,7 +30,7 @@ class Mcp::ConnectionFlowTest < ActionDispatch::IntegrationTest
     call_tool tokens, "get_identity"
 
     assert_response :unauthorized
-    assert_difference "Planner::Project.count", 1 do
+    assert_difference "ProjectManagement::Project.count", 1 do
       call_tool stepped_up, "create_project", project
     end
     assert_not response.parsed_body.dig("result", "isError")

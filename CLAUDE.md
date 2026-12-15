@@ -28,7 +28,7 @@ i18n-tasks normalize              # Sort i18n keys
 
 - Routes: `/organizations/:organization_id/resource/:id`
 - `Current.organization` and `Current.membership` set via `Organizations::BaseController`
-- Always scope queries: `Current.organization.planner_projects` not `Planner::Project.all`
+- Always scope queries: `Current.organization.project_management_projects` not `ProjectManagement::Project.all`
 
 ### Current Context
 
@@ -43,11 +43,11 @@ Current.user           # Authenticated user
 - **User**: Passwordless auth with optional TOTP and SAML SSO; can belong to multiple organizations
 - **Organization**: The tenant, has subscriptions via Pay gem
 - **Membership**: User-Organization join table with roles (`member`, `admin`)
-- **Planner::Project**: Record of the example mini-app, with obfuscated IDs (Sqids)
+- **ProjectManagement::Project**: Record of the example mini-app, with obfuscated IDs (Sqids)
 
 ### Mini-apps
 
-A product feature lives in its own module (`Planner` is the example): `app/models/planner/`, `app/controllers/organizations/planner/`, `config/routes/planner.rb`, `config/locales/planner.*.yml`. The core must not call into it beyond the places `test/conventions_test.rb` lists. Read `docs/mini-app-pattern.md` before adding one.
+A product feature lives in its own module (`ProjectManagement` is the example): `app/models/project_management/`, `app/controllers/organizations/project_management/`, `config/routes/project_management.rb`, `config/locales/project_management.*.yml`. The core must not call into it beyond the places `test/conventions_test.rb` lists. Read `docs/mini-app-pattern.md` before adding one.
 
 ### Controller Pattern
 
@@ -87,7 +87,7 @@ Split into `config/routes/`:
 
 - `users.rb` - User account routes
 - `organizations.rb` - Org-scoped resources
-- `planner.rb` - The example mini-app, drawn inside an organization
+- `project_management.rb` - The example mini-app, drawn inside an organization
 - `admin.rb` - Avo admin panel routes
 - `sso.rb` - SAML routes
 - `scim.rb` - SCIM API routes

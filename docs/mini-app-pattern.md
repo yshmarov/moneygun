@@ -1,27 +1,27 @@
 # Mini-app pattern
 
-A mini-app is one product feature that lives in its own namespace: it can be added, switched off and removed without changing the rest of the application. Moneygun ships one as a working example, `Planner`, which manages projects. Read it next to this page, copy its shape for your first real module, then [remove it](#removing-the-example).
+A mini-app is one product feature that lives in its own namespace: it can be added, switched off and removed without changing the rest of the application. Moneygun ships one as a working example, `ProjectManagement`, which manages projects. Read it next to this page, copy its shape for your first real module, then [remove it](#removing-the-example).
 
 ## Where the code goes
 
 Everything that belongs to the module carries its name:
 
-| Part                     | Planner                                                                      |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| Namespace                | `app/models/planner.rb`                                                      |
-| Models                   | `app/models/planner/`                                                        |
-| Policies                 | `app/policies/planner/`                                                      |
-| Controllers              | `app/controllers/organizations/planner/`, all under its own `BaseController` |
-| Views                    | `app/views/organizations/planner/`                                           |
-| Routes                   | `config/routes/planner.rb`                                                   |
-| Texts                    | `config/locales/planner.en.yml`, `config/locales/planner.fr.yml`             |
-| API representation       | `app/models/planner/project_representation.rb`                               |
-| Webhook events           | `app/models/planner/project/events.rb`                                       |
-| Data export              | `app/models/planner/export.rb`                                               |
-| Associations to the core | `app/models/concerns/organization/planner.rb`, `.../membership/planner.rb`   |
-| Tests and fixtures       | the same paths under `test/`, and `test/fixtures/planner/`                   |
+| Part                     | ProjectManagement                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
+| Namespace                | `app/models/project_management.rb`                                                               |
+| Models                   | `app/models/project_management/`                                                                 |
+| Policies                 | `app/policies/project_management/`                                                               |
+| Controllers              | `app/controllers/organizations/project_management/`, all under its own `BaseController`          |
+| Views                    | `app/views/organizations/project_management/`                                                    |
+| Routes                   | `config/routes/project_management.rb`                                                            |
+| Texts                    | `config/locales/project_management.en.yml`, `config/locales/project_management.fr.yml`           |
+| API representation       | `app/models/project_management/project_representation.rb`                                        |
+| Webhook events           | `app/models/project_management/project/events.rb`                                                |
+| Data export              | `app/models/project_management/export.rb`                                                        |
+| Associations to the core | `app/models/concerns/organization/project_management.rb`, `.../membership/project_management.rb` |
+| Tests and fixtures       | the same paths under `test/`, and `test/fixtures/project_management/`                            |
 
-The namespace file sets two things. `table_name_prefix` gives the module's tables a prefix, so two modules can both have `items`. `use_relative_model_naming?` keeps forms and JSON at `project` instead of `planner_project`. (`Planner::Project` itself uses the older table name `projects`. New tables should use the prefix.)
+The namespace file sets two things. `table_name_prefix` gives the module's tables a prefix, so two modules can both have `items`. `use_relative_model_naming?` keeps forms and JSON at `project` instead of `project_management_project`. (`ProjectManagement::Project` itself uses the older table name `projects`. New tables should use the prefix.)
 
 ## Where it meets the rest of the application
 
@@ -59,7 +59,7 @@ Use foreign keys in the database, and build through the current organization:
 @invoice = @organization.invoicing_invoices.new(invoice_params.merge(membership: Current.membership))
 ```
 
-Never accept `organization_id` or `membership_id` from form parameters. If an organization token may create the record, no member stands behind it: make `membership` optional, as `Planner::Project` does.
+Never accept `organization_id` or `membership_id` from form parameters. If an organization token may create the record, no member stands behind it: make `membership` optional, as `ProjectManagement::Project` does.
 
 Include the organization concern before `Organization::Multitenancy`. Deleting an organization removes associations in that order, and a membership refuses to go while it still has records.
 
@@ -67,21 +67,21 @@ Include the organization concern before `Organization::Multitenancy`. Deleting a
 
 Pages live at `/organizations/:organization_id/<module>/<resource>`. Controllers inherit from the module's `BaseController`, which inherits from `Organizations::BaseController`, so the tenant, the agreements, two-factor and the audit context are already checked. Load records through `@organization` and authorize every action with Pundit. Test another organization's IDs as well as what is allowed.
 
-In views, build links with `[@organization, :planner, project]`, and render partials by name (`render "project", project:`).
+In views, build links with `[@organization, :project_management, project]`, and render partials by name (`render "project", project:`).
 
 ## The switch
 
-`organization.planner_enabled?` is true unless the Flipper flag `planner_disabled` is on, for everyone or for one organization (add the actor `Organization;<id>` at `/feature_flags`). When it is off:
+`organization.project_management_enabled?` is true unless the Flipper flag `project_management_disabled` is on, for everyone or for one organization (add the actor `Organization;<id>` at `/feature_flags`). When it is off:
 
 - pages and API endpoints answer not found, and assistant tools answer `not_found`;
 - the navigation no longer shows the module;
 - the data stays, and stays in the organization's data export.
 
-The flag switches the module off, not on, like the other [stop flags](api.md#stop-flags): a missing flag can never take a released feature away. To launch a module to some organizations first, or to sell it with a plan, change the body of `planner_enabled?`. Nothing else asks.
+The flag switches the module off, not on, like the other [stop flags](api.md#stop-flags): a missing flag can never take a released feature away. To launch a module to some organizations first, or to sell it with a plan, change the body of `project_management_enabled?`. Nothing else asks.
 
 ## Audit events
 
-Prefix actions with the module and pass its name: `planner.project.created` with `mini_app: "planner"`. `AuditLog.for_mini_app("planner")` then returns the module's events together with the organization's own, for a history page inside the module. Keep the identifiers you will want after a deletion in the metadata, because the subject will be gone.
+Prefix actions with the module and pass its name: `project_management.project.created` with `mini_app: "project_management"`. `AuditLog.for_mini_app("project_management")` then returns the module's events together with the organization's own, for a history page inside the module. Keep the identifiers you will want after a deletion in the metadata, because the subject will be gone.
 
 ## API, webhooks and assistants
 
@@ -94,7 +94,7 @@ Prefix actions with the module and pass its name: `planner.project.created` with
 
 ## UI and files
 
-Use the shared section, page-title, tabs, avatar, icon, modal and empty-state components. A model with attachments must implement `active_storage_accessible_to?`. `Planner::Project` shows the minimum: an active membership in an organization that is not deleted.
+Use the shared section, page-title, tabs, avatar, icon, modal and empty-state components. A model with attachments must implement `active_storage_accessible_to?`. `ProjectManagement::Project` shows the minimum: an active membership in an organization that is not deleted.
 
 ## Checklist for a new module
 
@@ -113,7 +113,7 @@ Use the shared section, page-title, tabs, avatar, icon, modal and empty-state co
 ## Removing the example
 
 1. Delete every path in the first table, and the tests beside them.
-2. Undo each place listed under [Where it meets the rest of the application](#where-it-meets-the-rest-of-the-application), including the scopes, event types and OpenAPI entries, and delete `PLANNER_TOUCHPOINTS` from `test/conventions_test.rb`.
-3. Drop the `projects` table in a migration, and delete the attachments and rich text whose `record_type` is `Planner::Project`.
+2. Undo each place listed under [Where it meets the rest of the application](#where-it-meets-the-rest-of-the-application), including the scopes, event types and OpenAPI entries, and delete `PROJECT_MANAGEMENT_TOUCHPOINTS` from `test/conventions_test.rb`.
+3. Drop the `projects` table in a migration, and delete the attachments and rich text whose `record_type` is `ProjectManagement::Project`.
 
 Many API, webhook and assistant tests use projects as their example resource. Replace the example in those with your module's rather than deleting the tests.

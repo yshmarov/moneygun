@@ -18,7 +18,7 @@ class IdentitiesControllerTest < ActionDispatch::IntegrationTest
     organization = response.parsed_body["organizations"].sole
 
     assert_equal [organizations(:one).to_param, organizations(:one).name], organization.values_at("id", "name")
-    assert_equal organization_planner_projects_url(organizations(:one), format: :json), organization["projects_url"]
+    assert_equal organization_project_management_projects_url(organizations(:one), format: :json), organization["projects_url"]
     first_use = @token.reload.last_used_at
     travel 2.minutes do
       get identity_path(format: :json), headers: @headers

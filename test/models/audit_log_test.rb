@@ -30,11 +30,11 @@ class AuditLogTest < ActiveSupport::TestCase
   end
 
   test "an entry written before its subject's class was renamed still finds the record" do
-    project = planner_projects(:one)
-    log = AuditLog.log!(organization: organizations(:one), subject: project, action: "planner.project.updated", actor_kind: "system")
+    project = project_management_projects(:one)
+    log = AuditLog.log!(organization: organizations(:one), subject: project, action: "project_management.project.updated", actor_kind: "system")
     renamed = AuditLog.create!(log.attributes.except("id").merge("subject_type" => "Project"))
 
-    assert_equal "Planner::Project", log.subject_type
+    assert_equal "ProjectManagement::Project", log.subject_type
     assert_equal project, AuditLog.find(renamed.id).subject
     assert_equal [project, project], AuditLog.where(id: [log.id, renamed.id]).includes(:subject).map(&:subject)
     assert_equal(%w[project project], [log, renamed].map { Integrations::AuditLogRepresentation.call(it)[:subject][:type] })

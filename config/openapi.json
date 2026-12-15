@@ -63,7 +63,7 @@
                     {
                       "id": "gHiJkl",
                       "name": "Example organization",
-                      "projects_url": "https://app.example.com/organizations/gHiJkl/planner/projects.json",
+                      "projects_url": "https://app.example.com/organizations/gHiJkl/project_management/projects.json",
                       "members_url": "https://app.example.com/organizations/gHiJkl/members.json",
                       "invitations_url": "https://app.example.com/organizations/gHiJkl/invitations.json",
                       "audit_trail_url": "https://app.example.com/organizations/gHiJkl/audit_logs.json",
@@ -220,7 +220,7 @@
                   "id": "gHiJkl",
                   "name": "Example organization",
                   "membership_id": "nOpQrs",
-                  "projects_url": "https://app.example.com/organizations/gHiJkl/planner/projects.json",
+                  "projects_url": "https://app.example.com/organizations/gHiJkl/project_management/projects.json",
                   "members_url": "https://app.example.com/organizations/gHiJkl/members.json",
                   "invitations_url": "https://app.example.com/organizations/gHiJkl/invitations.json",
                   "audit_trail_url": "https://app.example.com/organizations/gHiJkl/audit_logs.json",
@@ -513,7 +513,7 @@
         }
       }
     },
-    "/organizations/{organization_id}/planner/projects.json": {
+    "/organizations/{organization_id}/project_management/projects.json": {
       "get": {
         "operationId": "listProjects",
         "summary": "List projects",
@@ -565,8 +565,8 @@
                       "tags": ["site", "launch"],
                       "created_at": "2026-11-01T09:00:00Z",
                       "updated_at": "2026-11-09T16:42:00Z",
-                      "url": "https://app.example.com/organizations/gHiJkl/planner/projects/pQrStu.json",
-                      "web_url": "https://app.example.com/organizations/gHiJkl/planner/projects/pQrStu"
+                      "url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu.json",
+                      "web_url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu"
                     }
                   ],
                   "next_cursor": null
@@ -735,8 +735,8 @@
                   "tags": ["site", "launch"],
                   "created_at": "2026-11-01T09:00:00Z",
                   "updated_at": "2026-11-09T16:42:00Z",
-                  "url": "https://app.example.com/organizations/gHiJkl/planner/projects/pQrStu.json",
-                  "web_url": "https://app.example.com/organizations/gHiJkl/planner/projects/pQrStu"
+                  "url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu.json",
+                  "web_url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu"
                 }
               }
             }
@@ -866,7 +866,7 @@
         }
       }
     },
-    "/organizations/{organization_id}/planner/projects/{id}.json": {
+    "/organizations/{organization_id}/project_management/projects/{id}.json": {
       "get": {
         "operationId": "getProject",
         "summary": "Get a project",
@@ -913,8 +913,8 @@
                   "tags": ["site", "launch"],
                   "created_at": "2026-11-01T09:00:00Z",
                   "updated_at": "2026-11-09T16:42:00Z",
-                  "url": "https://app.example.com/organizations/gHiJkl/planner/projects/pQrStu.json",
-                  "web_url": "https://app.example.com/organizations/gHiJkl/planner/projects/pQrStu"
+                  "url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu.json",
+                  "web_url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu"
                 }
               }
             },
@@ -1078,8 +1078,8 @@
                   "tags": ["site", "launch"],
                   "created_at": "2026-11-01T09:00:00Z",
                   "updated_at": "2026-11-09T16:42:00Z",
-                  "url": "https://app.example.com/organizations/gHiJkl/planner/projects/pQrStu.json",
-                  "web_url": "https://app.example.com/organizations/gHiJkl/planner/projects/pQrStu"
+                  "url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu.json",
+                  "web_url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu"
                 }
               }
             }
@@ -2113,7 +2113,7 @@
                   "data": [
                     {
                       "id": "aBcDeF",
-                      "action": "planner.project.updated",
+                      "action": "project_management.project.updated",
                       "actor": {
                         "kind": "member",
                         "name": "Anna Novak",
@@ -5301,7 +5301,7 @@
           },
           "action": {
             "type": "string",
-            "description": "Stable action name, such as planner.project.updated or invitation.created."
+            "description": "Stable action name, such as project_management.project.updated or invitation.created."
           },
           "actor": {
             "type": "object",

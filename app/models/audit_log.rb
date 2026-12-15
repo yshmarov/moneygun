@@ -16,7 +16,7 @@ class AuditLog < ApplicationRecord
 
   # Entries cannot be rewritten, so one written before a class was renamed keeps
   # the old name. Add the old name here when you rename an audited model.
-  RENAMED_SUBJECTS = { "Project" => "Planner::Project" }.freeze
+  RENAMED_SUBJECTS = { "Project" => "ProjectManagement::Project" }.freeze
 
   before_update { raise ActiveRecord::ReadOnlyRecord, "audit logs are append-only" }
   before_destroy { raise ActiveRecord::ReadOnlyRecord, "audit logs are append-only" }

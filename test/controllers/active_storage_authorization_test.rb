@@ -5,7 +5,7 @@ require "digest/md5"
 
 class ActiveStorageAuthorizationTest < ActionDispatch::IntegrationTest
   setup do
-    @project = planner_projects(:one)
+    @project = project_management_projects(:one)
     @project.document.attach(io: StringIO.new("private"), filename: "private.txt", content_type: "text/plain")
     @blob = @project.document.blob
     ActiveStorageClamav.update_scan_status!(@blob, "clean")

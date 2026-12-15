@@ -56,7 +56,7 @@ resources :organizations, path: I18n.t("routes.organizations") do
     post "subscriptions/billing_portal", to: "subscriptions#billing_portal"
 
     # One file per mini-app: docs/mini-app-pattern.md.
-    draw :planner
+    draw :project_management
 
     # put application-specific resources scoped to the organization below
     get "dashboard", to: "dashboard#index"
