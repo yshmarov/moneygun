@@ -122,7 +122,7 @@ end
 
 ## CI/CD
 
-GitHub Actions runs on every push and pull request:
+GitHub Actions runs on every push and pull request that changes more than documentation, the website, or agent instructions (those paths are filtered out in `.github/workflows/ci.yml`; the website has its own `ci-website.yml`):
 
 - RuboCop (Ruby linting)
 - Herb (ERB linting)
