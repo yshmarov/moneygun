@@ -31,7 +31,7 @@ class Organizations::ProjectsController < Organizations::BaseController
       respond_to do |format|
         flash[:notice] = t(".success")
         format.html { redirect_to organization_project_url(@organization, @project) }
-        format.turbo_stream { render turbo_stream: turbo_stream.redirect_to(organization_project_url(@organization, @project)) }
+        format.turbo_stream { render turbo_stream: turbo_stream.visit(organization_project_url(@organization, @project)) }
       end
     else
       render :new, status: :unprocessable_content
@@ -45,7 +45,7 @@ class Organizations::ProjectsController < Organizations::BaseController
       respond_to do |format|
         flash[:notice] = t(".success")
         format.html { redirect_to organization_project_url(@organization, @project) }
-        format.turbo_stream { render turbo_stream: turbo_stream.redirect_to(organization_project_url(@organization, @project)) }
+        format.turbo_stream { render turbo_stream: turbo_stream.visit(organization_project_url(@organization, @project)) }
       end
     else
       render :edit, status: :unprocessable_content

@@ -12,7 +12,7 @@ class UsersController < ApplicationController
     if @user.update(user_params)
       respond_to do |format|
         format.html { redirect_to user_path }
-        format.turbo_stream { render turbo_stream: turbo_stream.redirect_to(user_path) }
+        format.turbo_stream { render turbo_stream: turbo_stream.visit(user_path) }
       end
     else
       render :edit, status: :unprocessable_content
