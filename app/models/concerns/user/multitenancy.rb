@@ -14,6 +14,12 @@ module User::Multitenancy
     after_destroy_commit :purge_received_invitations
   end
 
+  # Where the person can act: the organization is not deleted and their
+  # membership is not deactivated.
+  def active_organizations
+    organizations.where(memberships: { deactivated_at: nil })
+  end
+
   def organizations_with_pending_invitations
     Organization.kept.where(id: received_invitations.pending.select(:organization_id))
   end

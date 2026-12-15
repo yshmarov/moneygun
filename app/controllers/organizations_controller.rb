@@ -11,7 +11,7 @@ class OrganizationsController < ApplicationController
   before_action -> { require_sudo(:destroy_organization) }, only: :destroy
 
   def index
-    organizations = current_user.organizations.where(memberships: { deactivated_at: nil })
+    organizations = current_user.active_organizations
     @pagy, @organizations = pagy(organizations.with_logo.includes(:users, :memberships, :invitations, :received_join_requests))
   end
 
@@ -66,7 +66,7 @@ class OrganizationsController < ApplicationController
   private
 
   def set_organization
-    @organization = current_user.organizations.where(memberships: { deactivated_at: nil }).find(params.expect(:id))
+    @organization = current_user.active_organizations.find(params.expect(:id))
     Current.membership = current_user.memberships.active.find_by(organization: @organization)
     Current.organization = Current.membership&.organization
     authorize @organization

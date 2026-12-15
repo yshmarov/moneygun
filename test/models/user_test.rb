@@ -83,4 +83,14 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "mixed@example.com", user.email
     assert_not User.new(email: "MIXED@example.com").valid?
   end
+
+  test "active_organizations leaves out deleted organizations and deactivated memberships" do
+    user = users(:two)
+    organization = organizations(:one)
+    membership = organization.memberships.create!(user:, role: "member")
+    assert_includes user.active_organizations, organization
+
+    membership.update!(deactivated_at: Time.current)
+    assert_not_includes user.active_organizations, organization
+  end
 end
