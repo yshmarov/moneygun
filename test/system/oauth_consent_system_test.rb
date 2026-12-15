@@ -39,6 +39,23 @@ class OauthConsentSystemTest < ApplicationSystemTestCase
     assert_text "Client reached"
   end
 
+  test "the connected apps screens are axe clean, empty and with a connection" do
+    visit user_connected_apps_path
+
+    assert_text I18n.t("users.connected_apps.index.empty_title")
+    assert_axe_clean
+    application = Oauth::Application.create!(name: "Assistant", redirect_uri: "https://assistant.example/callback", confidential: false)
+    Oauth::Connection.authorize!(user: @user, application:, scopes: Oauth::Connection::SCOPES, organizations: [@organization])
+    visit user_connected_apps_path
+
+    assert_text application.name
+    assert_axe_clean
+    visit organization_connected_apps_path(@organization)
+
+    assert_text application.name
+    assert_axe_clean
+  end
+
   private
 
   def callback_server(&app)
