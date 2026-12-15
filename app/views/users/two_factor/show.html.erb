@@ -6,5 +6,5 @@
   <div class="grid grid-cols-2 gap-2 font-mono">
     <% @backup_codes.each do |code| %><code class="p-2 bg-base-200 rounded text-center"><%= code %></code><% end %>
   </div>
-  <%= link_to t("users.two_factor.show.done"), user_path, class: "btn btn-primary w-full" %>
+  <%= link_to t("users.two_factor.show.done"), @done_path, class: "btn btn-primary w-full" %>
 <% end %>

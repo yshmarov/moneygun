@@ -3,6 +3,8 @@
 <%= render SectionComponent.new(title: t("organizations.edit.title")) do |component| %>
   <%= render "form", organization: @organization %>
 
+  <%= render "two_factor_requirement", organization: @organization %>
+
   <%= render "shared/danger_zone", label: t("shared.danger_zone.label") do %>
     <% if @organization.owner?(current_user) %>
       <% transfer_reasons = @organization.non_transferable_reasons %>

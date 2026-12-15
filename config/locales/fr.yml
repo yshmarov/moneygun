@@ -111,6 +111,9 @@ fr:
       message: Vous êtes désormais propriétaire de %{organization_name}.
       subject: Vous êtes désormais propriétaire de %{organization_name}
   organizations:
+    audit_logs:
+      fields:
+        require_two_factor: Authentification à deux facteurs obligatoire
     dashboard:
       index:
         title: Tableau de bord
@@ -174,6 +177,22 @@ fr:
         title: Transférer la propriété
       update:
         success: Propriété transférée
+    two_factor_required: "%{organization} exige l'authentification à deux facteurs. Configurez-la pour continuer."
+    two_factor_requirements:
+      hint: Les membres doivent configurer une application d'authentification avant de pouvoir ouvrir cette organisation. Les membres qui se connectent via l'authentification unique de l'organisation ne sont pas sollicités à nouveau.
+      label: Exiger l'authentification à deux facteurs
+      show:
+        own_two_factor_first: Configurez d'abord l'authentification à deux facteurs pour votre propre compte.
+        turn_off:
+          body_html: "<p>Les membres pourront de nouveau ouvrir cette organisation sans authentification à deux facteurs. Ceux qui l'ont déjà configurée la conservent.</p>"
+          submit: Ne plus l'exiger
+          title: Ne plus exiger l'authentification à deux facteurs
+        turn_on:
+          body_html: "<p>Désormais, chaque membre a besoin de l'authentification à deux facteurs pour ouvrir cette organisation. Un membre qui ne l'a pas est d'abord invité à la configurer, puis arrive sur la page demandée.</p>"
+          everyone_ready: Tous les membres disposent déjà de l'authentification à deux facteurs.
+          members_without: 'Ces membres ne l''ont pas encore configurée et seront invités à le faire :'
+          submit: Exiger l'authentification à deux facteurs
+          title: Exiger l'authentification à deux facteurs
   public:
     organizations:
       index:
@@ -272,3 +291,6 @@ fr:
         referrals_description: Amis qui ont rejoint en utilisant votre lien.
         subtitle: Partagez votre lien de parrainage unique et gagnez des récompenses lorsque vos amis s'inscrivent et effectuent leur premier achat.
         title: Programme D'affiliation
+    two_factor:
+      edit:
+        required_by: L'authentification à deux facteurs ne peut pas être désactivée tant qu'elle est exigée par %{organizations}.

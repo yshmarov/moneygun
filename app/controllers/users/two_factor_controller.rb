@@ -17,7 +17,9 @@ class Users::TwoFactorController < ApplicationController
 
   def show
     @backup_codes = session.delete(:two_factor_backup_codes)
-    redirect_to user_path unless @backup_codes
+    return redirect_to user_path unless @backup_codes
+
+    @done_path = session.delete(OrganizationTwoFactor::RETURN_TO_KEY) || user_path
   end
 
   def new
@@ -26,7 +28,9 @@ class Users::TwoFactorController < ApplicationController
   end
 
   def edit
-    redirect_to user_path unless current_user.two_factor_enabled?
+    return redirect_to user_path unless current_user.two_factor_enabled?
+
+    @required_by = current_user.organizations_requiring_two_factor.pluck(:name)
   end
 
   def create
@@ -44,7 +48,10 @@ class Users::TwoFactorController < ApplicationController
   end
 
   def destroy
-    if current_user.two_factor_enabled? && current_user.verify_otp(params.dig(:two_factor, :code))
+    required_by = current_user.organizations_requiring_two_factor.pluck(:name)
+    if required_by.any?
+      redirect_to user_path, alert: t("users.two_factor.edit.required_by", organizations: required_by.to_sentence)
+    elsif current_user.two_factor_enabled? && current_user.verify_otp(params.dig(:two_factor, :code))
       current_user.disable_two_factor!
       # Like an email change, the inbox is the owner's alarm if a hijacked session did this.
       UserMailer.with(recipient: current_user).two_factor_disabled(current_user).deliver_later

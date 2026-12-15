@@ -241,6 +241,7 @@ en:
         admin_granted_access: Complimentary access
         name: Name
         privacy_setting: Privacy setting
+        require_two_factor: Two-factor authentication required
         website: Website
       index:
         actor: Actor
@@ -468,6 +469,22 @@ en:
         title: Transfer ownership
       update:
         success: Ownership transferred
+    two_factor_required: "%{organization} requires two-factor authentication. Set it up to continue."
+    two_factor_requirements:
+      hint: Members must set up an authenticator app before they can open this organization. Members who sign in through the organization's own single sign-on are not asked again.
+      label: Require two-factor authentication
+      show:
+        own_two_factor_first: Set up two-factor authentication for your own account first.
+        turn_off:
+          body_html: "<p>Members will be able to open this organization without two-factor authentication again. Anyone who already set it up keeps it.</p>"
+          submit: Stop requiring it
+          title: Stop requiring two-factor authentication
+        turn_on:
+          body_html: "<p>From now on every member needs two-factor authentication to open this organization. A member without it is sent to set it up first and then lands on the page they asked for.</p>"
+          everyone_ready: Every member already has two-factor authentication.
+          members_without: 'These members have not set it up yet and will be asked to:'
+          submit: Require two-factor authentication
+          title: Require two-factor authentication
     website_form:
       continue: Continue
       continue_loading: Fetching details...
@@ -776,6 +793,7 @@ en:
       code_label: Verification or backup code
       edit:
         instructions: Enter a current authenticator or backup code to disable two-factor authentication.
+        required_by: Two-factor authentication cannot be turned off while it is required by %{organizations}.
         submit: Disable two-factor authentication
         title: Two-factor authentication
       invalid_code: That code did not match.

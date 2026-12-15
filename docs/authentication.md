@@ -19,6 +19,10 @@ Responses do not reveal whether an address already exists. Session cookies are H
 
 `User::TwoFactor` supports standard six-digit TOTP plus ten one-time backup codes. Secrets and backup codes use Active Record Encryption with purpose-separated keys derived from the application's secret key base. A backup code is atomically removed when used. Turning two-factor authentication off emails the account's address.
 
+### Requiring two-factor for an organization
+
+An organization admin who has two-factor on their own account can require it of every member from the organization's edit page (`organizations.require_two_factor`, audited). The switch opens a confirmation page that asks for sudo and lists the members who have not set it up yet. Once required, a member without two-factor is sent to set it up when they open the organization, then lands on the page they asked for; bearer-token requests from such a member get `403`. Two-factor cannot be turned off while an organization the person belongs to requires it. A member whose session came from the organization's own enabled SSO connection is not asked again, on the assumption that the identity provider enforces its own MFA; other organizations' providers never count.
+
 ## Email changes and sessions
 
 Changing an email address requires sudo authentication and a code delivered to the new address. Successful verification revokes every other active session.
