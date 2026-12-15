@@ -10,6 +10,13 @@ class SessionsController < ApplicationController
              by: -> { params[:email_address].to_s.strip.downcase.presence || request.remote_ip },
              with: -> { show_code_form_without_sending }
 
+  # A stale login tab or cleared cookies submits without a valid CSRF token. Send
+  # the visitor back to a fresh form with their email prefilled instead of failing.
+  rescue_from ActionController::InvalidAuthenticityToken do
+    session[:prefill_email_address] = params[:email_address].to_s.strip.presence
+    redirect_to new_session_path, alert: t("shared.errors.session_expired")
+  end
+
   layout "centered"
 
   def new

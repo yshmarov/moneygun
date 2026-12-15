@@ -77,4 +77,21 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_predicate cookies[:pending_authentication_token], :present?
     assert user.magic_links.exists?(code: code)
   end
+
+  test "create with an invalid CSRF token redirects to a fresh form instead of erroring" do
+    ActionController::Base.allow_forgery_protection = true
+
+    assert_no_difference ["User.count", "MagicLink.count"] do
+      post session_path, params: { email_address: "stale-tab@example.com" }
+    end
+
+    assert_redirected_to new_session_path
+    assert_equal I18n.t("shared.errors.session_expired"), flash[:alert]
+
+    follow_redirect!
+
+    assert_includes response.body, 'value="stale-tab@example.com"'
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
 end
