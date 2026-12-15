@@ -9,14 +9,21 @@ Rails.root.glob("lib/components/**/*.rb").each { |f| require f }
 #
 # Use this setup block to configure all options available in SimpleForm.
 SimpleForm.setup do |config|
-  # Wrappers are used by the form builder to generate a
-  # complete input. You can remove any component from the
-  # wrapper, change the order or even add your own to the
-  # stack. The options given below are used to wrap the
-  # whole input.
+  # Not daisyUI's .label: it sets white-space: nowrap, and plenty of field
+  # captions are full sentences that have to wrap. text-start because some forms
+  # sit inside a text-center wrapper, which a block label would otherwise inherit.
+  label_class = "block mb-1 text-sm font-medium text-start"
+  # The hint sits between the label and the field, so it is read before typing and
+  # no phone keyboard covers it.
+  hint_above = { tag: "div", class: "text-base-content/70 text-xs mb-1.5 whitespace-normal wrap-break-word w-full" }
+  hint_below = { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal wrap-break-word w-full" }
 
-  config.wrappers :default, tag: "div", class: "form-control", error_class: "", valid_class: "" do |b|
+  # Wrappers are used by the form builder to generate a complete input. :aria_describedby
+  # must come before :input, because an attribute set after the input has rendered
+  # never reaches it (lib/components/aria_describedby_component.rb).
+  config.wrappers :default, tag: "div", error_class: "", valid_class: "" do |b|
     b.use :html5
+    b.use :aria_describedby
     b.use :placeholder
     b.optional :maxlength
     b.optional :minlength
@@ -24,32 +31,39 @@ SimpleForm.setup do |config|
     b.optional :min_max
     b.optional :readonly
 
-    b.wrapper :floating_label_wrapper, tag: :label, class: "floating-label" do |ba|
-      ba.use :input, class: "input input-md w-full"
-      ba.use :label, wrap_with: { tag: :span }
-    end
-    b.use :full_error, wrap_with: { tag: "p", class: "mt-2 text-sm text-error", role: "alert" }
+    b.use :label, class: label_class
+    b.use :hint, wrap_with: hint_above
+    b.use :input, class: "input input-md w-full"
+    b.use :accessible_error
     b.optional :character_counter
-    b.use :hint, wrap_with: { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full" }
   end
 
-  config.wrappers :textarea, tag: "div", class: "form-control", error_class: "", valid_class: "" do |b|
+  config.wrappers :textarea, tag: "div", error_class: "", valid_class: "" do |b|
     b.use :html5
+    b.use :aria_describedby
     b.use :placeholder
     b.optional :maxlength
     b.optional :minlength
     b.optional :pattern
     b.optional :min_max
     b.optional :readonly
-    b.optional :autogrow
 
-    b.wrapper :floating_label_wrapper, tag: :label, class: "floating-label" do |ba|
-      ba.use :input, class: "textarea textarea-md textarea-bordered w-full"
-      ba.use :label, wrap_with: { tag: :span }
-    end
-    b.use :full_error, wrap_with: { tag: "p", class: "mt-2 text-sm text-error", role: "alert" }
+    b.use :label, class: label_class
+    b.use :hint, wrap_with: hint_above
+    b.use :input, class: "textarea textarea-md w-full"
+    b.use :accessible_error
     b.optional :character_counter
-    b.use :hint, wrap_with: { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full" }
+  end
+
+  config.wrappers :select, tag: "div", error_class: "", valid_class: "" do |b|
+    b.use :html5
+    b.use :aria_describedby
+    b.optional :readonly
+
+    b.use :label, class: label_class
+    b.use :hint, wrap_with: hint_above
+    b.use :input, class: "select w-full"
+    b.use :accessible_error
   end
 
   config.include_default_input_wrapper_class = false
@@ -57,95 +71,108 @@ SimpleForm.setup do |config|
   config.collection_wrapper_tag = :div
   config.collection_wrapper_class = "flex flex-col gap-2"
   config.item_wrapper_class = "flex items-center gap-2"
-  config.wrappers :vertical_radio, tag: "div", class: "form-control", error_class: "" do |b|
+
+  # A group of radios or checkboxes is named by a fieldset legend. Not daisyUI's
+  # .fieldset: its grid gap and legend padding stack on the error and hint margins,
+  # so a group would space differently from a single field. The outer div keeps the
+  # fieldset from being a flex item, which Safari lays out with a stray gap.
+  config.wrappers :vertical_radio, tag: "div", class: "min-w-0", error_class: "" do |b|
     b.use :html5
+    b.use :aria_describedby
     b.optional :readonly
-    b.use :label, class: "label-text"
-    b.use :input, class: "radio mr-2"
-    b.use :full_error, wrap_with: { tag: "p", class: "mt-2 text-sm text-error", role: "alert" }
-    b.use :hint, wrap_with: { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full" }
+    b.wrapper :fieldset, tag: :fieldset, class: "min-w-0" do |bf|
+      bf.wrapper :legend, tag: :legend, class: label_class do |bl|
+        bl.use :label_text
+      end
+      bf.use :hint, wrap_with: hint_above
+      bf.use :input, class: "radio mr-2"
+      bf.use :accessible_error
+    end
   end
 
-  config.wrappers :vertical_checkboxes, tag: "div", class: "form-control", error_class: "" do |b|
+  config.wrappers :vertical_checkboxes, tag: "div", class: "min-w-0", error_class: "" do |b|
     b.use :html5
+    b.use :aria_describedby
     b.optional :readonly
-    b.use :label, class: "label-text"
-    b.use :input, class: "checkbox mr-2"
-    b.use :full_error, wrap_with: { tag: "p", class: "mt-2 text-sm text-error", role: "alert" }
-    b.use :hint, wrap_with: { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full" }
+    b.wrapper :fieldset, tag: :fieldset, class: "min-w-0" do |bf|
+      bf.wrapper :legend, tag: :legend, class: label_class do |bl|
+        bl.use :label_text
+      end
+      bf.use :hint, wrap_with: hint_above
+      bf.use :input, class: "checkbox mr-2"
+      bf.use :accessible_error
+    end
   end
 
-  config.wrappers :vertical_boolean, tag: "div", class: "form-control flex flex-col gap-1", error_class: "", valid_class: "" do |b|
+  # An on/off toggle is announced as a switch, matching how it looks.
+  config.wrappers :vertical_boolean, tag: "div", class: "flex flex-col gap-1", error_class: "", valid_class: "" do |b|
     b.use :html5
+    b.use :aria_describedby
     b.optional :readonly
-    b.wrapper :boolean_wrapper, tag: :label, class: "flex items-center cursor-pointer gap-2 py-2" do |ba|
-      ba.use :input, class: "toggle shrink-0"
-      ba.wrapper :label_text_wrapper, tag: :span, class: "label-text" do |bt|
+    b.wrapper :boolean_wrapper, tag: :label, class: "flex items-center cursor-pointer gap-2" do |ba|
+      ba.use :input, class: "toggle shrink-0", role: "switch"
+      ba.wrapper :label_text_wrapper, tag: :span do |bt|
         bt.use :label_text
       end
     end
-    b.use :full_error, wrap_with: { tag: "p", class: "mt-2 text-sm text-error", role: "alert" }
-    b.use :hint, wrap_with: { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full" }
+    b.use :accessible_error
+    b.use :hint, wrap_with: hint_below
   end
 
-  config.wrappers :file_input, tag: "div", class: "form-control", error_class: "", valid_class: "" do |b|
+  config.wrappers :file_input, tag: "div", error_class: "", valid_class: "" do |b|
     b.use :html5
+    b.use :aria_describedby
     b.optional :readonly
 
-    b.use :label, class: "label-text"
-    b.use :input,
-          class: "file-input file-input-md file-input-bordered w-full"
-    b.use :full_error, wrap_with: { tag: "p", class: "mt-2 text-sm text-error", role: "alert" }
-    b.use :hint, wrap_with: { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full" }
+    b.use :label, class: label_class
+    b.use :hint, wrap_with: hint_above
+    b.use :input, class: "file-input file-input-md w-full"
+    b.use :accessible_error
   end
 
-  config.wrappers :date_input, tag: "div", class: "form-control", error_class: "", valid_class: "" do |b|
-    b.use :html5
-    b.optional :readonly
+  %i[date_input datetime_input].each do |name|
+    config.wrappers name, tag: "div", error_class: "", valid_class: "" do |b|
+      b.use :html5
+      b.use :aria_describedby
+      b.optional :readonly
 
-    b.use :label, class: "label-text"
-    b.use :input, class: "input input-md w-full"
-    b.use :full_error, wrap_with: { tag: "p", class: "mt-2 text-sm text-error", role: "alert" }
-    b.use :hint, wrap_with: { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full" }
+      b.use :label, class: label_class
+      b.use :hint, wrap_with: hint_above
+      b.use :input, class: "input input-md w-full"
+      b.use :accessible_error
+    end
   end
 
-  config.wrappers :datetime_input, tag: "div", class: "form-control", error_class: "", valid_class: "" do |b|
+  config.wrappers :range_input, tag: "div", error_class: "", valid_class: "" do |b|
     b.use :html5
-    b.optional :readonly
-
-    b.use :label, class: "label-text"
-    b.use :input, class: "input input-md w-full"
-    b.use :full_error, wrap_with: { tag: "p", class: "mt-2 text-sm text-error", role: "alert" }
-    b.use :hint, wrap_with: { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full" }
-  end
-
-  config.wrappers :range_input, tag: "div", class: "form-control", error_class: "", valid_class: "" do |b|
-    b.use :html5
+    b.use :aria_describedby
     b.optional :readonly
     b.optional :min_max
 
-    b.use :label, class: "label-text"
+    b.use :label, class: label_class
+    b.use :hint, wrap_with: hint_above
     b.use :input, class: "range w-full"
-    b.use :full_error, wrap_with: { tag: "p", class: "mt-2 text-sm text-error", role: "alert" }
-    b.use :hint, wrap_with: { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full" }
+    b.use :accessible_error
   end
 
-  config.wrappers :color_input, tag: "div", class: "form-control", error_class: "", valid_class: "" do |b|
+  config.wrappers :color_input, tag: "div", error_class: "", valid_class: "" do |b|
     b.use :html5
+    b.use :aria_describedby
     b.optional :readonly
 
-    b.use :label, class: "label-text"
-    b.use :input, class: "w-full h-10 rounded-lg cursor-pointer border-0 p-0"
-    b.use :full_error, wrap_with: { tag: "p", class: "mt-2 text-sm text-error", role: "alert" }
-    b.use :hint, wrap_with: { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full" }
+    b.use :label, class: label_class
+    b.use :hint, wrap_with: hint_above
+    b.use :input, class: "block w-full h-10 rounded-lg cursor-pointer border-0 p-0"
+    b.use :accessible_error
   end
 
-  config.wrappers :dropzone_input, tag: "div", class: "form-control", error_class: "", valid_class: "" do |b|
+  config.wrappers :dropzone_input, tag: "div", error_class: "", valid_class: "" do |b|
     b.use :html5
-    b.use :label, class: "label-text"
+    b.use :aria_describedby
+    b.use :label, class: label_class
+    b.use :hint, wrap_with: hint_above
     b.use :input
-    b.use :full_error, wrap_with: { tag: "p", class: "mt-2 text-sm text-error", role: "alert" }
-    b.use :hint, wrap_with: { tag: "div", class: "text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full" }
+    b.use :accessible_error
   end
 
   config.default_wrapper = :default
@@ -190,9 +217,9 @@ SimpleForm.setup do |config|
     time: :date_input,
     range: :range_input,
     color: :color_input,
+    select: :select,
     dropzone: :dropzone_input
     # prepend_string: :prepend_string,
     # append_string: :append_string,
   }
-  config.boolean_label_class = "label-text"
 end

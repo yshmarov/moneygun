@@ -8,11 +8,11 @@ export default class extends Controller {
   }
 
   connect() {
-    // Find the input within the same form-control wrapper
-    const formControl = this.element.closest('.form-control')
-    if (!formControl) return
+    // The counter is a direct child of the field's wrapper, next to the input
+    const wrapper = this.element.parentElement
+    if (!wrapper) return
 
-    const input = formControl.querySelector(this.inputSelectorValue || 'input, textarea')
+    const input = wrapper.querySelector(this.inputSelectorValue || 'input, textarea')
     if (!input) return
 
     this.input = input

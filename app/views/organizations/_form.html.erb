@@ -1,12 +1,11 @@
-<%= simple_form_for organization, html: { class: "contents space-y-4", data: { controller: "auto-submit", action: "keydown.ctrl+enter->auto-submit#submit keydown.meta+enter->auto-submit#submit" } } do |f| %>
+<%= simple_form_for organization, html: { class: "flex flex-col gap-4", data: { controller: "auto-submit", action: "keydown.ctrl+enter->auto-submit#submit keydown.meta+enter->auto-submit#submit" } } do |f| %>
   <%= render "shared/errors", object: f.object %>
 
   <%= render "organizations/organization_fields", f: f %>
 
-  <div class="form-control">
-    <%= f.label :privacy_setting, class: "label-text sr-only" %>
-
-    <div class="space-y-3">
+  <div class="min-w-0">
+    <fieldset class="min-w-0 flex flex-col gap-3">
+      <legend class="sr-only"><%= Organization.human_attribute_name(:privacy_setting) %></legend>
       <% Organization.privacy_settings.each do |key, value| %>
         <div class="flex items-center gap-3">
           <%= f.radio_button :privacy_setting, value, class: "radio mt-1" %>
@@ -18,7 +17,7 @@
           <% end %>
         </div>
       <% end %>
-    </div>
+    </fieldset>
   </div>
 
   <% if organization.new_record? %>

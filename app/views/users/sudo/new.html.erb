@@ -1,11 +1,11 @@
 <% content_for :title, t("users.sudo.new.title") %>
 
-<div class="mx-auto w-full max-w-md text-center space-y-6">
+<div class="mx-auto w-full max-w-md text-center flex flex-col gap-6">
   <h1 class="text-2xl font-bold"><%= t("users.sudo.new.title") %></h1>
   <p class="text-base-content/60"><%= t(@two_factor ? "users.sudo.new.two_factor_instructions" : "users.sudo.new.email_instructions") %></p>
 
-  <%= form_with url: sudo_path, class: "space-y-4" do |form| %>
-    <%= form.text_field :code, required: true, autofocus: true, inputmode: "numeric", autocomplete: "one-time-code", class: "input input-bordered w-full text-center" %>
+  <%= form_with url: sudo_path, class: "flex flex-col gap-4" do |form| %>
+    <%= form.text_field :code, required: true, autofocus: true, inputmode: "numeric", autocomplete: "one-time-code", class: "input w-full text-center" %>
     <%= form.button t("users.sudo.new.submit"), class: "btn btn-primary w-full" %>
   <% end %>
 
