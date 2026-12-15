@@ -1,0 +1,10 @@
+# Quick checks on staged files. bin/lint and CI run the full set.
+pre-commit:
+  parallel: true
+  commands:
+    rubocop:
+      glob: '{*.rb,*.rake,Gemfile}'
+      run: bundle exec rubocop --force-exclusion {staged_files}
+    herb:
+      glob: '*.erb'
+      run: bundle exec herb analyze app

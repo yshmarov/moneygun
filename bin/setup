@@ -15,6 +15,10 @@ FileUtils.chdir APP_ROOT do
   puts "== Installing dependencies =="
   system("bundle check") || system!("bundle install")
 
+  # Not fatal: an unpacked archive without a git repository has no hooks to install.
+  puts "\n== Installing git hooks =="
+  system("bundle exec lefthook install")
+
   puts "\n== Copying sample files =="
   # A plain `git worktree add` skips .worktreeinclude, so a new worktree has no
   # .env or master key and its suite runs without the real configuration.
