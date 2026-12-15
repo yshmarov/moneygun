@@ -23,6 +23,19 @@ class SessionTest < ActiveSupport::TestCase
     assert_operator resumed.reload.last_seen_at, :>, previous_seen_at
   end
 
+  test "an emailed-code session ends once its address falls under enforced SSO, and an SSO session does not" do
+    emailed = users(:one).sessions.create!(authentication: { "method" => "magic_link" })
+    sso = users(:one).sessions.create!(authentication: { "method" => "sso" })
+    domain = users(:one).email.split("@").last
+    create_sso_connection(organizations(:one), domains: [domain], enabled: true, enforced: true,
+                                               idp_entity_id: "https://idp.example/entity", idp_sso_url: "https://idp.example/sso",
+                                               idp_cert: SamlTestCertificate.pem)
+
+    assert_nil Session.resume_from_cookie(emailed.token)
+    assert_not Session.exists?(emailed.id)
+    assert_equal sso, Session.resume_from_cookie(sso.token)
+  end
+
   test "destroys a session after the idle timeout" do
     session = users(:one).sessions.create!(last_seen_at: (Session::IDLE_TIMEOUT + 1.day).ago)
 

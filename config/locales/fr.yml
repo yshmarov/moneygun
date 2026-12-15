@@ -33,6 +33,16 @@ fr:
         start_date: Date de début
         status: Statut
         tags: Étiquettes
+    errors:
+      models:
+        sso_connection:
+          attributes:
+            base:
+              no_verified_domain: nécessite au moins un domaine vérifié avant de pouvoir être activée
+            enforced:
+              sign_in_through_sso_first: ne peut pas être activée tant que vous ne vous êtes pas connecté via votre fournisseur d'identité, car cela met fin à toutes les sessions par code e-mail dans ses domaines, y compris la vôtre
+            idp_cert:
+              not_a_certificate: doit contenir un ou plusieurs certificats X.509 au format PEM
     models:
       membership: Membre
       organization: Organisation
@@ -212,6 +222,9 @@ fr:
       not_you: Si vous n'êtes pas à l'origine de cette modification, répondez immédiatement à cet e-mail afin que nous puissions sécuriser votre compte.
       subject: L'authentification à deux facteurs a été désactivée pour votre compte Moneygun
   users:
+    email_changes:
+      sso_domain_of_other_organization: Cette adresse appartient à un domaine pour lequel une autre organisation exige l'authentification unique, et vous n'en êtes pas membre.
+      sso_domain_required: Votre organisation exige l'authentification unique pour votre domaine e-mail ; vous ne pouvez donc passer qu'à une autre adresse de ce domaine.
     identities:
       destroy:
         success: Compte déconnecté avec succès.

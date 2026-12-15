@@ -11,6 +11,7 @@ class SsoDomain < ApplicationRecord
   validates :domain, presence: true, uniqueness: { scope: :sso_connection_id },
                      format: { with: /\A[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+\z/ }
   validate :verified_domain_is_not_claimed_elsewhere, if: :verified?
+  validate :verifying_must_not_lock_out_current_session, if: -> { verified_at_changed? && verified? }
 
   scope :verified, -> { where.not(verified_at: nil) }
   scope :pending, -> { where(verified_at: nil) }
@@ -42,6 +43,14 @@ class SsoDomain < ApplicationRecord
     end
   rescue Resolv::ResolvError, Resolv::ResolvTimeout, IOError, SocketError
     false
+  end
+
+  # The message is the connection's, since the remedy is the same: sign in
+  # through the IdP before enforcement can reach your own address.
+  def verifying_must_not_lock_out_current_session
+    return unless sso_connection.locks_out?(Current.session, verifying: domain)
+
+    errors.add(:base, :sign_in_through_sso_first, message: sso_connection.errors.generate_message(:enforced, :sign_in_through_sso_first))
   end
 
   def verified_domain_is_not_claimed_elsewhere

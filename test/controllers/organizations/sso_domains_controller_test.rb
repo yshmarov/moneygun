@@ -59,6 +59,23 @@ class Organizations::SsoDomainsControllerTest < ActionDispatch::IntegrationTest
     assert_predicate domain.reload, :verified?
   end
 
+  test "verifying the admin's own domain under enforcement waits for a single sign-on first" do
+    user = users(:one)
+    connection = create_sso_connection(organizations(:one), domains: ["other.example"], enabled: true, enforced: true,
+                                                            idp_entity_id: "https://idp.example/entity", idp_sso_url: "https://idp.example/sso",
+                                                            idp_cert: SamlTestCertificate.pem)
+    domain = connection.sso_domains.create!(domain: user.email.split("@").last)
+    sign_in user
+    authenticate_sudo(user)
+
+    stub_dns(domain.txt_record) do
+      post verify_organization_sso_connection_sso_domain_path(organizations(:one), domain)
+    end
+
+    assert_not_predicate domain.reload, :verified?
+    assert_equal I18n.t("activerecord.errors.models.sso_connection.attributes.enforced.sign_in_through_sso_first"), flash[:alert]
+  end
+
   private
 
   def stub_dns(*strings)
