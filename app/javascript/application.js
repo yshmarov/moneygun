@@ -38,3 +38,18 @@ if (window.matchMedia('(display-mode: standalone)').matches) {
   strip()
   document.addEventListener('turbo:render', strip)
 }
+
+// System tests wait while these are set. Turbo clears aria-busy between a
+// form's redirect response and the visit it starts; data-turbo-loading spans
+// that gap. Frame submissions have no gap and never fire turbo:load.
+const root = document.documentElement
+document.addEventListener('turbo:load', () => {
+  root.removeAttribute('data-turbo-not-loaded')
+  root.removeAttribute('data-turbo-loading')
+})
+document.addEventListener('turbo:submit-start', event => {
+  if (!event.target.closest('turbo-frame')) root.setAttribute('data-turbo-loading', '')
+})
+document.addEventListener('turbo:submit-end', event => {
+  if (!event.detail.fetchResponse?.redirected) root.removeAttribute('data-turbo-loading')
+})
