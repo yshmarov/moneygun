@@ -229,6 +229,20 @@ fr:
   search:
     index:
       title: Rechercher...
+  sessions:
+    sso:
+      denied: Votre identité n'est pas provisionnée pour cette organisation.
+      failed: L'authentification unique n'a pas pu aboutir.
+      new:
+        explanation: Saisissez votre adresse e-mail professionnelle pour trouver le fournisseur d'identité de votre organisation.
+        submit: Continuer avec l'authentification unique
+        title: Authentification unique d'entreprise
+        use_magic_link: Utiliser plutôt un code par e-mail
+      not_available: L'authentification unique n'est pas configurée pour ce domaine e-mail.
+      show:
+        continue: Continuer vers le fournisseur d'identité
+        explanation: Continuez vers %{organization} pour vous authentifier.
+        title: Continuer avec l'authentification unique
   shared:
     actions:
       confirm: Êtes-vous sûr?
