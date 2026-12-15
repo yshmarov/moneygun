@@ -7,6 +7,9 @@
 
   <%= simple_form_for :session, url: session_path, html: { class: "flex flex-col gap-3", data: { turbo_frame: "_top" } } do |f| %>
     <%= invisible_captcha %>
+    <% @campaign_attribution.each do |key, value| %>
+      <%= hidden_field_tag key, value, id: nil %>
+    <% end %>
     <%= f.input :email_address,
                 as: :email,
                 required: true,
