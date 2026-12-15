@@ -137,7 +137,10 @@ body.native-app {
   border-radius: var(--radius-box);
   font-weight: 600;
   text-decoration: none;
-  white-space: nowrap;
+  /* Wraps rather than overflowing at large text sizes, which made pages scroll sideways. */
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  text-align: center;
 }
 
 .skip-link:focus {
