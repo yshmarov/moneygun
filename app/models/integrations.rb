@@ -37,11 +37,11 @@ module Integrations
     Agreements.pending_version("organization_dpa", subject: organization).nil?
   end
 
-  # May this person create a personal token? Not when sign-in is enforced through
-  # their organization's identity provider: a token is not that sign-in.
+  # May this person create a personal token? Enforced single sign-on governs how
+  # people sign in to the browser, not tokens: SCIM or an admin ending the
+  # membership is what stops a token.
   def self.available_to?(user)
-    user.present? && user.can_authenticate? && SsoConnection.enforced_for_email(user.email).nil? &&
-      user.memberships.active.includes(:organization).any? { enabled?(it.organization) }
+    user&.can_authenticate? && user.memberships.active.includes(:organization).any? { enabled?(it.organization) }
   end
 
   # People who still hold tokens can always see (and revoke) them.

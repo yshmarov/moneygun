@@ -19,12 +19,12 @@ class ApiLifecycleTest < ActionDispatch::IntegrationTest
     assert_equal "unavailable", @token.reload.last_refusal_code
   end
 
-  test "an owner under enforced single sign-on is refused" do
+  test "a personal token keeps working when its owner's domain enforces single sign-on" do
     create_sso_connection(@organization, domains: ["superails.com"], enabled: true, enforced: true, idp_entity_id: "https://idp.example.com/entity",
                                          idp_sso_url: "https://idp.example.com/sso", idp_cert: SamlTestCertificate.pem)
     get organization_projects_path(@organization, format: :json), headers: @headers
 
-    assert_response :unauthorized
+    assert_response :success
   end
 
   test "a deactivated membership loses access to that organization only" do

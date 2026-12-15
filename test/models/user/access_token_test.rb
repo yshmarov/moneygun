@@ -54,7 +54,7 @@ class User::AccessTokenTest < ActiveSupport::TestCase
     assert_equal "unavailable", token.reload.refusal_code
   end
 
-  test "an owner whose sign-in is enforced through single sign-on cannot use a personal token" do
+  test "enforced single sign-on governs browser sign-in, not personal tokens" do
     token = @user.access_tokens.create!(name: "Integration", scopes: READ)
     create_sso_connection(organizations(:one), domains: ["superails.com"], enabled: true, enforced: false, idp_entity_id: "https://idp.example.com/entity",
                                                idp_sso_url: "https://idp.example.com/sso", idp_cert: SamlTestCertificate.pem)
@@ -62,8 +62,8 @@ class User::AccessTokenTest < ActiveSupport::TestCase
     assert_predicate token.reload, :usable?
     SsoConnection.find_by!(organization: organizations(:one)).update_columns(enforced: true) # rubocop:disable Rails/SkipsModelValidations
 
-    assert_equal "unavailable", token.reload.refusal_code
-    assert_not Integrations.available_to?(@user)
+    assert_predicate token.reload, :usable?
+    assert Integrations.available_to?(@user)
   end
 
   test "deleting or redacting the account deletes its personal tokens" do

@@ -16,7 +16,7 @@ class User::AccessToken < ApplicationRecord
   attr_readonly :user_id
 
   def refusal_code
-    super || ("unavailable" unless user_may_use_tokens?)
+    super || ("unavailable" unless user&.can_authenticate?)
   end
 
   def credential_type = "personal"
@@ -26,12 +26,6 @@ class User::AccessToken < ApplicationRecord
   end
 
   private
-
-  # A token is not a sign-in through the identity provider an organization
-  # enforces, and it outlives the provider's own account, so it stops here.
-  def user_may_use_tokens?
-    user.present? && user.can_authenticate? && SsoConnection.enforced_for_email(user.email).nil?
-  end
 
   def audit_organization = nil
   def active_limit_owner = user
