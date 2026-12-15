@@ -6,7 +6,7 @@
 
   <%= form_with url: sudo_path, class: "space-y-4" do |form| %>
     <%= form.text_field :code, required: true, autofocus: true, inputmode: "numeric", autocomplete: "one-time-code", class: "input input-bordered w-full text-center" %>
-    <%= form.submit t("users.sudo.new.submit"), class: "btn btn-primary w-full" %>
+    <%= form.button t("users.sudo.new.submit"), class: "btn btn-primary w-full" %>
   <% end %>
 
   <% unless @two_factor %>

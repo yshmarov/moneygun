@@ -10,6 +10,6 @@
 
   <%= form_with url: @acs_url, method: :post, data: { turbo: false }, class: "space-y-3" do |f| %>
     <%= f.hidden_field :SAMLResponse, value: @saml_response %>
-    <%= f.submit "Continue", class: "btn btn-primary btn-block" %>
+    <%= f.button "Continue", class: "btn btn-primary btn-block" %>
   <% end %>
 </div>

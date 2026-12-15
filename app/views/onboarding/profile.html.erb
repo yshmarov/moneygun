@@ -10,5 +10,5 @@
   <%= render "shared/errors", object: current_user %>
   <%= f.input :avatar, as: :dropzone, input_html: { accept: "image/png, image/jpeg, image/gif" } %>
   <%= f.input :name, input_html: { autofocus: true, autocomplete: "name" } %>
-  <%= f.button :submit, t("onboarding.profile.continue"), class: "btn btn-primary btn-block" %>
+  <%= f.button :button, t("onboarding.profile.continue"), class: "btn btn-primary btn-block" %>
 <% end %>

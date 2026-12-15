@@ -5,6 +5,6 @@
     <%= render "shared/errors", object: f.object %>
     <%= f.input :email, placeholder: "hello@example.com", required: true, input_html: { autocomplete: "off", autocorrect: "off", autocapitalize: "off", spellcheck: "false", autofocus: !turbo_native_app? } %>
     <%= f.input :role, collection: Membership.roles.keys.map { |role| [role.humanize, role] }, include_blank: false %>
-    <div class="flex justify-end"><%= f.button :submit, t("organizations.invitations.new.submit"), class: "btn btn-primary" %></div>
+    <div class="flex justify-end"><%= f.button :button, t("organizations.invitations.new.submit"), class: "btn btn-primary" %></div>
   <% end %>
 <% end %>

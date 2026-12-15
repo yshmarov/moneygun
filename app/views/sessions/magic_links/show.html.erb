@@ -14,7 +14,7 @@
                 label: t("sessions.magic_links.show.code_label"),
                 input_html: { name: "code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: 6, pattern: "[0-9]*", class: "text-center tracking-[0.4em] text-xl" } %>
 
-    <%= f.submit t("sessions.magic_links.show.submit"), class: "btn btn-primary w-full" %>
+    <%= f.button :button, t("sessions.magic_links.show.submit"), class: "btn btn-primary w-full" %>
   <% end %>
 
   <p class="text-sm text-base-content/70">

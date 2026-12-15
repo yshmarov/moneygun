@@ -118,6 +118,7 @@ end
 - **Membership ownership** - Validate `membership` with `same_organization`
 - **File access is explicit** - Implement `active_storage_accessible_to?`
 - **Audit actions are namespaced** - For example, `invoice.sent`
+- **Submit buttons are `<button>`s** - `form.button "Save"` in `form_with`, `f.button :button, "Save"` in `simple_form_for`; never `f.submit` or `f.button :submit`, which render an `<input>`. While a Turbo form submits, Turbo disables the clicked button and `application.css` shows a spinner in it, which an `<input>` can't hold. `test/conventions_test.rb` enforces this
 
 ## CI/CD
 

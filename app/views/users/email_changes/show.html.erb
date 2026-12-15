@@ -10,7 +10,7 @@
   <%= simple_form_for :email_change, url: user_email_change_path, method: :patch, html: { class: "space-y-4 min-w-0" } do |f| %>
     <%= f.input :code, as: :verification_code, format: :numeric, required: true, autofocus: true,
         label: t("users.email_changes.show.code_label"), input_html: { name: "code" } %>
-    <%= f.submit t("users.email_changes.show.submit"), class: "btn btn-primary w-full" %>
+    <%= f.button :button, t("users.email_changes.show.submit"), class: "btn btn-primary w-full" %>
   <% end %>
 
   <p class="text-sm text-base-content/70 break-words">
