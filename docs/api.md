@@ -1,6 +1,6 @@
 # API
 
-Moneygun has a JSON API for projects, members, invitations, the audit trail and billing. It is machine-readable: [`public/openapi.json`](../public/openapi.json) is an OpenAPI 3.1 document that every client generator and assistant can read, and it is served from `/openapi.json`. A test (`test/integration/openapi_contract_test.rb`) checks the document against the real responses and against the scope each action enforces, so it cannot drift.
+Moneygun has a JSON API for projects, members, invitations, the audit trail and billing. It is machine-readable: [`config/openapi.json`](../config/openapi.json) is an OpenAPI 3.1 document that every client generator and assistant can read, and it is served from `/openapi.json`. A test (`test/integration/openapi_contract_test.rb`) checks the document against the real responses and against the scope each action enforces, so it cannot drift.
 
 Everything the API does is the web application's own behavior, reached with a token instead of a session: the same authorization policies, the same organization scoping, the same audit log.
 
@@ -128,5 +128,5 @@ Calls through a token are audited like any other action. Entries made by a token
 
 1. Declare it in its controller: `allow_api_access :index, scope: "projects:read"`. A request with a token reaches only declared actions.
 2. Branch on `Current.access_token` to render JSON, keep `authorize`/`authorize_api` so policies still apply, and use `api_body` for the request body allowlist.
-3. Add the operation, with a complete response example, to `public/openapi.json`. The contract test fails if an operation's `security` entry does not match the declared scope, if an example does not validate against its schema, or if a declared action is missing from the document.
+3. Add the operation, with a complete response example, to `config/openapi.json`. The contract test fails if an operation's `security` entry does not match the declared scope, if an example does not validate against its schema, or if a declared action is missing from the document.
 4. Add the scope to `User::AccessToken::SCOPES` (and `Organization::AccessToken::SCOPES` if organization tokens may hold it), with its label under `integrations.scopes` in `config/locales`.

@@ -34,6 +34,7 @@ Rails.application.routes.draw do
   post "organizations/:organization_id/agreements/dpa", to: "agreements/acceptances#create", defaults: { agreement_key: "organization_dpa" }, as: :accept_organization_dpa_agreement
 
   get "identity", to: "identities#show", as: :identity
+  get "openapi", to: "openapi#show", as: :openapi, format: true, constraints: { format: "json" }
 
   root "home#index"
   get "pricing", to: "static#pricing"

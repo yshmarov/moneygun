@@ -56,10 +56,7 @@
                   "type": "personal",
                   "name": "Dashboard",
                   "last_four": "x7Qa",
-                  "scopes": [
-                    "projects:read",
-                    "members:read"
-                  ],
+                  "scopes": ["projects:read", "members:read"],
                   "expires_at": "2027-02-05T10:00:00Z",
                   "last_used_at": "2026-11-09T16:42:00Z",
                   "organizations": [
@@ -187,9 +184,7 @@
         "description": "Create an organization with the token's user as its owner and administrator. Personal tokens only; up to 10 per minute per user.",
         "security": [
           {
-            "personalToken": [
-              "organizations:create"
-            ]
+            "personalToken": ["organizations:create"]
           }
         ],
         "parameters": [
@@ -334,9 +329,7 @@
                 "example": {
                   "error": {
                     "code": "validation_failed",
-                    "fields": [
-                      "name"
-                    ]
+                    "fields": ["name"]
                   }
                 }
               }
@@ -367,14 +360,10 @@
         "description": "Change the organization's name. A personal token also needs its user to be a current administrator of the organization.",
         "security": [
           {
-            "personalToken": [
-              "organizations:write"
-            ]
+            "personalToken": ["organizations:write"]
           },
           {
-            "organizationToken": [
-              "organizations:write"
-            ]
+            "organizationToken": ["organizations:write"]
           }
         ],
         "parameters": [
@@ -513,9 +502,7 @@
                 "example": {
                   "error": {
                     "code": "validation_failed",
-                    "fields": [
-                      "name"
-                    ]
+                    "fields": ["name"]
                   }
                 }
               }
@@ -531,14 +518,10 @@
         "description": "The organization's projects, newest first. Scalar fields only: files, budgets, contact details and secrets are never included.",
         "security": [
           {
-            "personalToken": [
-              "projects:read"
-            ]
+            "personalToken": ["projects:read"]
           },
           {
-            "organizationToken": [
-              "projects:read"
-            ]
+            "organizationToken": ["projects:read"]
           }
         ],
         "parameters": [
@@ -577,10 +560,7 @@
                       "start_date": "2026-11-02",
                       "due_date": "2027-01-29",
                       "completion_percentage": 40,
-                      "tags": [
-                        "site",
-                        "launch"
-                      ],
+                      "tags": ["site", "launch"],
                       "created_at": "2026-11-01T09:00:00Z",
                       "updated_at": "2026-11-09T16:42:00Z",
                       "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
@@ -699,9 +679,7 @@
         "description": "Create a project in the organization. Personal tokens only, because a project belongs to the membership that created it. The user must be allowed to create projects.",
         "security": [
           {
-            "personalToken": [
-              "projects:write"
-            ]
+            "personalToken": ["projects:write"]
           }
         ],
         "parameters": [
@@ -749,10 +727,7 @@
                   "start_date": "2026-11-02",
                   "due_date": "2027-01-29",
                   "completion_percentage": 40,
-                  "tags": [
-                    "site",
-                    "launch"
-                  ],
+                  "tags": ["site", "launch"],
                   "created_at": "2026-11-01T09:00:00Z",
                   "updated_at": "2026-11-09T16:42:00Z",
                   "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
@@ -862,9 +837,7 @@
                 "example": {
                   "error": {
                     "code": "validation_failed",
-                    "fields": [
-                      "name"
-                    ]
+                    "fields": ["name"]
                   }
                 }
               }
@@ -895,14 +868,10 @@
         "description": "One project.",
         "security": [
           {
-            "personalToken": [
-              "projects:read"
-            ]
+            "personalToken": ["projects:read"]
           },
           {
-            "organizationToken": [
-              "projects:read"
-            ]
+            "organizationToken": ["projects:read"]
           }
         ],
         "parameters": [
@@ -936,10 +905,7 @@
                   "start_date": "2026-11-02",
                   "due_date": "2027-01-29",
                   "completion_percentage": 40,
-                  "tags": [
-                    "site",
-                    "launch"
-                  ],
+                  "tags": ["site", "launch"],
                   "created_at": "2026-11-01T09:00:00Z",
                   "updated_at": "2026-11-09T16:42:00Z",
                   "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
@@ -1055,9 +1021,7 @@
         "description": "Change any of the writable scalar fields. Fields not sent keep their value.",
         "security": [
           {
-            "personalToken": [
-              "projects:write"
-            ]
+            "personalToken": ["projects:write"]
           }
         ],
         "parameters": [
@@ -1103,10 +1067,7 @@
                   "start_date": "2026-11-02",
                   "due_date": "2027-01-29",
                   "completion_percentage": 40,
-                  "tags": [
-                    "site",
-                    "launch"
-                  ],
+                  "tags": ["site", "launch"],
                   "created_at": "2026-11-01T09:00:00Z",
                   "updated_at": "2026-11-09T16:42:00Z",
                   "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
@@ -1216,9 +1177,7 @@
                 "example": {
                   "error": {
                     "code": "validation_failed",
-                    "fields": [
-                      "name"
-                    ]
+                    "fields": ["name"]
                   }
                 }
               }
@@ -1232,9 +1191,7 @@
         "description": "Delete a project permanently.",
         "security": [
           {
-            "personalToken": [
-              "projects:write"
-            ]
+            "personalToken": ["projects:write"]
           }
         ],
         "parameters": [
@@ -1351,14 +1308,10 @@
         "description": "The organization's members. Every member can list active members; administrators and organization tokens also see deactivated ones.",
         "security": [
           {
-            "personalToken": [
-              "members:read"
-            ]
+            "personalToken": ["members:read"]
           },
           {
-            "organizationToken": [
-              "members:read"
-            ]
+            "organizationToken": ["members:read"]
           }
         ],
         "parameters": [
@@ -1510,14 +1463,10 @@
         "description": "Invitations not yet accepted, declined or expired. A personal token also needs its user to be a current administrator of the organization.",
         "security": [
           {
-            "personalToken": [
-              "members:read"
-            ]
+            "personalToken": ["members:read"]
           },
           {
-            "organizationToken": [
-              "members:read"
-            ]
+            "organizationToken": ["members:read"]
           }
         ],
         "parameters": [
@@ -1665,14 +1614,10 @@
         "description": "Email an invitation. The invitee accepts it in the application; the API never returns the acceptance link. A personal token also needs its user to be a current administrator of the organization.",
         "security": [
           {
-            "personalToken": [
-              "members:write"
-            ]
+            "personalToken": ["members:write"]
           },
           {
-            "organizationToken": [
-              "members:write"
-            ]
+            "organizationToken": ["members:write"]
           }
         ],
         "parameters": [
@@ -1819,9 +1764,7 @@
                 "example": {
                   "error": {
                     "code": "validation_failed",
-                    "fields": [
-                      "email"
-                    ]
+                    "fields": ["email"]
                   }
                 }
               }
@@ -1852,14 +1795,10 @@
         "description": "Revoke a pending invitation. A personal token also needs its user to be a current administrator of the organization.",
         "security": [
           {
-            "personalToken": [
-              "members:write"
-            ]
+            "personalToken": ["members:write"]
           },
           {
-            "organizationToken": [
-              "members:write"
-            ]
+            "organizationToken": ["members:write"]
           }
         ],
         "parameters": [
@@ -1976,14 +1915,10 @@
         "description": "Email the invitation again. Allowed once every few minutes per invitation.",
         "security": [
           {
-            "personalToken": [
-              "members:write"
-            ]
+            "personalToken": ["members:write"]
           },
           {
-            "organizationToken": [
-              "members:write"
-            ]
+            "organizationToken": ["members:write"]
           }
         ],
         "parameters": [
@@ -2132,14 +2067,10 @@
         "description": "Who did what and when, oldest first within a page. Change details are never included. Entries appear about a minute after they happen. Reading it is itself audited.",
         "security": [
           {
-            "personalToken": [
-              "audit_log:read"
-            ]
+            "personalToken": ["audit_log:read"]
           },
           {
-            "organizationToken": [
-              "audit_log:read"
-            ]
+            "organizationToken": ["audit_log:read"]
           }
         ],
         "parameters": [
@@ -2298,14 +2229,10 @@
         "description": "Whether the organization has access and a summary of its subscription, read from synced records without calling the payment provider.",
         "security": [
           {
-            "personalToken": [
-              "billing:read"
-            ]
+            "personalToken": ["billing:read"]
           },
           {
-            "organizationToken": [
-              "billing:read"
-            ]
+            "organizationToken": ["billing:read"]
           }
         ],
         "parameters": [
@@ -2447,14 +2374,10 @@
         "description": "Return an existing open, unexpired checkout link for this organization and price when available; otherwise create one. A person opens it and pays. Access starts only when the payment is confirmed. A personal token also needs its user to be a current administrator.",
         "security": [
           {
-            "personalToken": [
-              "billing:write"
-            ]
+            "personalToken": ["billing:write"]
           },
           {
-            "organizationToken": [
-              "billing:write"
-            ]
+            "organizationToken": ["billing:write"]
           }
         ],
         "parameters": [
@@ -2611,9 +2534,7 @@
                 "example": {
                   "error": {
                     "code": "validation_failed",
-                    "fields": [
-                      "price_id"
-                    ]
+                    "fields": ["price_id"]
                   }
                 }
               }
@@ -2629,14 +2550,10 @@
         "description": "Return a short-lived link to the hosted page where the subscription is managed. A personal token also needs its user to be a current administrator.",
         "security": [
           {
-            "personalToken": [
-              "billing:write"
-            ]
+            "personalToken": ["billing:write"]
           },
           {
-            "organizationToken": [
-              "billing:write"
-            ]
+            "organizationToken": ["billing:write"]
           }
         ],
         "parameters": [
@@ -2778,9 +2695,7 @@
         "description": "Pending invitations addressed to the token's user. Personal tokens only.",
         "security": [
           {
-            "personalToken": [
-              "invitations:respond"
-            ]
+            "personalToken": ["invitations:respond"]
           }
         ],
         "parameters": [
@@ -2931,9 +2846,7 @@
         "description": "Join the organization with the invited role. Personal tokens only.",
         "security": [
           {
-            "personalToken": [
-              "invitations:respond"
-            ]
+            "personalToken": ["invitations:respond"]
           }
         ],
         "parameters": [
@@ -3078,9 +2991,7 @@
         "description": "Turn the invitation down. Personal tokens only.",
         "security": [
           {
-            "personalToken": [
-              "invitations:respond"
-            ]
+            "personalToken": ["invitations:respond"]
           }
         ],
         "parameters": [
@@ -3305,16 +3216,12 @@
       "Error": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "error"
-        ],
+        "required": ["error"],
         "properties": {
           "error": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "code"
-            ],
+            "required": ["code"],
             "properties": {
               "code": {
                 "type": "string",
@@ -3342,17 +3249,12 @@
       "ValidationError": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "error"
-        ],
+        "required": ["error"],
         "properties": {
           "error": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "code",
-              "fields"
-            ],
+            "required": ["code", "fields"],
             "properties": {
               "code": {
                 "const": "validation_failed"
@@ -3372,23 +3274,11 @@
       "Identity": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "type",
-          "name",
-          "last_four",
-          "scopes",
-          "expires_at",
-          "last_used_at",
-          "organizations",
-          "next_cursor"
-        ],
+        "required": ["type", "name", "last_four", "scopes", "expires_at", "last_used_at", "organizations", "next_cursor"],
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "personal",
-              "organization"
-            ],
+            "enum": ["personal", "organization"],
             "description": "personal: acts as its user, with that user's current role, in each of their organizations. organization: belongs to one organization and ignores roles; its scopes alone apply."
           },
           "name": {
@@ -3427,10 +3317,7 @@
             "format": "date-time"
           },
           "last_used_at": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "When the token was last used before this request, recorded to the minute; null if this is its first use."
           },
@@ -3440,15 +3327,7 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "id",
-                "name",
-                "projects_url",
-                "members_url",
-                "invitations_url",
-                "audit_trail_url",
-                "billing_url"
-              ],
+              "required": ["id", "name", "projects_url", "members_url", "invitations_url", "audit_trail_url", "billing_url"],
               "properties": {
                 "id": {
                   "type": "string"
@@ -3480,10 +3359,7 @@
             }
           },
           "next_cursor": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Pass as the cursor parameter for the next page; null on the last page. The Link header carries the same next page."
           }
         }
@@ -3520,76 +3396,37 @@
             "type": "string"
           },
           "description": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "status": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "planning",
-              "in_progress",
-              "on_hold",
-              "completed",
-              null
-            ]
+            "type": ["string", "null"],
+            "enum": ["planning", "in_progress", "on_hold", "completed", null]
           },
           "priority": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "low",
-              "medium",
-              "high",
-              "urgent",
-              null
-            ]
+            "type": ["string", "null"],
+            "enum": ["low", "medium", "high", "urgent", null]
           },
           "category": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "is_active": {
-            "type": [
-              "boolean",
-              "null"
-            ]
+            "type": ["boolean", "null"]
           },
           "start_date": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date"
           },
           "due_date": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date"
           },
           "completion_percentage": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "minimum": 0,
             "maximum": 100
           },
           "tags": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "items": {
               "type": "string"
             }
@@ -3615,10 +3452,7 @@
       "ProjectList": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "data",
-          "next_cursor"
-        ],
+        "required": ["data", "next_cursor"],
         "properties": {
           "data": {
             "type": "array",
@@ -3628,10 +3462,7 @@
             }
           },
           "next_cursor": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Pass as the cursor parameter for the next page; null on the last page. The Link header carries the same next page."
           }
         }
@@ -3639,9 +3470,7 @@
       "ProjectInput": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "project"
-        ],
+        "required": ["project"],
         "properties": {
           "project": {
             "type": "object",
@@ -3656,21 +3485,11 @@
               },
               "status": {
                 "type": "string",
-                "enum": [
-                  "planning",
-                  "in_progress",
-                  "on_hold",
-                  "completed"
-                ]
+                "enum": ["planning", "in_progress", "on_hold", "completed"]
               },
               "priority": {
                 "type": "string",
-                "enum": [
-                  "low",
-                  "medium",
-                  "high",
-                  "urgent"
-                ]
+                "enum": ["low", "medium", "high", "urgent"]
               },
               "category": {
                 "type": "string"
@@ -3704,16 +3523,12 @@
       "OrganizationInput": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "organization"
-        ],
+        "required": ["organization"],
         "properties": {
           "organization": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "name"
-            ],
+            "required": ["name"],
             "properties": {
               "name": {
                 "type": "string",
@@ -3727,16 +3542,7 @@
       "CreatedOrganization": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "name",
-          "membership_id",
-          "projects_url",
-          "members_url",
-          "invitations_url",
-          "audit_trail_url",
-          "billing_url"
-        ],
+        "required": ["id", "name", "membership_id", "projects_url", "members_url", "invitations_url", "audit_trail_url", "billing_url"],
         "properties": {
           "id": {
             "type": "string"
@@ -3773,16 +3579,12 @@
       "OrganizationUpdateInput": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "organization"
-        ],
+        "required": ["organization"],
         "properties": {
           "organization": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "name"
-            ],
+            "required": ["name"],
             "properties": {
               "name": {
                 "type": "string",
@@ -3795,10 +3597,7 @@
       "Organization": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "name"
-        ],
+        "required": ["id", "name"],
         "properties": {
           "id": {
             "type": "string"
@@ -3811,41 +3610,22 @@
       "Member": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "name",
-          "email",
-          "role",
-          "owner",
-          "active",
-          "created_at",
-          "deactivated_at"
-        ],
+        "required": ["id", "name", "email", "role", "owner", "active", "created_at", "deactivated_at"],
         "properties": {
           "id": {
             "type": "string",
             "description": "Membership ID."
           },
           "name": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "email": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Null for an erased account."
           },
           "role": {
             "type": "string",
-            "enum": [
-              "admin",
-              "member",
-              "viewer"
-            ]
+            "enum": ["admin", "member", "viewer"]
           },
           "owner": {
             "type": "boolean"
@@ -3858,10 +3638,7 @@
             "format": "date-time"
           },
           "deactivated_at": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           }
         }
@@ -3869,10 +3646,7 @@
       "MemberList": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "data",
-          "next_cursor"
-        ],
+        "required": ["data", "next_cursor"],
         "properties": {
           "data": {
             "type": "array",
@@ -3882,10 +3656,7 @@
             }
           },
           "next_cursor": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Pass as the cursor parameter for the next page; null on the last page. The Link header carries the same next page."
           }
         }
@@ -3893,14 +3664,7 @@
       "Invitation": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "email",
-          "role",
-          "expires_at",
-          "last_sent_at",
-          "created_at"
-        ],
+        "required": ["id", "email", "role", "expires_at", "last_sent_at", "created_at"],
         "properties": {
           "id": {
             "type": "string"
@@ -3910,21 +3674,14 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "admin",
-              "member",
-              "viewer"
-            ]
+            "enum": ["admin", "member", "viewer"]
           },
           "expires_at": {
             "type": "string",
             "format": "date-time"
           },
           "last_sent_at": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           },
           "created_at": {
@@ -3936,10 +3693,7 @@
       "InvitationList": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "data",
-          "next_cursor"
-        ],
+        "required": ["data", "next_cursor"],
         "properties": {
           "data": {
             "type": "array",
@@ -3949,10 +3703,7 @@
             }
           },
           "next_cursor": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Pass as the cursor parameter for the next page; null on the last page. The Link header carries the same next page."
           }
         }
@@ -3960,17 +3711,12 @@
       "InvitationInput": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "invitation"
-        ],
+        "required": ["invitation"],
         "properties": {
           "invitation": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "email",
-              "role"
-            ],
+            "required": ["email", "role"],
             "properties": {
               "email": {
                 "type": "string",
@@ -3978,11 +3724,7 @@
               },
               "role": {
                 "type": "string",
-                "enum": [
-                  "admin",
-                  "member",
-                  "viewer"
-                ]
+                "enum": ["admin", "member", "viewer"]
               }
             }
           }
@@ -3991,15 +3733,7 @@
       "ReceivedInvitation": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "organization",
-          "role",
-          "expires_at",
-          "created_at",
-          "accept_url",
-          "decline_url"
-        ],
+        "required": ["id", "organization", "role", "expires_at", "created_at", "accept_url", "decline_url"],
         "properties": {
           "id": {
             "type": "string"
@@ -4009,11 +3743,7 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "admin",
-              "member",
-              "viewer"
-            ]
+            "enum": ["admin", "member", "viewer"]
           },
           "expires_at": {
             "type": "string",
@@ -4036,10 +3766,7 @@
       "ReceivedInvitationList": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "data",
-          "next_cursor"
-        ],
+        "required": ["data", "next_cursor"],
         "properties": {
           "data": {
             "type": "array",
@@ -4055,13 +3782,7 @@
       "AuditLogEntry": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "action",
-          "actor",
-          "subject",
-          "created_at"
-        ],
+        "required": ["id", "action", "actor", "subject", "created_at"],
         "properties": {
           "id": {
             "type": "string"
@@ -4073,61 +3794,29 @@
           "actor": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "kind",
-              "name",
-              "membership_id"
-            ],
+            "required": ["kind", "name", "membership_id"],
             "properties": {
               "kind": {
                 "type": "string",
-                "enum": [
-                  "member",
-                  "system",
-                  "scim",
-                  "sso",
-                  "api",
-                  "admin"
-                ],
+                "enum": ["member", "system", "scim", "sso", "api", "admin"],
                 "description": "Who acted. Further kinds can be added, so treat unknown values as other."
               },
               "name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": ["string", "null"]
               },
               "membership_id": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": ["string", "null"]
               }
             }
           },
           "subject": {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": ["object", "null"],
             "additionalProperties": false,
-            "required": [
-              "type",
-              "id"
-            ],
+            "required": ["type", "id"],
             "properties": {
               "type": {
                 "type": "string",
-                "enum": [
-                  "project",
-                  "organization",
-                  "membership",
-                  "invitation",
-                  "organization_token",
-                  "personal_token",
-                  "data_export",
-                  "other"
-                ]
+                "enum": ["project", "organization", "membership", "invitation", "organization_token", "personal_token", "data_export", "other"]
               },
               "id": {
                 "type": "string"
@@ -4143,10 +3832,7 @@
       "AuditLogList": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "data",
-          "next_cursor"
-        ],
+        "required": ["data", "next_cursor"],
         "properties": {
           "data": {
             "type": "array",
@@ -4156,10 +3842,7 @@
             }
           },
           "next_cursor": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Pass as the cursor parameter for the next page; null on the last page. The Link header carries the same next page."
           }
         }
@@ -4167,11 +3850,7 @@
       "BillingStatus": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "access",
-          "complimentary",
-          "subscription"
-        ],
+        "required": ["access", "complimentary", "subscription"],
         "properties": {
           "access": {
             "type": "boolean",
@@ -4182,50 +3861,29 @@
             "description": "Access granted without a subscription."
           },
           "subscription": {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": ["object", "null"],
             "additionalProperties": false,
-            "required": [
-              "status",
-              "interval",
-              "current_period_end",
-              "ends_at",
-              "trial_ends_at"
-            ],
+            "required": ["status", "interval", "current_period_end", "ends_at", "trial_ends_at"],
             "properties": {
               "status": {
                 "type": "string",
                 "description": "Subscription status, such as active, trialing, past_due or canceled."
               },
               "interval": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "description": "The billing interval, such as month or year."
               },
               "current_period_end": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "format": "date-time"
               },
               "ends_at": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "format": "date-time",
                 "description": "Set when the subscription has been cancelled and access ends at this time."
               },
               "trial_ends_at": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "format": "date-time"
               }
             }
@@ -4235,10 +3893,7 @@
       "BillingLink": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "url",
-          "expires_at"
-        ],
+        "required": ["url", "expires_at"],
         "properties": {
           "url": {
             "type": "string",
@@ -4246,10 +3901,7 @@
             "description": "Hosted billing page. Give it to the person who pays or manages billing; it works for whoever holds it until it expires."
           },
           "expires_at": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "When the link stops working. Null for billing portal links, which expire shortly after creation; create one just before use."
           }
@@ -4258,16 +3910,12 @@
       "CheckoutInput": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "subscription"
-        ],
+        "required": ["subscription"],
         "properties": {
           "subscription": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "price_id"
-            ],
+            "required": ["price_id"],
             "properties": {
               "price_id": {
                 "type": "string",

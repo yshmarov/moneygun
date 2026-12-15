@@ -2,11 +2,11 @@
 
 require "test_helper"
 
-# public/openapi.json is the published contract. These tests keep it honest: each
+# config/openapi.json is the published contract. These tests keep it honest: each
 # operation declares the scope its action enforces, each published example is
 # valid against its own schema, and real responses validate against the document.
 class OpenapiContractTest < ActionDispatch::IntegrationTest
-  DOCUMENT = JSON.parse(Rails.public_path.join("openapi.json").read).freeze
+  DOCUMENT = JSON.parse(Rails.root.join("config/openapi.json").read).freeze
   CONTRACT = JSONSchemer.openapi(DOCUMENT)
 
   ERROR_CODES = {
@@ -48,8 +48,8 @@ class OpenapiContractTest < ActionDispatch::IntegrationTest
       end
     end
     declared = ApplicationController.descendants.flat_map { |klass| klass.api_actions.keys.map { |action| [klass.controller_path, action] } if klass.api_actions.present? }.compact
-    # A phase that adds an endpoint documents it in public/openapi.json.
-    assert_empty declared - documented, "API actions missing from public/openapi.json"
+    # A phase that adds an endpoint documents it in config/openapi.json.
+    assert_empty declared - documented, "API actions missing from config/openapi.json"
   end
 
   test "published response examples are complete and use the error code for their status" do

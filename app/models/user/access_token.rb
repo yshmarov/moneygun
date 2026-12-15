@@ -4,7 +4,7 @@
 # organization the user belongs to. Scopes only narrow what it may do there.
 class User::AccessToken < ApplicationRecord
   # Apps built on Moneygun: rename the prefixes (and keep them distinct from each
-  # other), then update docs/api.md and public/openapi.json. Secret scanners
+  # other), then update docs/api.md and config/openapi.json. Secret scanners
   # recognise a token by its prefix.
   PREFIX = "mg_pat_"
   SCOPES = %w[projects:read projects:write members:read members:write audit_log:read billing:read billing:write organizations:write organizations:create invitations:respond].freeze
