@@ -2,6 +2,9 @@
 
 OmniAuth.config.logger = Rails.logger
 OmniAuth.config.path_prefix = "/auth"
+# Host authorization already refuses forged hosts before this middleware runs;
+# repeating its list keeps SAML callback URLs safe if that check is ever loosened.
+OmniAuth.config.allowed_hosts = Rails.application.config.hosts.presence
 
 class SamlRequestTracking < OmniAuth::Strategies::SAML
   def request_phase
