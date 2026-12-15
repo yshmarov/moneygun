@@ -145,7 +145,7 @@ bin/kamal dbc
 bin/kamal accessory logs db
 ```
 
-The admin gate exposes GoodJob at `/jobs`, PgHero at `/pghero`, feature flags at `/feature_flags`, and Allgood at `/healthcheck`. After deployment, run the non-mutating HTTP smoke test:
+The admin gate exposes GoodJob at `/jobs`, PgHero at `/pghero`, feature flags at `/feature_flags`, and Allgood at `/healthcheck`. Allgood bounds every probe with a timeout and logs a failing check's reason (`Health check failed: <name>: <message>`) to the server log. It measures memory against the web container's cgroup limit, not the host's RAM, and gives the storage probe no `run:` rate limit, because Allgood caches a failure for the whole rate-limit window and one slow response would otherwise read as an hour-long outage. After deployment, run the non-mutating HTTP smoke test:
 
 ```bash
 bin/smoke https://app.example.com
