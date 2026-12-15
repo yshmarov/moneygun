@@ -16,13 +16,10 @@ module Translation
   end
 
   def determine_locale
-    explicit_locale = params[:locale] || current_user&.locale || cookies[:locale]
+    # An unknown ?locale= must not skip the language the person chose before.
+    explicit_locale = [params.fetch(:locale, nil), current_user&.locale, cookies[:locale]].find { valid_locale?(it) }
 
-    if valid_locale?(explicit_locale)
-      explicit_locale.to_sym
-    else
-      locale_from_accept_language || I18n.default_locale
-    end
+    explicit_locale&.to_sym || locale_from_accept_language || I18n.default_locale
   end
 
   def locale_from_accept_language
@@ -50,7 +47,7 @@ module Translation
   end
 
   def valid_locale?(locale)
-    locale.present? && I18n.available_locales.include?(locale.to_sym)
+    locale.is_a?(String) && locale.present? && I18n.available_locales.include?(locale.to_sym)
   end
 
   # Only persist locale when the user made an explicit choice (URL param, cookie, or DB).
@@ -60,7 +57,7 @@ module Translation
     explicit_choice = params[:locale].present? || current_user&.locale.present? || cookies[:locale].present?
     return unless explicit_choice
 
-    cookies[:locale] = { value: locale.to_s, expires: 1.year.from_now }
+    cookies[:locale] = { value: locale.to_s, expires: 1.year.from_now, httponly: true, same_site: :lax }
 
     return unless user_signed_in? && current_user.locale.to_s != locale.to_s
 
