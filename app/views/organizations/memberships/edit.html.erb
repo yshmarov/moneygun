@@ -1,7 +1,7 @@
 <% content_for :title, t("organizations.memberships.edit.title", email: @membership.user.email) %>
 
 <%= modal title: t("organizations.memberships.edit.title", email: @membership.user.email), size: :narrow do %>
-  <%= simple_form_for [@organization, @membership], html: { class: "space-y-4" } do |f| %>
+  <%= simple_form_for [@organization, @membership], html: { class: "flex flex-col gap-4" } do |f| %>
     <%= render "shared/errors", object: f.object %>
 
     <%= f.input :role,

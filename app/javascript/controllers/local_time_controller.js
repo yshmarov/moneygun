@@ -24,8 +24,11 @@ export default class extends Controller {
   }
 
   formatDate(date) {
+    // The page language, not the browser's: a French page read in an English browser stays French.
+    const locale = this.element.closest('[lang]')?.lang || undefined
+
     if (this.formatValue === 'long') {
-      return date.toLocaleString(undefined, {
+      return date.toLocaleString(locale, {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -35,7 +38,7 @@ export default class extends Controller {
     }
 
     if (this.formatValue === 'short_time') {
-      return date.toLocaleString(undefined, {
+      return date.toLocaleString(locale, {
         month: 'short',
         day: 'numeric',
         hour: 'numeric',
@@ -43,7 +46,7 @@ export default class extends Controller {
       })
     }
 
-    return date.toLocaleDateString(undefined, {
+    return date.toLocaleDateString(locale, {
       year: 'numeric',
       month: 'short',
       day: 'numeric'

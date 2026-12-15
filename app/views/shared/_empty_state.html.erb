@@ -1,0 +1,21 @@
+<%# locals: (icon:, title:, subtitle:, actions:) %>
+
+<div
+  data-blank-slate
+  class="
+    text-center p-10 text-base-content/70 bg-base-200 rounded-2xl
+    flex flex-col items-center justify-center gap-6
+  "
+>
+  <%= icon_tag icon, class: "size-8 sm:size-10 text-base-content/60" %>
+
+  <div>
+    <p class="text-xl font-semibold text-base-content"><%= title %></p>
+
+    <% if subtitle.present? %>
+      <p class="text-base-content/70 text-base"><%= subtitle %></p>
+    <% end %>
+  </div>
+
+  <%= actions %>
+</div>

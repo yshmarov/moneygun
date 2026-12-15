@@ -62,10 +62,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     assert_no_selector WaitForTurboBeforeInteracting::TURBO_BUSY, visible: :all
   end
 
-  def assert_axe_clean(**options)
+  def assert_axe_clean(excluding: nil, **options)
     wait_for_turbo
 
     matcher = Axe::Matchers.send(:be_axe_clean)
+    matcher = matcher.excluding(*excluding) if excluding
     matcher = matcher.with_options(options) if options.present?
     Axe::DSL.send(:expect, page).to(matcher)
   rescue RuntimeError => e

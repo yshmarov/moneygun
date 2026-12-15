@@ -1,12 +1,12 @@
 <% content_for :title, t("organizations.onboarding.profile.title") %>
 
-<div class="space-y-8">
+<div class="flex flex-col gap-8">
   <%= render "organizations/onboarding/progress", current: 1 %>
-  <div class="space-y-2">
+  <div class="flex flex-col gap-2">
     <h1 class="text-2xl font-bold"><%= t("organizations.onboarding.profile.title") %></h1>
     <p class="text-base-content/70"><%= t("organizations.onboarding.profile.subtitle") %></p>
   </div>
-  <%= simple_form_for @organization, url: organization_onboarding_profile_path(@organization), method: :patch, html: { class: "space-y-4" } do |f| %>
+  <%= simple_form_for @organization, url: organization_onboarding_profile_path(@organization), method: :patch, html: { class: "flex flex-col gap-4" } do |f| %>
     <%= render "shared/errors", object: @organization %>
     <%= render "organizations/organization_fields", f: f %>
     <%= f.input :website, input_html: { autocomplete: "url", inputmode: "url" } %>
@@ -15,5 +15,5 @@
                 include_blank: false %>
     <%= f.button :button, t("organizations.onboarding.save_and_continue"), class: "btn btn-primary btn-block" %>
   <% end %>
-  <div class="flex justify-end"><%= link_to t("organizations.onboarding.skip"), organization_onboarding_team_path(@organization), class: "link link-hover text-sm text-base-content/60" %></div>
+  <div class="flex justify-end"><%= link_to t("organizations.onboarding.skip"), organization_onboarding_team_path(@organization), class: "py-2 link link-hover text-sm text-base-content/60" %></div>
 </div>

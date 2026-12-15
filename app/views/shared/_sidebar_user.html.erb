@@ -1,13 +1,13 @@
 <div class="flex flex-col flex-1 overflow-y-auto">
   <%# Main navigation menu %>
   <nav aria-label="<%= t("shared.sidebar.main_navigation") %>">
-    <ul class="menu [[data-expanded=true]_&]:menu-xl w-full">
+    <ul class="menu in-data-[expanded=true]:menu-xl w-full">
       <li>
         <div class="flex items-center justify-between gap-2">
           <%= active_link_to default_authenticated_path, class: "flex-1 flex items-center gap-3 min-w-0", class_active: "menu-active", active: :exact do %>
             <%= image_tag "svg/logo.svg", alt: "", class: "size-8 shrink-0 -ml-1 -mr-2" %>
 
-            <span class="[[data-expanded=false]_&]:hidden truncate min-w-0">
+            <span class="in-data-[expanded=false]:hidden truncate min-w-0">
               <%= Rails.application.config_for(:settings).dig(:site, :name) %>
             </span>
           <% end %>
@@ -26,7 +26,7 @@
       <li class="max-lg:hidden">
         <%= active_link_to user_notifications_path, class_active: "menu-active", class: "flex justify-between items-center whitespace-nowrap justify-start min-w-0", title: t("users.notifications.index.title"), data: { turbo_prefetch: false } do %>
           <%= icon_tag "bell", class: "size-5" %>
-          <span class="[[data-expanded=false]_&]:hidden truncate min-w-0"><%= t("users.notifications.index.title") %></span>
+          <span class="in-data-[expanded=false]:hidden truncate min-w-0"><%= t("users.notifications.index.title") %></span>
           <span class="notification-badge">
             <%= render "shared/notification_badge", count: current_user.unseen_notifications_count %>
           </span>
@@ -45,14 +45,14 @@
   </nav>
 
   <div class="mt-auto">
-    <ul class="menu [[data-expanded=true]_&]:menu-xl w-full">
+    <ul class="menu in-data-[expanded=true]:menu-xl w-full">
       <% if current_user.admin? %>
         <% unless admin_links.empty? %>
           <li>
             <details>
               <summary>
                 <%= icon_tag "cog-6-tooth", class: "size-6" %>
-                <span class="[[data-expanded=false]_&]:hidden truncate"> Admin </span>
+                <span class="in-data-[expanded=false]:hidden truncate"> Admin </span>
               </summary>
 
               <ul>

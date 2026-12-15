@@ -3,7 +3,7 @@
 <%= render SectionComponent.new(full_width: false) do %>
   <%= render "shared/user_info", user: @user %>
 
-  <div class="menu menu-xl w-full"><%= render "shared/user_links", user: @user %></div>
+  <ul class="menu menu-xl w-full"><%= render "shared/user_links", user: @user %></ul>
 
   <%= render "shared/danger_zone" do %>
     <% reasons = @user.undeletable_reasons %>
