@@ -51,7 +51,7 @@ class Avo::Resources::Organization < Avo::BaseResource
 
   self.avatar = {
     source: lambda {
-      if view.index?
+      if view.nil? || view.index?
         ActionController::Base.helpers.asset_path("logo.png")
       else
         record.logo
