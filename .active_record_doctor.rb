@@ -33,7 +33,8 @@ ActiveRecordDoctor.configure do
 
   detector :extraneous_indexes, enabled: false
   detector :incorrect_dependent_option, enabled: false
-  detector :incorrect_length_validation, ignore_attributes: ["User.name", "Organization.name"]
+  # A webhook address is stored encrypted, so its column must hold more than the address may.
+  detector :incorrect_length_validation, ignore_attributes: ["User.name", "Organization.name", "WebhookEndpoint.url"]
   detector :missing_presence_validation, enabled: false
   detector :postgres_timestamps_without_time_zone, enabled: false
 end
