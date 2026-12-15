@@ -21,7 +21,11 @@ end
 reviewed = manifest.fetch("last_reviewed_revision")
 head = git.call("rev-parse", "HEAD")
 working_tree_changes = git.call("status", "--short")
-git.call("merge-base", "--is-ancestor", reviewed, head)
+_, ancestor_status = Open3.capture2e("git", "-C", source.to_s, "merge-base", "--is-ancestor", reviewed, head)
+unless ancestor_status.success?
+  abort "last_reviewed_revision #{reviewed} (config/ethicsportal_sync.yml) is not an ancestor of #{source} HEAD #{head}, " \
+        "or does not exist there. Its history may have been rewritten; set last_reviewed_revision to the equivalent commit."
+end
 
 puts "EthicsPortal sync audit"
 puts "Source:   #{source}"
