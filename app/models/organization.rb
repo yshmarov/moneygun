@@ -4,7 +4,9 @@ class Organization < ApplicationRecord
   ICON = "svg/briefcase.svg"
   AUDITED_FIELDS = %w[name privacy_setting website admin_granted_access require_two_factor assistants_allowed].freeze
 
-  has_many :projects, dependent: :destroy
+  # Before Multitenancy: a membership refuses to go while it still has projects.
+  include Organization::ProjectManagement
+
   has_many :data_exports, dependent: :destroy
   has_many :access_tokens, class_name: "Organization::AccessToken", dependent: :delete_all
   has_many :webhook_endpoints, as: :owner, foreign_key: :organization_id, inverse_of: :owner, dependent: :destroy

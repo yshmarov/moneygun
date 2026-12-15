@@ -9,10 +9,10 @@
 # project.updated only when something its snapshot reports changed: files, secrets,
 # money and contact fields are outside the API boundary, so changing only one of
 # those must not be observable through a webhook either.
-module ProjectIntegrations
+module ProjectManagement::Project::Events
   extend ActiveSupport::Concern
 
-  # The writable fields in Integrations::ProjectRepresentation.snapshot.
+  # The writable fields in ProjectManagement::ProjectRepresentation.snapshot.
   SNAPSHOT_ATTRIBUTES = %w[name description status priority category is_active start_date due_date completion_percentage tags].freeze
 
   included do
@@ -32,6 +32,6 @@ module ProjectIntegrations
   def capture_integration_event(type)
     return unless Integrations.delivering?(organization)
 
-    organization.integration_events.create!(owner: organization, event_type: type, data: Integrations::ProjectRepresentation.snapshot(self))
+    organization.integration_events.create!(owner: organization, event_type: type, data: ProjectManagement::ProjectRepresentation.snapshot(self))
   end
 end

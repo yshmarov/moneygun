@@ -189,7 +189,7 @@ module ApiAccess
   # schema lists the same keys.
   def api_organization_links(organization)
     {
-      projects_url: organization_projects_url(organization, format: :json),
+      projects_url: organization_project_management_projects_url(organization, format: :json),
       members_url: organization_memberships_url(organization, format: :json),
       invitations_url: organization_invitations_url(organization, format: :json),
       audit_trail_url: organization_audit_logs_url(organization, format: :json),

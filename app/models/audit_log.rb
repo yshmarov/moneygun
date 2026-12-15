@@ -14,11 +14,19 @@ class AuditLog < ApplicationRecord
   validates :action, :mini_app, format: { with: VALUE_FORMAT }
   validates :actor_kind, inclusion: { in: ACTOR_KINDS }
 
+  # Entries cannot be rewritten, so one written before a class was renamed keeps
+  # the old name. Add the old name here when you rename an audited model.
+  RENAMED_SUBJECTS = { "Project" => "ProjectManagement::Project" }.freeze
+
   before_update { raise ActiveRecord::ReadOnlyRecord, "audit logs are append-only" }
   before_destroy { raise ActiveRecord::ReadOnlyRecord, "audit logs are append-only" }
 
   scope :recent, -> { order(created_at: :desc) }
   scope :for_mini_app, ->(name) { where(mini_app: ["organization", name.to_s]) }
+
+  def self.polymorphic_class_for(name)
+    super(RENAMED_SUBJECTS.fetch(name, name))
+  end
 
   def self.preload_actor_users(records)
     memberships = records.filter_map { |record| record.actor if record.actor_type == "Membership" }

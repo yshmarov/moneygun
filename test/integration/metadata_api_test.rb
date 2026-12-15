@@ -7,21 +7,21 @@ class MetadataApiTest < ActionDispatch::IntegrationTest
 
   setup do
     @organization = organizations(:one)
-    @project = projects(:one)
+    @project = project_management_projects(:one)
     @user = users(:one)
     @token = @user.access_tokens.create!(name: "Integration", scopes: %w[projects:read members:read audit_log:read])
     @headers = { "Authorization" => "Bearer #{@token.token}" }
   end
 
   test "successful reads are separate from identified refusals" do
-    get organization_project_path(@organization, @project, format: :json), headers: @headers
+    get organization_project_management_project_path(@organization, @project, format: :json), headers: @headers
 
     assert_response :success
     assert_predicate @token.reload, :last_successful_at?
     assert_nil @token.last_refused_at
     successful_at = @token.last_successful_at
     travel 2.minutes do
-      get organization_project_path(organizations(:two), @project, format: :json), headers: @headers
+      get organization_project_management_project_path(organizations(:two), @project, format: :json), headers: @headers
 
       assert_response :not_found
       assert_equal successful_at, @token.reload.last_successful_at
@@ -30,23 +30,23 @@ class MetadataApiTest < ActionDispatch::IntegrationTest
   end
 
   test "project representations contain only the explicit scalar allowlist" do
-    get organization_projects_path(@organization, format: :json), headers: @headers
+    get organization_project_management_projects_path(@organization, format: :json), headers: @headers
 
     assert_response :success
     assert_equal 1, response.parsed_body["data"].size
     assert_nil response.parsed_body["next_cursor"]
     response.parsed_body["data"].each { assert_equal FIELDS, it.keys.sort }
-    get organization_project_path(@organization, @project, format: :json), headers: @headers
+    get organization_project_management_project_path(@organization, @project, format: :json), headers: @headers
 
     assert_equal FIELDS, response.parsed_body.keys.sort
     assert_equal @project.to_param, response.parsed_body["id"]
-    assert_equal organization_project_url(@organization, @project), response.parsed_body["web_url"]
+    assert_equal organization_project_management_project_url(@organization, @project), response.parsed_body["web_url"]
     assert_equal 2, AuditLog.where(action: "integration.metadata_read", actor_kind: "api").count
     %w[secret_token budget price cost contact_email phone_number].each { assert_not_includes response.body, it }
   end
 
   test "an unchanged read returns 304 against its weak ETag, and a change produces a new ETag" do
-    url = organization_project_path(@organization, @project, format: :json)
+    url = organization_project_management_project_path(@organization, @project, format: :json)
     get url, headers: @headers
     etag = response.headers.fetch("ETag")
 
@@ -65,41 +65,41 @@ class MetadataApiTest < ActionDispatch::IntegrationTest
   test "required agreements deny reads without a login redirect" do
     Agreements.stubs(:pending_version).with("organization_dpa", subject: @organization).returns(Object.new)
     Agreements.stubs(:pending_version).with("user_terms", subject: @user).returns(nil)
-    get organization_project_path(@organization, @project, format: :json), headers: @headers
+    get organization_project_management_project_path(@organization, @project, format: :json), headers: @headers
 
     assert_response :forbidden
     assert_equal "agreement_required", response.parsed_body.dig("error", "code")
   end
 
   test "malformed parameters return a controlled error and our own bugs stay server errors" do
-    get organization_projects_path(@organization, format: :json), headers: @headers, params: { cursor: ["x"] }
+    get organization_project_management_projects_path(@organization, format: :json), headers: @headers, params: { cursor: ["x"] }
 
     assert_response :bad_request
-    get organization_projects_path(@organization, format: :json, limit: "ten"), headers: @headers
+    get organization_project_management_projects_path(@organization, format: :json, limit: "ten"), headers: @headers
 
     assert_response :bad_request
-    get organization_projects_path(@organization, format: :json, status: "planning"), headers: @headers
+    get organization_project_management_projects_path(@organization, format: :json, status: "planning"), headers: @headers
 
     assert_response :bad_request
-    Integrations::ProjectRepresentation.stubs(:call).raises(ArgumentError)
+    ProjectManagement::ProjectRepresentation.stubs(:call).raises(ArgumentError)
 
-    assert_raises(ArgumentError) { get organization_project_path(@organization, @project, format: :json), headers: @headers }
+    assert_raises(ArgumentError) { get organization_project_management_project_path(@organization, @project, format: :json), headers: @headers }
   end
 
   test "policy applies: a non-admin member cannot read projects" do
     @organization.memberships.create!(user: users(:unassociated), role: "member")
     token = users(:unassociated).access_tokens.create!(name: "Member", scopes: %w[projects:read])
-    get organization_projects_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{token.token}" }
+    get organization_project_management_projects_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{token.token}" }
 
     assert_response :forbidden
     assert_equal "forbidden", response.parsed_body.dig("error", "code")
   end
 
   test "cross tenant access is denied" do
-    get organization_projects_path(organizations(:two), format: :json), headers: @headers
+    get organization_project_management_projects_path(organizations(:two), format: :json), headers: @headers
 
     assert_response :not_found
-    get organization_project_path(@organization, projects(:two), format: :json), headers: @headers
+    get organization_project_management_project_path(@organization, project_management_projects(:two), format: :json), headers: @headers
 
     assert_response :not_found
   end
@@ -107,7 +107,7 @@ class MetadataApiTest < ActionDispatch::IntegrationTest
   test "each action requires its scope and names the missing one" do
     token = @user.access_tokens.create!(name: "Members only", scopes: %w[members:read])
     headers = { "Authorization" => "Bearer #{token.token}" }
-    get organization_projects_path(@organization, format: :json), headers: headers
+    get organization_project_management_projects_path(@organization, format: :json), headers: headers
 
     assert_response :forbidden
     assert_equal "insufficient_scope", response.parsed_body.dig("error", "code")
@@ -120,16 +120,16 @@ class MetadataApiTest < ActionDispatch::IntegrationTest
 
   test "only declared JSON actions are reachable with a token, even alongside a session" do
     sign_in @user
-    get organization_project_path(@organization, @project), headers: @headers
+    get organization_project_management_project_path(@organization, @project), headers: @headers
 
     assert_response :not_found
-    get new_organization_project_path(@organization, format: :json), headers: @headers
+    get new_organization_project_management_project_path(@organization, format: :json), headers: @headers
 
     assert_response :not_found
-    get edit_organization_project_path(@organization, @project, format: :json), headers: @headers
+    get edit_organization_project_management_project_path(@organization, @project, format: :json), headers: @headers
 
     assert_response :not_found
-    put organization_project_path(@organization, @project, format: :json), params: { project: { name: "X" } }, headers: @headers, as: :json
+    put organization_project_management_project_path(@organization, @project, format: :json), params: { project: { name: "X" } }, headers: @headers, as: :json
 
     assert_response :not_found
     get organization_dashboard_path(@organization, format: :json), headers: @headers
@@ -138,8 +138,8 @@ class MetadataApiTest < ActionDispatch::IntegrationTest
   end
 
   test "pagination is signed and bound to its context" do
-    @organization.projects.create!(name: "Second", membership: memberships(:one))
-    get organization_projects_path(@organization, format: :json, limit: 1), headers: @headers
+    @organization.project_management_projects.create!(name: "Second", membership: memberships(:one))
+    get organization_project_management_projects_path(@organization, format: :json, limit: 1), headers: @headers
 
     assert_response :success
     first_id = response.parsed_body["data"].sole["id"]
@@ -154,10 +154,10 @@ class MetadataApiTest < ActionDispatch::IntegrationTest
     get "#{next_url}&status=x", headers: @headers
 
     assert_response :bad_request
-    get organization_projects_path(@organization, format: :json, cursor: "tampered"), headers: @headers
+    get organization_project_management_projects_path(@organization, format: :json, cursor: "tampered"), headers: @headers
 
     assert_response :bad_request
-    get organization_projects_path(@organization, format: :json, limit: 101), headers: @headers
+    get organization_project_management_projects_path(@organization, format: :json, limit: 101), headers: @headers
 
     assert_response :bad_request
   end
@@ -166,16 +166,16 @@ class MetadataApiTest < ActionDispatch::IntegrationTest
     membership = @organization.memberships.create!(user: users(:unassociated), role: "admin")
     token = users(:unassociated).access_tokens.create!(name: "Member", scopes: %w[projects:read])
     headers = { "Authorization" => "Bearer #{token.token}" }
-    get organization_projects_path(@organization, format: :json), headers: headers
+    get organization_project_management_projects_path(@organization, format: :json), headers: headers
 
     assert_response :success
     membership.update!(deactivated_at: Time.current)
-    get organization_projects_path(@organization, format: :json), headers: headers
+    get organization_project_management_projects_path(@organization, format: :json), headers: headers
 
     assert_response :not_found
     membership.update!(deactivated_at: nil)
     Flipper.enable(:integrations_blocked, @organization)
-    get organization_projects_path(@organization, format: :json), headers: headers
+    get organization_project_management_projects_path(@organization, format: :json), headers: headers
 
     assert_response :not_found
   end
@@ -183,10 +183,10 @@ class MetadataApiTest < ActionDispatch::IntegrationTest
   test "a soft-deleted organization refuses both token types" do
     org_token = @organization.access_tokens.create!(name: "Automation", scopes: %w[projects:read])
     @organization.update!(deleted_at: Time.current)
-    get organization_projects_path(@organization, format: :json), headers: @headers
+    get organization_project_management_projects_path(@organization, format: :json), headers: @headers
 
     assert_response :not_found
-    get organization_projects_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{org_token.token}" }
+    get organization_project_management_projects_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{org_token.token}" }
 
     assert_response :unauthorized
   end

@@ -12,7 +12,7 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
     host! "example.com"
     @user = users(:one)
     @organization = organizations(:one)
-    @project = projects(:one)
+    @project = project_management_projects(:one)
     @application = Oauth::Application.create!(name: "Assistant", redirect_uri: "https://assistant.example/callback", confidential: false)
   end
 
@@ -28,6 +28,16 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
     call_tool "get_identity"
 
     assert_response :service_unavailable
+  end
+
+  test "a mini-app switched off for an organization answers its tools with not_found" do
+    connect
+    Flipper.enable(:project_management_disabled, @organization)
+    call_tool "list_projects", { organization_id: @organization.to_param }
+
+    assert_response :success
+    assert result["isError"]
+    assert_equal "not_found", result.dig("structuredContent", "error", "code")
   end
 
   test "a page on another site may ask first, then call with a token" do
@@ -271,7 +281,7 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
     call_tool "create_project", { organization_id: @organization.to_param, project: { name: "From an assistant", priority: "high" } }
 
     assert_not result["isError"]
-    created = @organization.projects.find_by!(name: "From an assistant")
+    created = @organization.project_management_projects.find_by!(name: "From an assistant")
 
     assert_equal [created.to_param, memberships(:one)], [result.dig("structuredContent", "id"), created.membership]
     @organization.memberships.create!(user: users(:unassociated), role: "member")
@@ -280,7 +290,7 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
 
     assert result["isError"]
     assert_equal "forbidden", result.dig("structuredContent", "error", "code")
-    assert_not @organization.projects.exists?(name: "Not allowed")
+    assert_not @organization.project_management_projects.exists?(name: "Not allowed")
   end
 
   test "an assistant manages webhooks, and its changes reach them" do
@@ -325,7 +335,7 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
 
   test "a tool outside the connection's scopes is challenged before anything runs, for its scope and the ones already held" do
     connect
-    assert_no_difference "Project.count" do
+    assert_no_difference "ProjectManagement::Project.count" do
       call_tool "create_project", { organization_id: @organization.to_param, project: { name: "Needs write" } }
     end
 
@@ -436,7 +446,7 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
 
   test "arguments the tool does not declare never reach the API" do
     connect
-    call_tool "list_projects", { organization_id: "#{@organization.to_param}/projects.json?x=" }
+    call_tool "list_projects", { organization_id: "#{@organization.to_param}/project_management/projects.json?x=" }
 
     assert result["isError"]
     assert_nil result["structuredContent"]
@@ -471,7 +481,7 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
     get identity_path(format: :json), headers: @headers
 
     assert_response :unauthorized
-    get organization_projects_path(@organization, format: :json), headers: @headers
+    get organization_project_management_projects_path(@organization, format: :json), headers: @headers
 
     assert_response :unauthorized
     get identity_path(format: :json), headers: { Mcp::ApiCall::CONNECTION => @connection.to_param }
