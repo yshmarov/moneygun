@@ -127,14 +127,14 @@ jobs:
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
-          COVERAGE: true
+        # No COVERAGE here: nothing uploads the report, and SimpleCov slows the
+        # suite. bin/ci still prints the number locally.
         run: bin/rails test
 
       - name: Run system tests
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
-          COVERAGE: false
         run: bin/rails db:test:prepare test:system
 
       - name: Keep screenshots from failed system tests
