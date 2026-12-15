@@ -2,7 +2,8 @@
 
 Rails.application.config.to_prepare do
   Scimitar.service_provider_configuration = Scimitar::ServiceProviderConfiguration.new(
-    bulk: Scimitar::Supportable.unsupported
+    bulk: Scimitar::Supportable.unsupported,
+    authenticationSchemes: [Scimitar::AuthenticationScheme.bearer]
   )
 
   Scimitar.engine_configuration = Scimitar::EngineConfiguration.new(

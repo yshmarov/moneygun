@@ -53,6 +53,13 @@ class Scim::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_predicate member.reload, :deactivated?
   end
 
+  test "the service provider config advertises only the bearer scheme we accept" do
+    get "/scim/v2/ServiceProviderConfig", headers: headers(@token)
+
+    assert_response :success
+    assert_equal ["oauthbearertoken"], JSON.parse(response.body)["authenticationSchemes"].pluck("type") # rubocop:disable Rails/ResponseParsedBody
+  end
+
   private
 
   def headers(token)
