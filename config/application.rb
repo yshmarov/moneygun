@@ -17,7 +17,9 @@ module Moneygun
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets tasks generators rails_ext])
+    # components/ is required once by the SimpleForm initializer, which mixes it
+    # into the gem's input classes; a reload could never replace it there.
+    config.autoload_lib(ignore: %w[assets tasks generators rails_ext components])
 
     # Configuration for the application, engines, and railties goes here.
     #
