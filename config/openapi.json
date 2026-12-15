@@ -1213,7 +1213,7 @@
             "$ref": "#/components/parameters/ProjectId"
           }
         ],
-        "x-destructive": true,
+        "x-mcp-destructive": true,
         "responses": {
           "204": {
             "description": "Deleted."
@@ -1820,7 +1820,7 @@
             "$ref": "#/components/parameters/InvitationId"
           }
         ],
-        "x-destructive": true,
+        "x-mcp-destructive": true,
         "responses": {
           "204": {
             "description": "Revoked."
@@ -3625,7 +3625,6 @@
           }
         ],
         "x-mcp-destructive": true,
-        "x-destructive": true,
         "requestBody": {
           "required": true,
           "content": {
@@ -3793,7 +3792,6 @@
           }
         ],
         "x-mcp-destructive": true,
-        "x-destructive": true,
         "responses": {
           "204": {
             "description": "Deleted."
@@ -3917,7 +3915,6 @@
           }
         ],
         "x-mcp-destructive": true,
-        "x-destructive": true,
         "responses": {
           "200": {
             "description": "The webhook with its new secret.",

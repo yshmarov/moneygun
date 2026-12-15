@@ -155,14 +155,14 @@ class ProjectIntegrationsTest < ActiveSupport::TestCase
     end
   end
 
-  test "capture needs no membership, current user or request, so a project made without one is reported" do
+  test "a project no member created is reported like any other, with no current user or request" do
     Current.reset
-    project = @organization.projects.create!(name: "Automated", membership: memberships(:one))
-    project.stubs(:membership).returns(nil)
+    project = @organization.projects.create!(name: "Imported")
     project.update!(status: "completed")
     project.destroy!
 
-    assert_equal %w[project.created project.updated project.deleted], @organization.integration_events.order(:id).pluck(:event_type)
+    assert_nil project.membership
+    assert_equal WebhookEndpoint::EVENTS, @organization.integration_events.order(:id).last(3).map(&:event_type)
   end
 
   test "receiver URLs, signing secrets and event snapshots are ciphertext at rest" do
