@@ -107,6 +107,13 @@ fr:
         title: Camarades d'équipe
       new:
         title: Inviter un camarade d'équipe
+      roles:
+        admin:
+          label: Administrateur
+        member:
+          label: Membre
+        viewer:
+          label: Lecteur
       update:
         success: Utilisateur mis à jour
     new:
