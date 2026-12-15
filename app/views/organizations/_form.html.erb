@@ -22,8 +22,8 @@
   </div>
 
   <% if organization.new_record? %>
-    <%= f.submit class: "btn btn-primary btn-block" %>
+    <%= f.button :button, class: "btn btn-primary btn-block" %>
   <% else %>
-    <div class="flex justify-end"><%= f.submit class: "btn btn-primary" %></div>
+    <div class="flex justify-end"><%= f.button :button, class: "btn btn-primary" %></div>
   <% end %>
 <% end %>

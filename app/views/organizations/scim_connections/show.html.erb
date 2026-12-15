@@ -37,7 +37,7 @@
       <%= simple_form_for @connection, url: organization_scim_connection_path(@organization), method: :patch, html: { class: "space-y-4" } do |form| %>
         <%= form.input :default_membership_role, collection: Membership.roles.keys.map { |role| [t("organizations.memberships.roles.#{role}.label"), role] }, include_blank: false %>
         <%= form.input :enabled, as: :boolean %>
-        <%= form.button :submit, t("shared.actions.save_changes"), class: "btn btn-primary" %>
+        <%= form.button :button, t("shared.actions.save_changes"), class: "btn btn-primary" %>
       <% end %>
 
       <div class="flex flex-wrap gap-2">

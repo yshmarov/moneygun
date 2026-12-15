@@ -9,7 +9,7 @@ class OrganizationCreationSystemTest < ApplicationSystemTestCase
 
     visit new_organization_path(skip: 1)
     fill_in Organization.human_attribute_name(:name), with: "Acme Studio"
-    find("input[type=submit]:not([disabled])").click
+    find("[type=submit]:not([disabled])").click
 
     assert_text I18n.t("agreements.acceptances.organization_dpa.title", organization: "Acme Studio")
     organization = Organization.find_by!(name: "Acme Studio")

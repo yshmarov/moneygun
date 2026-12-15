@@ -11,6 +11,15 @@ class ConventionsTest < ActiveSupport::TestCase
     assert_empty(missing.map { |svg| svg.relative_path_from(Rails.root).to_s })
   end
 
+  test "submit buttons render as <button>" do
+    offenders = Rails.root.glob("app/{views,components}/**/*.erb").select do |view|
+      view.read.match?(/\w\.submit\b(?![_"'])|\.button :submit\b|\bsubmit_tag\b/)
+    end
+
+    assert_empty offenders.map { |view| view.relative_path_from(Rails.root).to_s },
+                 "Use f.button (form_with) or f.button :button (simple_form). An <input type=submit> can't show the busy spinner."
+  end
+
   test "every controller has a controller test" do
     controllers = Rails.root.join("app/controllers")
     untested = controllers.glob("**/*_controller.rb").filter_map do |controller|

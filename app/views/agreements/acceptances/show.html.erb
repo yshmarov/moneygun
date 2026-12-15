@@ -23,7 +23,7 @@
       </label>
     <% end %>
 
-    <%= form.submit t("agreements.acceptances.accept_and_continue"), class: "btn btn-primary btn-block" %>
+    <%= form.button t("agreements.acceptances.accept_and_continue"), class: "btn btn-primary btn-block" %>
   <% end %>
 <% else %>
   <div class="alert"><p><%= t("agreements.acceptances.organization_dpa.owner_required", owner: @organization.owner.name) %></p></div>

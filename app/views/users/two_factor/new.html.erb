@@ -10,7 +10,7 @@
 
     <%= simple_form_for :two_factor, url: user_two_factor_path, html: { class: "space-y-4" } do |f| %>
       <%= f.input :code, required: true, autofocus: true, label: t("users.two_factor.code_label"), input_html: { inputmode: "numeric", autocomplete: "one-time-code", class: "text-center" } %>
-      <%= f.submit t("users.two_factor.new.submit"), class: "btn btn-primary w-full" %>
+      <%= f.button :button, t("users.two_factor.new.submit"), class: "btn btn-primary w-full" %>
     <% end %>
   </div>
 <% end %>

@@ -7,7 +7,7 @@
   <%= form_with url: sso_path, class: "space-y-3" do |form| %>
     <%= form.email_field :email_address, value: @email_address, required: true, autofocus: true,
         autocomplete: "username", placeholder: t("sessions.new.email_placeholder"), class: "input input-bordered w-full text-center" %>
-    <%= form.submit t("sessions.sso.new.submit"), class: "btn btn-primary btn-block" %>
+    <%= form.button t("sessions.sso.new.submit"), class: "btn btn-primary btn-block" %>
   <% end %>
   <%= link_to t("sessions.sso.new.use_magic_link"), new_session_path, class: "link link-hover text-sm" %>
 </div>

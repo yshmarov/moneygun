@@ -4,6 +4,6 @@
 
   <div class="flex justify-between items-center">
     <%= link_to t("shared.actions.skip"), new_organization_path(skip: true), class: "link link-hover text-sm" %>
-    <%= f.submit t("shared.actions.continue"), class: "btn btn-primary" %>
+    <%= f.button t("shared.actions.continue"), name: nil, class: "btn btn-primary" %>
   </div>
 <% end %>
