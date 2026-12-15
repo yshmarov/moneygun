@@ -10,6 +10,9 @@ class Membership < ApplicationRecord
 
   belongs_to :organization
   belongs_to :user
+  # Projects, audit entries and access hang off the membership, so moving it
+  # would carry them into another tenant or person.
+  attr_readonly :organization_id, :user_id
 
   has_many :projects, dependent: :restrict_with_error
   has_many :data_exports, dependent: :destroy
