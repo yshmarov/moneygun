@@ -16,11 +16,23 @@ class MembershipsControllerTest < ActionDispatch::IntegrationTest
     get organization_memberships_url(@organization)
     assert_response :success
     assert_match @membership.user.email, response.body
+    # Paired with the member-side absence check in the next test, so a policy that hides the button from everyone fails here.
+    assert_select "a[href=?]", new_organization_invitation_path(@organization), text: I18n.t("organizations.invitations.new.title")
 
     # user is not a member of the organization
     get organization_memberships_url(organizations(:two))
     assert_redirected_to organizations_url
     assert_match I18n.t("shared.errors.not_authorized"), flash[:alert]
+  end
+
+  test "index hides the invite button from members" do
+    @organization.memberships.create!(user: @user2, role: "member")
+    sign_in @user2
+
+    get organization_memberships_url(@organization)
+
+    assert_response :success
+    assert_select "a[href=?]", new_organization_invitation_path(@organization), count: 0
   end
 
   test "index shows each member's last activity" do
