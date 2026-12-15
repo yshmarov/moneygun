@@ -39,7 +39,7 @@ class Organizations::BaseController < ApplicationController
   private
 
   def set_organization
-    @organization = current_user.organizations.where(memberships: { deactivated_at: nil }).find(params.expect(:organization_id))
+    @organization = current_user.active_organizations.find(params.expect(:organization_id))
   rescue ActiveRecord::RecordNotFound
     redirect_to organizations_path, alert: t("shared.errors.not_authorized")
   end

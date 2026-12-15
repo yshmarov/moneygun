@@ -42,7 +42,19 @@ class StripePrice
       Rails.cache.fetch(CACHE_KEY, expires_in: CACHE_EXPIRY) { fetch_all }
     end
 
+    # Returns a price only if it is one of the offered, active plans. Use this
+    # for any flow where the caller can influence the price ID (checkout):
+    # never return an arbitrary or archived Stripe price.
     def find(price_id)
+      return nil if price_id.blank?
+
+      all.find { |price| price.id == price_id }
+    end
+
+    # Returns a price by ID, falling back to a direct Stripe fetch for prices no
+    # longer offered (e.g. a replaced price an existing subscription is still on).
+    # Never use this with caller-supplied input.
+    def lookup(price_id)
       return nil if price_id.blank?
 
       all.find { |price| price.id == price_id } || fetch_one(price_id)
@@ -60,7 +72,8 @@ class StripePrice
       price_ids = configured_price_ids
       return [] if price_ids.empty?
 
-      prices = price_ids.filter_map { |id| fetch_one(id) }
+      # An archived price still resolves, but must not be offered for new checkouts.
+      prices = price_ids.filter_map { |id| fetch_one(id) }.select(&:active)
       prices.sort_by { |p| [p.interval == "year" ? 0 : 1, p.unit_amount] }
     end
 

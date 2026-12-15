@@ -3,7 +3,7 @@
 module SubscriptionHelper
   def subscription_status_label(organization)
     return "🔴" unless organization.has_access?
-    return "🟠" if organization.payment_processor&.subscription&.cancelled? && !organization.complimentary_access?
+    return "🟠" if (organization.past_due? || organization.payment_processor&.subscription&.cancelled?) && !organization.complimentary_access?
 
     "🟢"
   end
@@ -18,8 +18,10 @@ module SubscriptionHelper
     CURRENCY_SYMBOLS[currency.downcase]
   end
 
+  # A subscription can sit on a price that is no longer offered, so look the
+  # price up directly instead of through the checkout allowlist.
   def plan_for(subscription)
-    StripePrice.find(subscription.processor_plan)
+    StripePrice.lookup(subscription.processor_plan)
   end
 
   def plans
@@ -27,7 +29,13 @@ module SubscriptionHelper
   end
 
   def subscription_plan_labels(subscription)
-    if subscription.on_trial? && subscription.on_grace_period?
+    if subscription.past_due?
+      {
+        status: t("organizations.subscriptions.plan.past_due"),
+        access: t("organizations.subscriptions.plan.past_due_access"),
+        button: t("organizations.subscriptions.plan.update_payment_method")
+      }
+    elsif subscription.on_trial? && subscription.on_grace_period?
       {
         status: t("organizations.subscriptions.plan.trial_cancelled"),
         access: t("organizations.subscriptions.plan.you_will_lose_access_in", distance_of_time_in_words: distance_of_time_in_words(subscription.trial_ends_at, Time.current)),

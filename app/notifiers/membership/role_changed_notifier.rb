@@ -10,7 +10,7 @@ class Membership::RoleChangedNotifier < ApplicationNotifier
     def message
       t("notifiers.membership.role_changed_notifier.notification.message",
         organization_name: params[:organization].name,
-        role: params[:role])
+        role: t("organizations.memberships.roles.#{params[:role]}.label", default: params[:role].to_s.humanize))
     end
 
     def url

@@ -1,0 +1,13 @@
+<%# locals: () -%>
+<% if Current.membership&.admin? && controller_path != "organizations/subscriptions" && Current.organization.past_due? %>
+  <div class="flex flex-col gap-2 p-3 mb-4 border rounded-box sm:p-5 sm:gap-3 border-warning/30 bg-warning/5">
+    <div class="flex items-start gap-2 sm:gap-3">
+      <%= icon_tag "exclamation-circle", class: "size-5 sm:size-6 text-warning shrink-0 mt-0.5" %>
+      <div>
+        <p class="text-sm font-semibold sm:text-base"><%= t("shared.past_due_banner.title") %></p>
+        <p class="mt-0.5 text-xs sm:text-sm text-base-content/70"><%= t("shared.past_due_banner.description") %></p>
+      </div>
+    </div>
+    <%= button_to t("organizations.subscriptions.plan.update_payment_method"), organization_subscriptions_billing_portal_path(Current.organization), data: { turbo: false }, class: "btn btn-warning w-full sm:w-auto" %>
+  </div>
+<% end %>

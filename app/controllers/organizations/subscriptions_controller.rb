@@ -10,18 +10,20 @@ class Organizations::SubscriptionsController < Organizations::BaseController
 
   def checkout
     authorize :subscription
-    price = Stripe::Price.retrieve(params[:price_id])
+    # Past due counts as subscribed: a second checkout would create a duplicate subscription.
+    return redirect_to organization_subscriptions_url(@organization) if @organization.subscribed?
+
+    # Only configured prices: never check out an arbitrary or archived Stripe price.
+    price = StripePrice.find(params.fetch(:price_id, nil))
     return redirect_to organization_subscriptions_url(@organization) if price.nil?
 
-    is_one_time = price.recurring.nil?
-
-    return redirect_to organization_subscriptions_url(@organization) if @organization.payment_processor&.subscribed?
+    is_one_time = price.one_time?
 
     checkout_options = {
       mode: is_one_time ? "payment" : "subscription",
       locale: I18n.locale,
       line_items: [{
-        price:,
+        price: price.id,
         quantity: 1
       }],
       # allow_promotion_codes: true,

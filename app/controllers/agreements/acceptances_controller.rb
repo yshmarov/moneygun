@@ -56,7 +56,7 @@ class Agreements::AcceptancesController < ApplicationController
   end
 
   def set_organization
-    @organization = current_user.organizations.where(memberships: { deactivated_at: nil }).find(params.expect(:organization_id))
+    @organization = current_user.active_organizations.find(params.expect(:organization_id))
     Current.membership = current_user.memberships.active.find_by!(organization: @organization)
     Current.organization = @organization
   end

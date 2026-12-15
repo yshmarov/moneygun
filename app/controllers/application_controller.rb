@@ -40,7 +40,7 @@ class ApplicationController < ActionController::Base
   end
 
   def set_current_organizations
-    Current.organizations = current_user.organizations.where(memberships: { deactivated_at: nil }).with_logo
+    Current.organizations = current_user.active_organizations.with_logo
   end
 
   def anonymous_ip

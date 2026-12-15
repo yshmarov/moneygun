@@ -116,4 +116,7 @@ Rails.application.configure do
   config.active_record.encryption.key_derivation_salt = Rails.application.key_generator.generate_key("active-record-encryption-key-derivation-salt", 32)
   # CUSTOM
   config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+
+  # Share of page loads that report Trusted Types violations (report-only pilot).
+  config.x.csp.trusted_types_sample_rate = 0.1
 end

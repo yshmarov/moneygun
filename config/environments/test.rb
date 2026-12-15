@@ -57,6 +57,7 @@ Rails.application.configure do
   # CUSTOM
   routes.default_url_options = {host: "example.com"}
 
+  config.x.csp.trusted_types_sample_rate = 1
   # The test cable adapter never connects stream sources, so waiting for them
   # after visit fails (hotwired/turbo-rails#777).
   config.turbo.test_connect_after_actions = []

@@ -24,6 +24,13 @@ class CspHeadersTest < ActionDispatch::IntegrationTest
     assert_predicate response.headers["Content-Security-Policy"], :present?
   end
 
+  test "a sampled page load reports Trusted Types violations without enforcing them" do
+    get new_session_url
+
+    assert_match "require-trusted-types-for 'script'", response.headers["Content-Security-Policy-Report-Only"]
+    assert_no_match "trusted-types", response.headers["Content-Security-Policy"]
+  end
+
   test "pages do not hand the script nonce to Turbo" do
     get new_session_url
 

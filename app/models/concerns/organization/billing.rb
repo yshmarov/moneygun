@@ -7,7 +7,7 @@ module Organization::Billing
     pay_customer default_payment_processor: :stripe, stripe_attributes: :stripe_attributes
 
     scope :subscribed, lambda {
-      kept.where(id: Pay::Subscription.active.for_name(Pay.default_product_name)
+      kept.where(id: Pay::Subscription.active.or(Pay::Subscription.past_due).for_name(Pay.default_product_name)
                                       .joins(:customer)
                                       .where(pay_customers: { owner_type: "Organization", deleted_at: nil })
                                       .select("pay_customers.owner_id"))
@@ -32,12 +32,26 @@ module Organization::Billing
     Rails.application.config_for(:settings)[:free_trial_days].to_i
   end
 
+  # Includes active, trialing, grace period, past due, and admin-granted access.
+  # Use for gating access to features.
   # rubocop:disable-next Naming/PredicatePrefix
   def has_access?
-    return true if admin_granted_access?
+    admin_granted_access? || subscribed?
+  end
+
+  # Past due stays subscribed: Stripe keeps retrying a declined renewal for
+  # about two weeks before it cancels, and cutting access on the first decline
+  # locks customers out while the card might still go through.
+  def subscribed?
     return false unless payment_processor
 
-    payment_processor.subscribed?
+    payment_processor.subscribed? || past_due?
+  end
+
+  def past_due?
+    return false unless payment_processor
+
+    payment_processor.subscriptions.for_name(Pay.default_product_name).past_due.exists?
   end
 
   def active_subscription?

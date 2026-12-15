@@ -479,14 +479,17 @@ en:
         granted_access: Complimentary access
         granted_access_after_cancellation: Your paid subscription is cancelled, but %{site_name} has granted this organization continued access.
         granted_access_detail: "%{site_name} has granted this organization access without a paid subscription."
-        manage_billing: Manage billing
+        manage_billing: Invoices and payments
         next_billing_date: Next billing date
+        past_due: Payment failed
+        past_due_access: We could not charge your payment method. Update it before the last retry to keep your access.
         price: Price
         resume_subscription: Resume subscription
         standard_plan: 'Standard plan: %{amount} / %{interval}, excluding tax'
         status: Subscription status
         title: Manage subscription
         trial_cancelled: Trial cancelled
+        update_payment_method: Update payment method
         you_will_lose_access_in: You will lose access in %{distance_of_time_in_words}
       pricing:
         cancel_security: "🛡️ Cancel anytime. Secured by Stripe."
@@ -663,6 +666,9 @@ en:
     open_email: Open %{provider}
     pagination:
       info: Showing %{from} to %{to} of %{count}
+    past_due_banner:
+      description: You keep access while we try the payment again. Update your payment method to avoid losing it.
+      title: Your last payment failed
     sidebar:
       global_navigation: Global navigation
       main_navigation: Main navigation
