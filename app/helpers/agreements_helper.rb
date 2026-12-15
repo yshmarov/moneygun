@@ -20,4 +20,23 @@ module AgreementsHelper
   def plain_agreement_statement(version)
     strip_tags(linked_agreement_statement(version)).squish
   end
+
+  # Who the banner speaks to, or nil when nothing newer is waiting.
+  def terms_update_banner
+    return :user if current_user&.agreement_update_pending?("user_terms")
+    return unless Current.organization&.agreement_update_pending?("organization_dpa")
+
+    Current.organization.owner?(current_user) ? :organization_owner : :organization_member
+  end
+
+  def terms_update_banner_title(kind)
+    kind == :user ? t("shared.terms_update_banner.title") : t("shared.terms_update_banner.organization_title")
+  end
+
+  def terms_update_path(kind)
+    case kind
+    when :user then user_terms_agreement_path
+    when :organization_owner then organization_dpa_agreement_path(Current.organization)
+    end
+  end
 end

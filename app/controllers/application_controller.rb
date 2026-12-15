@@ -42,7 +42,7 @@ class ApplicationController < ActionController::Base
   end
 
   def require_user_terms
-    require_agreement("user_terms", subject: current_user, location: main_app.user_terms_agreement_path)
+    require_agreement("user_terms", subject: current_user, location: main_app.user_terms_agreement_path, version: :any)
   end
 
   def set_current_organizations
