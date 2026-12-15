@@ -154,6 +154,18 @@ class SamlAssertionTest < ActionDispatch::IntegrationTest
     assert_rejected_by_validation
   end
 
+  test "a member invited to another organization returns to that invitation after signing in through SSO" do
+    invitation = organizations(:two).invitations.create!(email: "alice@acme.com", role: "member", invited_by: users(:two))
+
+    get user_invitation_path(invitation.token)
+    begin_sso
+    # A browser leaves the Lax session cookie off the IdP's cross-site POST.
+    cookies.delete(Rails.application.config.session_options[:key])
+    post "/auth/saml/callback", params: { SAMLResponse: sign_in_response(email: "alice@acme.com") }
+
+    assert_redirected_to user_invitation_url(invitation.token)
+  end
+
   test "an assertion addressed to a different destination is refused" do
     assert_no_difference -> { Session.count } do
       post_assertion(destination: "https://evil.example/auth/saml/callback")

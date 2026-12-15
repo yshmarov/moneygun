@@ -13,7 +13,7 @@ class SamlRequestTracking < OmniAuth::Strategies::SAML
     SamlAuthRequest.consume(flow["request_id"], sso_connection_id: connection_id)
     authn_request = OneLogin::RubySaml::Authrequest.new
     SamlAuthRequest.start(authn_request.uuid, sso_connection_id: connection_id)
-    SamlFlowCookie.write(request, connection_id: connection_id, request_id: authn_request.uuid)
+    SamlFlowCookie.write(request, connection_id: connection_id, request_id: authn_request.uuid, return_to: flow["return_to"])
 
     with_settings { |settings| redirect(authn_request.create(settings, additional_params_for_authn_request)) }
   end
