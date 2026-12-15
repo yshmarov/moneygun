@@ -153,7 +153,7 @@ class Agreements::AcceptancesControllerTest < ActionDispatch::IntegrationTest
     sign_out @user
 
     [personal, shared].each do |token|
-      get organization_projects_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{token.token}" }
+      get organization_memberships_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{token.token}" }
 
       assert_response :success
     end
