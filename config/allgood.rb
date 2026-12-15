@@ -27,7 +27,7 @@ end
 # at each database in turn, so requests served alongside the health check lost
 # their connection or queried the cable database. Ask the pools already connected.
 check "Database migrations are up to date" do
-  pending = [ ActiveRecord::Base, SolidCable::Record ].uniq(&:connection_pool).select { it.connection_pool.migration_context.needs_migration? }
+  pending = [ActiveRecord::Base, SolidCable::Record].uniq(&:connection_pool).select { it.connection_pool.migration_context.needs_migration? }
   raise Allgood::CheckFailedError, "Pending migrations on #{pending.map { it.connection_pool.db_config.name }.join(', ')}" if pending.any?
 
   make_sure true, "No pending migrations"
@@ -41,7 +41,7 @@ end
 # The image has no `free`, and the container's limit, not the host's RAM, is
 # what gets a Puma worker killed. Page cache the kernel can drop doesn't count.
 check "Memory usage is below 90%", only: :production do
-  stat = File.readlines("/sys/fs/cgroup/memory.stat").to_h { |line| line.split.then { |name, value| [ name, value.to_i ] } }
+  stat = File.readlines("/sys/fs/cgroup/memory.stat").to_h { |line| line.split.then { |name, value| [name, value.to_i] } }
   limit = File.read("/sys/fs/cgroup/memory.max").to_i
   raise Allgood::CheckFailedError, "The web container has no memory limit" if limit.zero?
 
