@@ -15,13 +15,21 @@ servers:
     hosts:
       - <%= ENV.fetch("KAMAL_HOST", "192.168.0.1") %>
     options:
-      memory: <%= ENV.fetch("WEB_MEMORY", "1024m") %>
-      memory-swap: <%= ENV.fetch("WEB_MEMORY", "1024m") %>
+      # Each Puma worker can creep to ~550MB RSS over a day, so at 1024m the
+      # kernel killed a worker whenever a container outlived ~15h. Size the
+      # limit for the workers plus the master; memory-swap pinned to memory
+      # disables swap, because a web tier that swaps is worse than one that
+      # restarts.
+      memory: <%= ENV.fetch("WEB_MEMORY", "1536m") %>
+      memory-swap: <%= ENV.fetch("WEB_MEMORY", "1536m") %>
       cpus: <%= ENV.fetch("WEB_CPUS", "1.5") %>
     env:
       clear:
         WEB_CONCURRENCY: 2
         RAILS_MAX_THREADS: 3
+        # Fewer jemalloc arenas and faster return of freed pages, to slow the
+        # workers' RSS creep from fragmentation.
+        MALLOC_CONF: 'narenas:2,background_thread:true,dirty_decay_ms:1000'
         GOOD_JOB_EXECUTION_MODE: external
         GOOD_JOB_ENABLE_CRON: false
   job:
@@ -87,24 +95,29 @@ env:
 <% if ENV["AWS_ENDPOINT_URL_S3"].to_s != "" %>
     AWS_ENDPOINT_URL_S3: <%= ENV["AWS_ENDPOINT_URL_S3"] %>
 <% end %>
+    # libvips sizes its thread pool from the host's cores, not the role's `cpus`,
+    # so each Puma thread resizing an upload could start more threads than the
+    # container's CPU limit allows.
+    VIPS_CONCURRENCY: 1
     # Log everything from Rails
     # RAILS_LOG_LEVEL: debug
 
 # Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
 # "bin/kamal logs -r job" will tail logs from the first server in the job section.
+# Rails diagnostics must not share Puma's memory allowance: no --reuse, so each
+# runs in a temporary container with its own role's resource limits.
 aliases:
-  console: app exec --interactive --reuse "bin/rails console"
-  shell: app exec --interactive --reuse "bash"
+  console: app exec --interactive --roles=web "bin/rails console"
+  shell: app exec --interactive --roles=web "bash"
   logs: app logs -f
-  dbc: app exec --interactive --reuse "bin/rails dbconsole"
+  dbc: app exec --interactive --roles=web "bin/rails dbconsole"
 
-# Keep enough logs for debugging without allowing Docker's json-file logs to
-# consume the host disk indefinitely.
+# json-file logs die with their container, and retain_containers covers only a
+# few deploys. journald keeps them past the container; cap the host journal as
+# described in docs/deployment.md (Logging). The proxy keeps its own short
+# json-file log because it holds client IP addresses.
 logging:
-  driver: json-file
-  options:
-    max-size: 50m
-    max-file: '5'
+  driver: journald
 
 # Bridge fingerprinted assets, like JS and CSS, between versions to avoid
 # hitting 404 on in-flight requests. Combines all files from new and old
