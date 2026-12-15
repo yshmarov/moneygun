@@ -18,6 +18,7 @@ class Membership < ApplicationRecord
 
   scope :active, -> { where(deactivated_at: nil) }
   scope :deactivated, -> { where.not(deactivated_at: nil) }
+  scope :in_kept_organizations, -> { joins(:organization).merge(Organization.kept) }
 
   validates :user_id, uniqueness: { scope: :organization_id }
   validates :role, presence: true

@@ -26,7 +26,7 @@ module User::Redaction
 
     transaction do
       purge_received_invitations
-      memberships.active.find_each { |membership| membership.update!(deactivated_at: Time.current) }
+      memberships.active.in_kept_organizations.find_each { |membership| membership.update!(deactivated_at: Time.current) }
       sessions.delete_all
       magic_links.delete_all
       notifications.destroy_all

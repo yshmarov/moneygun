@@ -71,13 +71,15 @@ class User < ApplicationRecord
     AuditLog.exists?(actor: memberships)
   end
 
+  # A deleted organization waiting out its retention still names its owner, so
+  # the account stays (redacted) until the purge destroys the organization.
   def retained_footprint?
-    audit_footprint? || memberships.joins(:projects).exists?
+    owned_organizations.exists? || audit_footprint? || memberships.joins(:projects).exists?
   end
 
   def undeletable_reasons
     reasons = []
-    reasons << :owns_organizations if owned_organizations.exists?
+    reasons << :owns_organizations if owned_organizations.kept.exists?
 
     organizations_blocking_closure.each do |reason, names|
       reasons << [reason, { organizations: names.sort.to_sentence }]
@@ -89,7 +91,7 @@ class User < ApplicationRecord
   private
 
   def organizations_blocking_closure
-    memberships.active.includes(:organization).each_with_object({}) do |membership, grouped|
+    memberships.active.in_kept_organizations.includes(:organization).each_with_object({}) do |membership, grouped|
       (membership.undeactivatable_reasons - [:owner]).each do |reason|
         (grouped[reason] ||= []) << membership.organization.name
       end
