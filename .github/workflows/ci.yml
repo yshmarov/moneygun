@@ -101,6 +101,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # The migration replay reads db/schema.rb at the base revision.
+          fetch-depth: 0
 
       - name: Install packages
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips libimage-exiftool-perl qpdf
@@ -116,6 +118,15 @@ jobs:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
         run: bin/rails db:test:prepare active_record_doctor
+
+      # The suite loads db/schema.rb and never migrates, so only a replay shows
+      # whether Strong Migrations will let production run the new migrations.
+      - name: Replay new migrations
+        env:
+          RAILS_ENV: test
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          MIGRATION_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bin/rails db:check_new_migrations
 
       - name: Check Zeitwerk eager loading
         env:
