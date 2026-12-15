@@ -19,6 +19,9 @@ fr:
           restricted:
             description_text: Les personnes doivent soumettre une demande pour être approuvées pour rejoindre
             display_text: Restreint
+      organization/access_token:
+        name: Nom
+        scopes: Autorisations
       project:
         attachments: Pièces jointes
         budget: Budget
@@ -33,6 +36,9 @@ fr:
         start_date: Date de début
         status: Statut
         tags: Étiquettes
+      user/access_token:
+        name: Nom
+        scopes: Autorisations
     errors:
       models:
         sso_connection:
@@ -58,6 +64,64 @@ fr:
       not_saved:
         one: "%{count} erreur a empêché ce %{resource} d'être enregistré :"
         other: "%{count} erreurs ont empêché ce %{resource} d'être enregistré :"
+  integrations:
+    api_reference: Référence de l’API
+    done: Terminé
+    enabled: Activé
+    name: Nom
+    scopes:
+      audit_log_read: Consulter le journal d’audit
+      billing_read: Consulter l’état de la facturation
+      billing_write: Créer des liens de paiement et de portail de facturation
+      invitations_respond: Accepter ou refuser mes invitations
+      members_read: Consulter les membres et les invitations
+      members_write: Inviter des membres et gérer les invitations
+      organizations_create: Créer des organisations
+      organizations_write: Renommer l’organisation
+      projects_read: Consulter les projets
+      projects_write: Créer, modifier et supprimer des projets
+    secret_once: Copiez cet identifiant maintenant. Il ne sera plus affiché.
+    tokens:
+      create: Créer un jeton d’API
+      created: Jeton d’API créé
+      created_by: Créé par %{name}
+      creator_not_recorded: Non enregistré
+      denied: Non accordée
+      expires: Expire le
+      granted: Accordée
+      intro: Les jetons d’API personnels agissent en votre nom, avec votre rôle actuel, dans toutes les organisations dont vous êtes membre.
+      last_refused: Dernier refus
+      last_successful: Dernière requête réussie
+      last_used: Dernière utilisation
+      lifetime: Les jetons expirent après 90 jours. Créez un remplaçant avant l’expiration.
+      limit: Vous pouvez avoir jusqu’à %{limit} jetons d’API non expirés et non révoqués.
+      manage: Gérer
+      never_used: Jamais
+      organization_hint: Des jetons pour vos scripts et services, qui continuent de fonctionner quand l’équipe change.
+      organization_intro: Les jetons d’API de l’organisation lui appartiennent et continuent de fonctionner quand l’équipe change. Seuls les administrateurs peuvent les créer ou les révoquer.
+      organization_title: Jetons d’API de l’organisation
+      permissions_summary: 'Autorisations accordées : %{granted} sur %{total}'
+      refusals:
+        agreement_required: Acceptez les accords requis dans l’application.
+        expired: Ce jeton a expiré. Créez-en un nouveau.
+        forbidden: Vous n’avez pas l’autorisation d’effectuer cette action.
+        insufficient_scope: Il manque une autorisation à ce jeton. Créez-en un nouveau avec cette autorisation.
+        invalid_request: La requête est invalide. Consultez la référence de l’API.
+        not_found: La ressource est introuvable ou n’est plus accessible.
+        rate_limited: Trop de requêtes. Patientez une minute puis réessayez.
+        revoked: Ce jeton a été révoqué. Créez-en un nouveau si nécessaire.
+        two_factor_required: Cette organisation exige l’authentification à deux facteurs. Activez-la dans l’application.
+        unavailable: Le compte ou l’organisation n’est pas disponible.
+        unknown: La requête a été refusée. Vérifiez les paramètres de l’intégration.
+        validation_failed: Certaines valeurs envoyées sont invalides. Vérifiez les champs de la requête.
+      revoke_confirm: Révoquer « %{name} » ? Un jeton révoqué ne peut pas être réactivé.
+      scopes: Autorisations
+      select_all: Tout sélectionner
+      statuses:
+        active: Actif
+        expired: Expiré
+        revoked: Révoqué
+      title: Jetons d’API personnels
   magic_link_mailer:
     email_change_verification:
       expires_in: Ce code sera valable %{time}.

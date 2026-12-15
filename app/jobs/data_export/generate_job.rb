@@ -26,6 +26,7 @@ class DataExport::GenerateJob < ApplicationJob
       write_json(zip, "organization.json", organization.attributes)
       write_json(zip, "memberships.json", memberships_data(organization))
       write_json(zip, "projects.json", projects_data(organization))
+      write_json(zip, "api_tokens.json", api_tokens_data(organization))
       write_project_files(zip, organization)
     end
   end
@@ -38,6 +39,14 @@ class DataExport::GenerateJob < ApplicationJob
   def memberships_data(organization)
     organization.memberships.includes(:user).map do |membership|
       membership.attributes.merge("email" => membership.user.display_email, "name" => membership.display_name)
+    end
+  end
+
+  # Organization tokens are the organization's data. Never the digest, and never a
+  # personal token: those belong to the person, not to any one organization.
+  def api_tokens_data(organization)
+    organization.access_tokens.order(:id).map do |token|
+      token.as_json(only: %w[id name scopes token_last_four expires_at revoked_at last_used_at last_successful_at last_refused_at created_at]).merge("id" => token.to_param)
     end
   end
 

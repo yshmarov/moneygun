@@ -1,0 +1,20 @@
+<% content_for :title, t("integrations.tokens.organization_title") %>
+<%= render SectionComponent.new(full_width: false) do |component| %>
+  <% component.with_page_title t("integrations.tokens.organization_title"), back_to: edit_organization_path(@organization) %>
+  <% component.with_action_list do %>
+    <%= render "integrations/api_reference_link" %>
+    <% if Integrations.enabled?(@organization) %>
+      <%= link_to t("integrations.tokens.create"), new_organization_access_token_path(@organization), class: "btn btn-primary" %>
+    <% end %>
+  <% end %>
+  <p><%= t("integrations.tokens.organization_intro") %></p>
+  <% if @tokens.any? %>
+    <ul class="list bg-base-200 rounded-box">
+      <% @tokens.each do |token| %>
+        <%= render "integrations/token", token:, revoke_path: organization_access_token_path(@organization, token), creator_name: @token_creators[token.to_param].presence || t("integrations.tokens.creator_not_recorded") %>
+      <% end %>
+    </ul>
+  <% else %>
+    <%= empty_state icon: "svg/link.svg" %>
+  <% end %>
+<% end %>

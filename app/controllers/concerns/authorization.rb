@@ -12,6 +12,8 @@ module Authorization
   private
 
   def user_not_authorized
+    return api_error("forbidden", :forbidden) if Current.access_token
+
     flash[:alert] = t("shared.errors.not_authorized")
     redirect_to(request.referer || default_authenticated_path)
   end

@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 class Organizations::MembershipsController < Organizations::BaseController
+  allow_api_access :index, scope: "members:read"
   before_action :set_membership, only: %i[edit update destroy reactivate]
 
   def index
-    authorize Membership
+    authorize_api Membership
+    return render_api_index if Current.access_token
+
     manage = Current.membership.admin?
     available_tabs = manage ? %w[members pending deactivated] : %w[members]
     # rubocop:disable-next Rails/StrongParametersExpect -- the tab is optional
@@ -70,6 +73,19 @@ class Organizations::MembershipsController < Organizations::BaseController
   end
 
   private
+
+  # The roster is open to every member; deactivated members are an admin view, as on the page.
+  def render_api_index
+    raise Integrations::InvalidRequest unless request.query_parameters.except("cursor", "limit", "format").empty?
+
+    memberships = @organization.memberships.includes(:user, :organization)
+    memberships = memberships.active unless Current.organization_key? || Current.membership.admin?
+    collection = Integrations::Collection.new(memberships, params, context: "members:#{Current.access_token.reference}:#{@organization.to_param}")
+    records = collection.records
+    audit_metadata_read(records)
+    next_url = organization_memberships_url(@organization, cursor: collection.next_cursor, limit: params[:limit], format: :json)
+    render_api_list(records.map { Integrations::MembershipRepresentation.call(it) }, collection:, next_url:)
+  end
 
   def set_membership
     @membership = @organization.memberships.find(params.expect(:id))

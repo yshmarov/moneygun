@@ -68,7 +68,7 @@ class UserLifecycleTest < ActiveSupport::TestCase
     user.enable_two_factor!(ROTP::Base32.random)
     user.sessions.create!(user_agent: "test", ip_address: "127.0.0.1")
     user.magic_links.create!
-    api_token = user.generate_token_for(:api)
+    api_token = user.access_tokens.create!(name: "Lifecycle", scopes: %w[projects:read])
 
     assert user.erase!
 
@@ -82,7 +82,8 @@ class UserLifecycleTest < ActiveSupport::TestCase
     assert_empty user.sessions
     assert_empty user.magic_links
     assert_not Invitation.for_email(original_email).exists?
-    assert_nil User.find_by_token_for(:api, api_token)
+    assert_not User::AccessToken.exists?(api_token.id)
+    assert_nil User::AccessToken.authenticate(api_token.token)
     assert_equal "Retained User", user.name
     assert_predicate user.avatar, :attached?
     assert_predicate membership.reload, :deactivated?

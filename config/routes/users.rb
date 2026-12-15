@@ -27,6 +27,7 @@ resource :user, only: %i[show edit update destroy], path: I18n.t("routes.user") 
     resource :email_change, only: %i[new create show update]
     resource :two_factor, only: %i[show new create edit destroy], controller: "two_factor"
     resources :notifications, only: %i[index]
+    resources :access_tokens, only: %i[index new create destroy]
     resources :sessions, only: %i[index destroy] do
       collection do
         delete :all, action: :destroy_all, as: :destroy_all

@@ -6,6 +6,7 @@ class Organization < ApplicationRecord
 
   has_many :projects, dependent: :destroy
   has_many :data_exports, dependent: :destroy
+  has_many :access_tokens, class_name: "Organization::AccessToken", dependent: :delete_all
 
   include Organization::Multitenancy
   include Organization::Transfer

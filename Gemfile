@@ -81,6 +81,7 @@ group :test do
   gem "selenium-webdriver"
   gem "mocha"
   gem "webmock"
+  gem "json_schemer", "~> 2.5" # validates the OpenAPI document against real responses
   gem "simplecov", require: false
 end
 

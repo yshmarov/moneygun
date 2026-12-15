@@ -54,6 +54,8 @@ module Translation
   # so it stays in sync with the browser. A signed-in user's is saved once, because
   # mail sent to them outside their own requests has nothing else to go by.
   def persist_locale(locale)
+    return if Current.access_token
+
     explicit_choice = params[:locale].present? || current_user&.locale.present? || cookies[:locale].present?
     cookies[:locale] = { value: locale.to_s, expires: 1.year.from_now, httponly: true, same_site: :lax } if explicit_choice
 

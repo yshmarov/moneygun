@@ -31,6 +31,9 @@ en:
             description_text: People must submit an application to be approved to join
             display_text: "📩 Restricted"
         website: Website
+      organization/access_token:
+        name: Name
+        scopes: Permissions
       project:
         attachments: Attachments
         body: Body
@@ -58,6 +61,9 @@ en:
         status: Status
         tags: Tags
         website_url: Website URL
+      user/access_token:
+        name: Name
+        scopes: Permissions
     errors:
       models:
         organization:
@@ -121,6 +127,64 @@ en:
     index:
       subtitle: Dashboard, highlights, and actions coming soon
       title: Home
+  integrations:
+    api_reference: API reference
+    done: Done
+    enabled: Enabled
+    name: Name
+    scopes:
+      audit_log_read: Read the audit trail
+      billing_read: Read billing status
+      billing_write: Create payment and billing portal links
+      invitations_respond: Accept or decline my invitations
+      members_read: Read members and invitations
+      members_write: Invite members and manage invitations
+      organizations_create: Create organizations
+      organizations_write: Rename the organization
+      projects_read: Read projects
+      projects_write: Create, change and delete projects
+    secret_once: Copy this credential now. It will not be shown again.
+    tokens:
+      create: Create API token
+      created: API token created
+      created_by: Created by %{name}
+      creator_not_recorded: Not recorded
+      denied: Not granted
+      expires: Expires
+      granted: Granted
+      intro: Personal API tokens act as you, with your current role, in every organization you belong to.
+      last_refused: Last refusal
+      last_successful: Last successful request
+      last_used: Last used
+      lifetime: Tokens expire after 90 days. Create a replacement before expiry.
+      limit: Up to %{limit} unexpired, unrevoked API tokens are allowed.
+      manage: Manage
+      never_used: Never
+      organization_hint: Tokens for scripts and services that keep working when staff change.
+      organization_intro: Organization API tokens belong to this organization and keep working when staff change. Only administrators can create or revoke them.
+      organization_title: Organization API tokens
+      permissions_summary: 'Permissions granted: %{granted} of %{total}'
+      refusals:
+        agreement_required: Accept the required agreements in the app.
+        expired: This token has expired. Create a replacement.
+        forbidden: You do not have permission for this action.
+        insufficient_scope: This token is missing a required permission. Create a replacement with that permission.
+        invalid_request: The request is invalid. Check the API reference.
+        not_found: The resource was not found or is no longer accessible.
+        rate_limited: Too many requests. Wait a minute and try again.
+        revoked: This token was revoked. Create a replacement if needed.
+        two_factor_required: This organization requires two-factor authentication. Turn it on in the app.
+        unavailable: The account or organization is unavailable.
+        unknown: The request was refused. Check the integration settings.
+        validation_failed: Some submitted values are invalid. Check the request fields.
+      revoke_confirm: Revoke "%{name}"? A revoked token cannot be turned back on.
+      scopes: Permissions
+      select_all: Select all
+      statuses:
+        active: Active
+        expired: Expired
+        revoked: Revoked
+      title: Personal API tokens
   invitations:
     accept:
       success: Invitation accepted

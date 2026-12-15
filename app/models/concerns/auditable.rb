@@ -5,7 +5,7 @@ module Auditable
 
   class_methods do
     def audit_changes(*fields, action:, mini_app:, organization: :organization, subject: :itself,
-                      actor: -> { Current.membership },
+                      actor: -> { Current.audit_actor },
                       actor_kind: -> { Current.audit_actor_kind })
       fields = fields.map(&:to_s).freeze
 

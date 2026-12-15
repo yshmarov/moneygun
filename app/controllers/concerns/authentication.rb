@@ -29,24 +29,12 @@ module Authentication
   private
 
   def require_authentication
-    resume_session || authenticate_by_bearer_token || request_authentication
+    Current.access_token || resume_session || request_authentication
   end
 
   def resume_session
     session_record = Session.resume_from_cookie(cookies[:session_token], cookies: cookies)
     activate_session(session_record) if session_record
-  end
-
-  def authenticate_by_bearer_token
-    return unless request.authorization.to_s.starts_with?("Bearer ")
-
-    authenticate_or_request_with_http_token do |token|
-      user = User.find_by_token_for(:api, token)
-      next unless user&.can_authenticate?
-
-      Current.user = user
-      Current.actor_kind = "api"
-    end
   end
 
   def activate_session(session_record)
