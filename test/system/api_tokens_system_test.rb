@@ -42,6 +42,11 @@ class ApiTokensSystemTest < ApplicationSystemTestCase
 
     assert_text I18n.t("integrations.tokens.statuses.revoked")
     assert_predicate token.reload, :revoked_at?
+    travel_to((ApiCredential::LIFETIME + 1.day).ago) { @user.access_tokens.create!(name: "Old", scopes: %w[projects:read]) }
+    visit user_access_tokens_path
+
+    assert_text I18n.t("integrations.tokens.statuses.expired")
+    assert_axe_clean
   end
 
   test "an organization administrator sees the organization token card on the settings page" do

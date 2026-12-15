@@ -62,7 +62,24 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     assert_no_selector WaitForTurboBeforeInteracting::TURBO_BUSY, visible: :all
   end
 
-  def assert_axe_clean(excluding: nil, **options)
+  # Checks both themes: the page follows the computer's colour scheme, so a check
+  # of one would depend on where the test runs.
+  def assert_axe_clean(...)
+    %w[light dark].each do |scheme|
+      emulate_color_scheme(scheme)
+      assert_axe_clean_in_current_theme(...)
+    end
+  ensure
+    emulate_color_scheme("")
+  end
+
+  def emulate_color_scheme(scheme)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [{ name: "prefers-color-scheme", value: scheme }])
+    # Colours fade between themes; axe would measure them halfway.
+    page.execute_script("document.body.offsetHeight; document.getAnimations().forEach((animation) => animation.effect.getComputedTiming().endTime === Infinity || animation.finish())")
+  end
+
+  def assert_axe_clean_in_current_theme(excluding: nil, **options)
     wait_for_turbo
 
     matcher = Axe::Matchers.send(:be_axe_clean)

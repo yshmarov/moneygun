@@ -2,7 +2,7 @@
 
 module IntegrationsHelper
   def api_token_status_badge_class(status)
-    { active: "badge-success", expired: "badge-warning", revoked: "badge-error text-error" }.fetch(status)
+    { active: "badge-success", expired: "badge-warning", revoked: "badge-error" }.fetch(status)
   end
 
   # Every scope a token can hold has a plain-language label under integrations.scopes.
