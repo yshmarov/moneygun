@@ -60,6 +60,7 @@ module User::Authentication
     email_verified_at.present?
   end
 
+  # True the first time only.
   def verify_email!
     with_lock { update!(email_verified_at: Time.current) unless email_verified? }
   end

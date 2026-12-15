@@ -56,6 +56,14 @@ module ActiveSupport
       cookies[:session_token] = session_record.token
     end
 
+    def with_env(variables)
+      original = ENV.to_h.slice(*variables.keys)
+      ENV.update(variables)
+      yield
+    ensure
+      variables.each_key { |name| ENV[name] = original[name] }
+    end
+
     def sign_out(_user = nil)
       cookies[:session_token] = "" if respond_to?(:cookies)
     end

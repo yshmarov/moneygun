@@ -183,7 +183,7 @@ class WebhookApiTest < ActionDispatch::IntegrationTest
   test "a project written through the API reaches a webhook as an event" do
     token = users(:one).access_tokens.create!(name: "Writer", scopes: %w[projects:write])
     @organization.webhook_endpoints.create!(name: "Receiver", url: "https://receiver.example/events", events: WebhookEndpoint::EVENTS)
-    post organization_projects_path(@organization, format: :json), params: { project: { name: "Via API" } }, headers: { "Authorization" => "Bearer #{token.token}" }, as: :json
+    post organization_project_management_projects_path(@organization, format: :json), params: { project: { name: "Via API" } }, headers: { "Authorization" => "Bearer #{token.token}" }, as: :json
     event = @organization.integration_events.sole
 
     assert_equal "project.created", event.event_type

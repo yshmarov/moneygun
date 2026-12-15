@@ -11,6 +11,14 @@ Moneygun uses passwordless email codes backed by first-party `Session` and `Magi
 
 Responses do not reveal whether an address already exists. Session cookies are HTTP-only and SameSite=Lax, and sessions expire after 14 days of inactivity and at the latest 90 days after sign-in.
 
+## New accounts
+
+**Welcome email.** Someone who signs up on their own gets one welcome email after their first confirmed sign-in, never before the address is confirmed. People who were invited, or added through SSO or SCIM, do not get it: their organization's email already told them why they have an account. Write your product's first step into `user_mailer.welcome` in `config/locales`.
+
+**Campaign source.** When a link carries `utm_source`, the campaign tags (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`) are saved with the account it creates, in `users.campaign_attribution`. Administrators see them on the user's page in Avo. Only the first visit that creates the account counts: signing in again through another campaign changes nothing. Tags travel in the URL and the form, with no cookie, so a visitor who comes back later by typing the address has none. Labels longer than 100 characters, or holding an address or a URL, are dropped. Closing an account clears them.
+
+The website passes its own tags on to its links into the application (`website/assets/js/campaign.js`). Accounts created through SSO have no campaign. If your privacy notice lists what you keep about a person, add this.
+
 ## Sensitive actions
 
 `require_sudo(:reason)` requires authentication within the last 30 minutes. Users with TOTP confirm using their authenticator; other users receive a purpose-scoped email code. Organization deletion, ownership transfer, email changes, MFA setup, and enterprise identity settings use this boundary.

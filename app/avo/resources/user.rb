@@ -22,6 +22,9 @@ class Avo::Resources::User < Avo::BaseResource
     panel do
       field :id, as: :id
       field :email, as: :text, disabled: true, sortable: true
+      field :campaign_attribution, as: :text, only_on: :show, name: ::User.human_attribute_name(:campaign_attribution) do
+        record.campaign_attribution.map { |key, value| "#{key.delete_prefix('utm_')}: #{value}" }.join(" · ")
+      end
       field :admin, as: :boolean, sortable: true
       field :email_verified_at, as: :date_time, disabled: true, format: "DDDD, T"
       field :onboarding_completed_at, as: :date_time, disabled: true, format: "DDDD, T"

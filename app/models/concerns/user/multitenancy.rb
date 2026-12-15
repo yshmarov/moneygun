@@ -28,6 +28,11 @@ module User::Multitenancy
     Invitation.for_email(email)
   end
 
+  # Came on their own: no organization has added or invited them.
+  def self_signup?
+    memberships.none? && received_invitations.pending.none?
+  end
+
   def organizations_with_pending_join_requests
     Organization.kept.where(id: sent_join_requests.pending.select(:organization_id))
   end
