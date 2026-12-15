@@ -9,6 +9,8 @@ module Scim
                         status: :too_many_requests, content_type: "application/scim+json"
                }
 
+    around_action :report_refused_deactivation
+
     def create
       with_scim_resource do |resource|
         email = scim_username(resource)
@@ -34,12 +36,24 @@ module Scim
     end
 
     def handle_on_save_exception(record, exception = RuntimeError.new("Unknown"))
-      raise Scimitar::ErrorResponse.new(status: 409, detail: record.errors.full_messages.to_sentence) if record.errors.where(:base).any?
+      if record.errors.where(:base).any?
+        @refused_deactivation = record if record.is_a?(Membership) && record.deactivated_at_changed? && record.deactivated_at?
+        raise Scimitar::ErrorResponse.new(status: 409, detail: record.errors.full_messages.to_sentence)
+      end
 
       super
     end
 
     private
+
+    # The IdP shows a 409 only in its own task log, so the organization would
+    # believe the person was removed. The gem raises it inside its transaction;
+    # recording it there would roll back with the change it refused.
+    def report_refused_deactivation
+      yield
+    ensure
+      @refused_deactivation&.reload&.deactivation_refused!
+    end
 
     def upsert_from_scim(resource)
       email = scim_username(resource)

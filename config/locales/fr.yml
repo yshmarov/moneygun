@@ -59,6 +59,15 @@ fr:
         one: "%{count} erreur a empêché ce %{resource} d'être enregistré :"
         other: "%{count} erreurs ont empêché ce %{resource} d'être enregistré :"
   membership_mailer:
+    deactivation_refused:
+      body: |
+        Votre fournisseur d'identité a essayé de retirer %{name} (%{email}) de %{organization_name}. Nous avons conservé son accès :
+
+        %{reasons}
+
+        Corrigez d'abord ce point, puis retirez à nouveau cette personne dans votre fournisseur d'identité ou sur la page Équipe :
+        %{url}
+      subject: "%{name} a toujours accès à %{organization_name}"
     invitation_email:
       body: |
         %{invitor_email} vous a invité à rejoindre %{organization_name} !
@@ -70,6 +79,13 @@ fr:
         Si vous avez des questions, veuillez contacter la personne qui vous a invité.
       someone: Quelqu'un
       subject: "%{invitor_email} vous a invité à rejoindre %{organization_name}"
+    provisioned:
+      body: |
+        %{organization_name} vous a donné accès via son fournisseur d'identité.
+
+        Connectez-vous avec votre adresse e-mail professionnelle, %{email} :
+        %{url}
+      subject: Vous avez accès à %{organization_name}
     request_accepted_email:
       subject: Bienvenue chez %{organization_name}
     request_rejected_email:
