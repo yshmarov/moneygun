@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -474,14 +474,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_110000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "pghero_queries", force: :cascade do |t|
+    t.text "query"
+    t.index ["query"], name: "index_pghero_queries_on_query", using: :hash
+  end
+
   create_table "pghero_query_stats", force: :cascade do |t|
     t.text "database"
     t.text "user"
-    t.text "query"
     t.bigint "query_hash"
     t.float "total_time"
     t.bigint "calls"
     t.datetime "captured_at", precision: nil
+    t.bigint "query_id"
     t.index ["database", "captured_at"], name: "index_pghero_query_stats_on_database_and_captured_at"
   end
 
