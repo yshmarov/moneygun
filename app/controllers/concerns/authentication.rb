@@ -73,12 +73,22 @@ module Authentication
       end
     end
 
+    reset_session_keeping_return_location
     activate_session(session_record)
     start_sudo!(user)
     remember_email(user)
     true
   rescue SsoAccessWithdrawn
     false
+  end
+
+  # Sign-out resets the Rails session, but a session that ended any other way
+  # (idle expiry, revoked from another device, a walked-away browser) leaves
+  # its 2FA setup secret and sudo grant to whoever signs in here next.
+  def reset_session_keeping_return_location
+    return_to = session[:return_to_after_authenticating]
+    reset_session
+    session[:return_to_after_authenticating] = return_to if return_to
   end
 
   def remember_email(user)

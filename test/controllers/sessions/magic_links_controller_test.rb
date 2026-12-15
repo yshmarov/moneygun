@@ -19,6 +19,26 @@ class Sessions::MagicLinksControllerTest < ActionDispatch::IntegrationTest
     assert_not MagicLink.exists?(magic_link.id)
   end
 
+  test "signing in drops the last account's half-finished 2FA setup but keeps where to go next" do
+    previous = users(:two)
+    sign_in previous
+    authenticate_sudo previous
+    get new_user_two_factor_path
+
+    assert_predicate session[:otp_setup_secret], :present?
+
+    previous.sessions.delete_all
+    get user_path
+    user = users(:unassociated)
+    magic_link = user.magic_links.create!
+    verifier = Rails.application.message_verifier(:pending_authentication)
+    cookies[:pending_authentication_token] = encrypt_cookie_value(:pending_authentication_token, verifier.generate(user.email, expires_at: magic_link.expires_at))
+    post session_magic_link_path, params: { code: magic_link.code }
+
+    assert_nil session[:otp_setup_secret]
+    assert_redirected_to user_url
+  end
+
   test "code for a different email is not consumed" do
     expected_user = users(:unassociated)
     other_link = users(:two).magic_links.create!
