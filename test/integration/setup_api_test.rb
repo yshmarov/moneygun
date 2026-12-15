@@ -74,8 +74,9 @@ class SetupApiTest < ActionDispatch::IntegrationTest
         assert_response :unprocessable_content
         assert_equal(["validation_failed", ["name"]], response.parsed_body["error"].values_at("code", "fields"))
       end
+      denied = { name: "Denied" }
       [{ owner_id: users(:two).id }, { admin_granted_access: true }, { metadata: {} }, { privacy_setting: "public" }, { logo: "existing-blob" }].each do |extra|
-        post organizations_path(format: :json), params: { organization: { name: "Denied" }.merge(extra) }, headers: @headers, as: :json
+        post organizations_path(format: :json), params: { organization: denied.merge(extra) }, headers: @headers, as: :json
 
         assert_response :bad_request
       end

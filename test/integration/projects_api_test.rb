@@ -47,8 +47,9 @@ class ProjectsApiTest < ActionDispatch::IntegrationTest
   end
 
   test "only the scalar allowlist is writable and the body must be well formed" do
+    denied = { name: "Denied" }
     [{ budget: 1 }, { secret_token: "x" }, { contact_email: "a@b.c" }, { organization_id: 1 }, { membership_id: 1 }].each do |extra|
-      post organization_projects_path(@organization, format: :json), params: { project: { name: "Denied" }.merge(extra) }, headers: @headers, as: :json
+      post organization_projects_path(@organization, format: :json), params: { project: denied.merge(extra) }, headers: @headers, as: :json
 
       assert_response :bad_request
     end

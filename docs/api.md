@@ -8,15 +8,15 @@ Everything the API does is the web application's own behavior, reached with a to
 
 There are two kinds of token. Both are sent as `Authorization: Bearer <token>`, both expire after 90 days, and both show the secret exactly once, at creation. Only a SHA-256 digest is stored, so a lost token is replaced, not recovered.
 
-| | Personal token | Organization token |
-| --- | --- | --- |
-| Prefix | `mg_pat_` | `mg_oat_` |
-| Belongs to | A user | One organization |
-| Created at | Account menu, API tokens (`/me/access_tokens`) | The organization's settings page |
-| Created by | The user | An organization administrator |
-| Acts as | The user, with their current role in each organization | No one: its scopes alone decide |
-| Survives staff changes | No: it stops when the user is banned, deleted or leaves | Yes |
-| Limit | 20 active per user | 20 active per organization |
+|                        | Personal token                                          | Organization token               |
+| ---------------------- | ------------------------------------------------------- | -------------------------------- |
+| Prefix                 | `mg_pat_`                                               | `mg_oat_`                        |
+| Belongs to             | A user                                                  | One organization                 |
+| Created at             | Account menu, API tokens (`/me/access_tokens`)          | The organization's settings page |
+| Created by             | The user                                                | An organization administrator    |
+| Acts as                | The user, with their current role in each organization  | No one: its scopes alone decide  |
+| Survives staff changes | No: it stops when the user is banned, deleted or leaves | Yes                              |
+| Limit                  | 20 active per user                                      | 20 active per organization       |
 
 Creating or revoking a token asks for sudo (a fresh confirmation of the person's identity). Revocation takes effect on the next request.
 
@@ -30,18 +30,18 @@ A token is refused with `401 invalid_token` when it is unknown, expired or revok
 
 A scope is chosen when a token is created and cannot be changed afterwards. Write scopes are never preselected.
 
-| Scope | Allows | Personal | Organization |
-| --- | --- | --- | --- |
-| `projects:read` | List and read projects | yes | yes |
-| `projects:write` | Create, update, delete projects | yes | no |
-| `members:read` | List members and pending invitations | yes | yes |
-| `members:write` | Invite, resend, revoke invitations | yes | yes |
-| `audit_log:read` | Read the audit trail | yes | yes |
-| `billing:read` | Read subscription status | yes | yes |
-| `billing:write` | Create checkout and billing portal links | yes | yes |
-| `organizations:write` | Rename the organization | yes | yes |
-| `organizations:create` | Create an organization | yes | no |
-| `invitations:respond` | List, accept and decline the user's own invitations | yes | no |
+| Scope                  | Allows                                              | Personal | Organization |
+| ---------------------- | --------------------------------------------------- | -------- | ------------ |
+| `projects:read`        | List and read projects                              | yes      | yes          |
+| `projects:write`       | Create, update, delete projects                     | yes      | no           |
+| `members:read`         | List members and pending invitations                | yes      | yes          |
+| `members:write`        | Invite, resend, revoke invitations                  | yes      | yes          |
+| `audit_log:read`       | Read the audit trail                                | yes      | yes          |
+| `billing:read`         | Read subscription status                            | yes      | yes          |
+| `billing:write`        | Create checkout and billing portal links            | yes      | yes          |
+| `organizations:write`  | Rename the organization                             | yes      | yes          |
+| `organizations:create` | Create an organization                              | yes      | no           |
+| `invitations:respond`  | List, accept and decline the user's own invitations | yes      | no           |
 
 Projects can only be written by personal tokens because a project belongs to the membership that created it, and an organization token has none.
 
@@ -51,20 +51,20 @@ A personal token needs both the scope and the role the web application would ask
 
 Start with `GET /identity.json`: it returns the token's scopes and expiry and the organizations it reaches, each with links to the collections it can read. Use the obfuscated ids it returns in every other path.
 
-| Operation | Method and path | Scope |
-| --- | --- | --- |
-| Discover organizations | `GET /identity.json` | none |
-| Create an organization | `POST /organizations.json` | `organizations:create` |
-| Rename an organization | `PATCH /organizations/:id/profile.json` | `organizations:write` |
-| List, read projects | `GET /organizations/:id/projects.json`, `.../projects/:id.json` | `projects:read` |
-| Create, update, delete a project | `POST`, `PATCH`, `DELETE` on the same paths | `projects:write` |
-| List members | `GET /organizations/:id/members.json` | `members:read` |
+| Operation                                | Method and path                                                                                                              | Scope                           |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Discover organizations                   | `GET /identity.json`                                                                                                         | none                            |
+| Create an organization                   | `POST /organizations.json`                                                                                                   | `organizations:create`          |
+| Rename an organization                   | `PATCH /organizations/:id/profile.json`                                                                                      | `organizations:write`           |
+| List, read projects                      | `GET /organizations/:id/projects.json`, `.../projects/:id.json`                                                              | `projects:read`                 |
+| Create, update, delete a project         | `POST`, `PATCH`, `DELETE` on the same paths                                                                                  | `projects:write`                |
+| List members                             | `GET /organizations/:id/members.json`                                                                                        | `members:read`                  |
 | List, create, revoke, resend invitations | `GET`, `POST /organizations/:id/invitations.json`, `DELETE .../invitations/:id.json`, `POST .../invitations/:id/resend.json` | `members:read`, `members:write` |
-| Audit trail | `GET /organizations/:id/audit_logs.json` | `audit_log:read` |
-| Billing status | `GET /organizations/:id/subscriptions.json` | `billing:read` |
-| Checkout link | `POST /organizations/:id/subscriptions/checkout.json` | `billing:write` |
-| Billing portal link | `POST /organizations/:id/subscriptions/billing_portal.json` | `billing:write` |
-| Your invitations | `GET /me/invitations.json`, `PATCH /me/invitations/:id/accept.json`, `.../decline.json` | `invitations:respond` |
+| Audit trail                              | `GET /organizations/:id/audit_logs.json`                                                                                     | `audit_log:read`                |
+| Billing status                           | `GET /organizations/:id/subscriptions.json`                                                                                  | `billing:read`                  |
+| Checkout link                            | `POST /organizations/:id/subscriptions/checkout.json`                                                                        | `billing:write`                 |
+| Billing portal link                      | `POST /organizations/:id/subscriptions/billing_portal.json`                                                                  | `billing:write`                 |
+| Your invitations                         | `GET /me/invitations.json`, `PATCH /me/invitations/:id/accept.json`, `.../decline.json`                                      | `invitations:respond`           |
 
 Only these paths are reachable with a token, and only as JSON. Any other path, or the HTML form of these, answers `404`. Request bodies are strict: an unknown field answers `400 invalid_request` instead of being ignored, and files, secrets, money and contact fields on projects cannot be written at all. Responses carry scalar fields only: no files, no secrets, and the audit trail lists who did what and when, never the changed values.
 
@@ -84,16 +84,16 @@ A validation error also names the offending fields, without echoing their values
 { "error": { "code": "validation_failed", "fields": ["name"] } }
 ```
 
-| Status | Codes |
-| --- | --- |
-| 400 | `invalid_request` (malformed query, cursor or body, unknown field) |
-| 401 | `invalid_token` |
-| 403 | `insufficient_scope`, `forbidden`, `agreement_required`, `two_factor_required` |
-| 404 | `not_found` (also: wrong organization, API suspended for the organization) |
-| 409 | `idempotency_key_reused`, `idempotency_key_in_progress`, `invitation_unavailable`, `already_subscribed`, `no_subscription` |
-| 422 | `validation_failed` |
-| 429 | `rate_limited` (with `Retry-After`) |
-| 503 | `temporarily_unavailable` (with `Retry-After`) |
+| Status | Codes                                                                                                                      |
+| ------ | -------------------------------------------------------------------------------------------------------------------------- |
+| 400    | `invalid_request` (malformed query, cursor or body, unknown field)                                                         |
+| 401    | `invalid_token`                                                                                                            |
+| 403    | `insufficient_scope`, `forbidden`, `agreement_required`, `two_factor_required`                                             |
+| 404    | `not_found` (also: wrong organization, API suspended for the organization)                                                 |
+| 409    | `idempotency_key_reused`, `idempotency_key_in_progress`, `invitation_unavailable`, `already_subscribed`, `no_subscription` |
+| 422    | `validation_failed`                                                                                                        |
+| 429    | `rate_limited` (with `Retry-After`)                                                                                        |
+| 503    | `temporarily_unavailable` (with `Retry-After`)                                                                             |
 
 ## Pagination
 
