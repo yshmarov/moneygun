@@ -49,13 +49,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 2
 
       - name: Confirm latest main revision and Rails changes
         id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --depth=1 origin main
+          git -c credential.helper='!gh auth git-credential' fetch --depth=1 origin main
           if [ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             echo "Skipping deploy because a newer main commit exists."
