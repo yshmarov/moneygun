@@ -3,6 +3,16 @@
 require "test_helper"
 
 class SessionTest < ActiveSupport::TestCase
+  test "stores only a digest of the cookie token, which cannot itself be replayed" do
+    token = users(:one).sessions.create!.token
+    stored = Session.sole
+
+    assert_nil stored.token
+    assert_equal Session.digest(token), stored.token_digest
+    assert_nil Session.resume_from_cookie(stored.token_digest)
+    assert_equal stored, Session.resume_from_cookie(token)
+  end
+
   test "resumes a live token session and touches activity" do
     session = users(:one).sessions.create!(last_seen_at: 1.hour.ago)
     previous_seen_at = session.last_seen_at

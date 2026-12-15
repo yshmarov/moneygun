@@ -5,9 +5,16 @@ class Session < ApplicationRecord
   IDLE_TIMEOUT = 14.days
 
   belongs_to :user
-  has_secure_token :token
 
-  validates :token, presence: true
+  # Plaintext column, kept only for the previous release during deploy.
+  self.ignored_columns += ["token"]
+
+  # A random token rather than the (signed) primary key: ids come back into use
+  # after a backup restore, and a stale cookie would then resume someone else's
+  # session. Only its digest is stored, so a leaked row can't be replayed.
+  attr_accessor :token
+
+  before_create :generate_token
 
   scope :expired, -> { where("COALESCE(last_seen_at, created_at) < ?", IDLE_TIMEOUT.ago) }
 
@@ -16,9 +23,7 @@ class Session < ApplicationRecord
   end
 
   def self.resume_from_cookie(cookie_value, cookies: nil)
-    return if cookie_value.blank?
-
-    session = find_by(token: cookie_value)
+    session = for_cookie(cookie_value)
     return unless session
 
     if session.expired?
@@ -29,6 +34,16 @@ class Session < ApplicationRecord
 
     session.touch_last_seen
     session
+  end
+
+  def self.for_cookie(cookie_value)
+    return nil if cookie_value.blank?
+
+    find_by(token_digest: digest(cookie_value))&.tap { it.token = cookie_value }
+  end
+
+  def self.digest(token)
+    Digest::SHA256.hexdigest(token)
   end
 
   def touch_last_seen
@@ -57,5 +72,12 @@ class Session < ApplicationRecord
 
   def mobile?
     browser.device.mobile? || browser.device.tablet?
+  end
+
+  private
+
+  def generate_token
+    self.token = SecureRandom.base58(32)
+    self.token_digest = self.class.digest(token)
   end
 end
