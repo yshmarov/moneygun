@@ -61,7 +61,8 @@ module Membership::ScimProvisionable
   def scim_active=(value)
     return if value.nil?
 
-    if ActiveModel::Type::Boolean.new.cast(value)
+    # Entra ID sends "True"/"False", which the boolean cast reads as true.
+    if ActiveModel::Type::Boolean.new.cast(value.is_a?(String) ? value.downcase : value)
       self.deactivated_at = nil
     elsif active?
       self.deactivated_at = Time.current

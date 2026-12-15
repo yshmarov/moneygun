@@ -60,6 +60,36 @@ class Scim::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal ["oauthbearertoken"], JSON.parse(response.body)["authenticationSchemes"].pluck("type") # rubocop:disable Rails/ResponseParsedBody
   end
 
+  test "Entra ID's capitalised \"False\" deactivates the member" do
+    member = @organization.memberships.create!(user: users(:two), role: "member")
+
+    patch "/scim/v2/Users/#{member.id}",
+          params: { schemas: ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+                    Operations: [{ op: "Replace", path: "active", value: "False" }] }.to_json,
+          headers: headers(@token)
+
+    assert_response :success
+    assert_predicate member.reload, :deactivated?
+  end
+
+  test "a full PUT with active false, as Okta sends it, deactivates the member" do
+    member = @organization.memberships.create!(user: users(:two), role: "member")
+
+    put "/scim/v2/Users/#{member.id}", params: payload(users(:two).email).merge(active: false).to_json, headers: headers(@token)
+
+    assert_response :success
+    assert_predicate member.reload, :deactivated?
+  end
+
+  test "a full PUT with active false is refused for the owner" do
+    owner = @organization.memberships.find_by!(user: @organization.owner)
+
+    put "/scim/v2/Users/#{owner.id}", params: payload(@organization.owner.email).merge(active: false).to_json, headers: headers(@token)
+
+    assert_response :conflict
+    assert_predicate owner.reload, :active?
+  end
+
   private
 
   def headers(token)
