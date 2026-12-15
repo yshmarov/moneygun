@@ -144,7 +144,7 @@ class SsoConnection < ApplicationRecord
   end
 
   def reactivate(membership)
-    membership.update!(deactivated_at: nil, provisioned_via: "sso")
+    membership.update!(deactivated_at: nil, role: membership.reactivation_role(default_membership_role), provisioned_via: "sso")
     membership
   end
 

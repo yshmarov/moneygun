@@ -53,6 +53,51 @@ class Scim::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_predicate member.reload, :deactivated?
   end
 
+  test "provisioning a previously-deprovisioned member reactivates them at the default role" do
+    member = @organization.memberships.create!(user: users(:two), role: "admin", deactivated_at: 1.day.ago)
+
+    assert_no_difference -> { @organization.memberships.count } do
+      post "/scim/v2/Users", params: payload(users(:two).email).to_json, headers: headers(@token)
+    end
+
+    assert_response :created
+    assert_predicate member.reload, :active?
+    assert_equal "member", member.role
+  end
+
+  test "PATCH active true reactivates at the default role" do
+    member = @organization.memberships.create!(user: users(:two), role: "admin", deactivated_at: 1.day.ago)
+
+    patch "/scim/v2/Users/#{member.id}",
+          params: { schemas: ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+                    Operations: [{ op: "Replace", path: "active", value: true }] }.to_json,
+          headers: headers(@token)
+
+    assert_response :success
+    assert_predicate member.reload, :active?
+    assert_equal "member", member.role
+  end
+
+  test "provisioning an address in another organization's verified domain is refused" do
+    create_sso_connection(organizations(:two), domains: ["acme.test"])
+
+    assert_no_difference ["User.count", "Membership.count", "Invitation.count"] do
+      post "/scim/v2/Users", params: payload("employee@acme.test").to_json, headers: headers(@token)
+    end
+
+    assert_response :conflict
+  end
+
+  test "provisioning an address in a domain this organization has verified still works" do
+    create_sso_connection(@organization, domains: ["acme.test"])
+
+    assert_difference "Membership.count", 1 do
+      post "/scim/v2/Users", params: payload("employee@acme.test").to_json, headers: headers(@token)
+    end
+
+    assert_response :created
+  end
+
   test "the service provider config advertises only the bearer scheme we accept" do
     get "/scim/v2/ServiceProviderConfig", headers: headers(@token)
 

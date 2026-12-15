@@ -45,6 +45,12 @@ class Membership < ApplicationRecord
     update(deactivated_at: nil)
   end
 
+  # An IdP bringing someone back vouches for who they are, not for a role an
+  # admin here took away, so they return at the lower of that and a newcomer's.
+  def reactivation_role(default_role)
+    [role, default_role].min_by { %w[viewer member admin].index(it) }
+  end
+
   def active?
     deactivated_at.nil?
   end

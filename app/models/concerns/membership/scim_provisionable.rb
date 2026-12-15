@@ -63,9 +63,14 @@ module Membership::ScimProvisionable
 
     # Entra ID sends "True"/"False", which the boolean cast reads as true.
     if ActiveModel::Type::Boolean.new.cast(value.is_a?(String) ? value.downcase : value)
-      self.deactivated_at = nil
+      scim_reactivate if deactivated?
     elsif active?
       self.deactivated_at = Time.current
     end
+  end
+
+  def scim_reactivate
+    self.deactivated_at = nil
+    self.role = reactivation_role(Current.scim_connection&.default_membership_role || "member")
   end
 end

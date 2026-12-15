@@ -11,7 +11,9 @@ module Scim
 
     def create
       with_scim_resource do |resource|
-        require_consent_for_existing_account!(scim_username(resource))
+        email = scim_username(resource)
+        require_domain_authority!(email)
+        require_consent_for_existing_account!(email)
         membership = storage_class.transaction { upsert_from_scim(resource) }
         render json: record_to_scim(membership), status: :created
       end
@@ -77,6 +79,20 @@ module Scim
                                         detail: "This account must accept its organization invitation before provisioning.")
     end
 
+    # A domain another organization has proven is theirs to provision. An
+    # account created from here would be one their own SSO and SCIM then refuse
+    # to adopt, locking the person out of their own organization. Someone who
+    # already holds an account goes through the consent invitation instead.
+    def require_domain_authority!(email)
+      return if email.blank? || User.exists?(email: email)
+
+      owner_id = SsoConnection.domain_owner_id(email)
+      return if owner_id.nil? || owner_id == Current.organization.id
+
+      raise Scimitar::ErrorResponse.new(status: 409, scimType: "uniqueness",
+                                        detail: "#{email} is in a domain another organization has verified for single sign-on. Invite the person instead.")
+    end
+
     def scim_username(resource)
       resource.userName.to_s.strip.downcase
     end
@@ -84,7 +100,7 @@ module Scim
     def reactivate(membership, resource)
       membership.provisioned_via = "scim"
       membership.scim_external_id = resource.externalId if resource.externalId.present?
-      membership.deactivated_at = nil
+      membership.scim_reactivate
       save!(membership)
       membership
     end
