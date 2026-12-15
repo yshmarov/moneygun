@@ -35,9 +35,9 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-<%# Includes all stylesheet files in app/assets/stylesheets %>
-
-<%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+<%# Named one by one: :app also takes in app/assets/builds/avo, where Avo writes the admin panel's
+    stylesheet on every development boot and production build. %>
+<%= stylesheet_link_tag "actiontext", "application", "tailwind", "data-turbo-track": "reload" %>
 <%= stylesheet_link_tag "lexxy-variables", "lexxy-editor", "lexxy-content" %>
 
 <%= javascript_importmap_tags %>
