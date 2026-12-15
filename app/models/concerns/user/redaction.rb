@@ -27,7 +27,7 @@ module User::Redaction
     transaction do
       purge_received_invitations
       memberships.active.in_kept_organizations.find_each { |membership| membership.update!(deactivated_at: Time.current) }
-      sessions.delete_all
+      sessions.destroy_all
       magic_links.delete_all
       notifications.destroy_all
       disable_two_factor! if two_factor_enabled?

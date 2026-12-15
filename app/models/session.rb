@@ -18,6 +18,8 @@ class Session < ApplicationRecord
   attr_accessor :token
 
   before_create :generate_token
+  # Open tabs reconnect at once; this session's are then refused.
+  after_destroy_commit -> { ActionCable.server.remote_connections.where(current_session: self).disconnect }
 
   scope :expired, -> { where("COALESCE(last_seen_at, created_at) < ?", IDLE_TIMEOUT.ago).or(where(created_at: ...MAX_LIFETIME.ago)) }
 
