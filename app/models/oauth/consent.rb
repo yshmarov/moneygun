@@ -45,17 +45,12 @@ class Oauth::Consent
     permitted? && (organizations.any? || starts_empty?)
   end
 
-  # Sign-in enforced through an organization's identity provider rules assistants out for this person.
   def permitted?
     Mcp.permitted_for?(user)
   end
 
   def blocked_by_organization?
     member_organizations.any? { Mcp.offered?(it) && !it.assistants_allowed? }
-  end
-
-  def blocked_by_single_sign_on?
-    user.can_authenticate? && !permitted?
   end
 
   def preselected?(organization)

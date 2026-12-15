@@ -5,7 +5,7 @@ module ConnectedAppsHelper
     connection.organizations.map(&:name).to_sentence
   end
 
-  # The name this organisation knows the person by, as its audit trail shows.
+  # The name this organization knows the person by, as its audit trail shows.
   def connection_person(connection, memberships)
     memberships[connection.user_id]&.display_name || connection.user.name
   end

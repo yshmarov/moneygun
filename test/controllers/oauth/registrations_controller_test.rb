@@ -43,7 +43,7 @@ class Oauth::RegistrationsControllerTest < ActionDispatch::IntegrationTest
       cursor://anysphere.cursor-mcp/oauth/callback/more cursor://anysphere.cursor-mcp/ cursor://elsewhere/oauth/callback
       CURSOR://anysphere.cursor-mcp/oauth/callback search-ms://query=x intent://assistant.example/cb urn:ietf:wg:oauth:2.0:oob
       /cb https:///cb ftp://assistant.example/cb https://example.com/session/new https://EXAMPLE.com./cb
-      https://app.example.com/organizations https://secure.ethicsportal%2eeu/organizations https://SECURE.ethicsportal.eu/cb
+      https://app.example.com/organizations https://www.example.com/organizations https://WWW.EXAMPLE.com/cb
       https://assistant.example./cb https://2130706433/cb https://0x7f000001/cb https://127.1/cb https://[::ffff:7f00:1]/cb
     ]
 

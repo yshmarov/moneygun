@@ -35,8 +35,8 @@ class Membership < ApplicationRecord
   after_create_commit :announce_provisioning, if: -> { provisioned_via == "scim" }
   before_destroy :prevent_owner_destroy, unless: :organization_being_destroyed?
   before_destroy :log_removed, unless: :organization_being_destroyed?
-  before_destroy :nullify_audit_log_actor
   before_destroy :leave_connected_apps, unless: :organization_being_destroyed?
+  before_destroy :nullify_audit_log_actor
   after_update_commit :notify_role_changed, if: :saved_change_to_role?
   after_update_commit :log_role_changed, if: :saved_change_to_role?
   after_update_commit :log_deactivation_changed, if: :saved_change_to_deactivated_at?

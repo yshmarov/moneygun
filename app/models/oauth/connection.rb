@@ -147,7 +147,7 @@ class Oauth::Connection < ApplicationRecord
     errors.add(:scopes, :invalid) unless scopes.present? && (scopes - SCOPES).empty?
   end
 
-  # Not for someone whose sign-in is enforced through an identity provider, and not for a banned or erased account.
+  # Not for a banned or erased account.
   def permitted_user
     errors.add(:user, :invalid) unless Mcp.permitted_for?(user)
   end

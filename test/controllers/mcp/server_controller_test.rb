@@ -298,7 +298,8 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
     rpc "tools/list"
     destructive = result["tools"].select { it.dig("annotations", "destructiveHint") }.pluck("name")
 
-    assert_equal %w[delete_project revoke_invitation], destructive.sort
+    assert_equal Mcp::Catalog::TOOLS.select(&:destructive?).map(&:name).sort, destructive.sort
+    assert_includes destructive, "delete_project"
   end
 
   test "a tool outside the connection's scopes is challenged before anything runs, for its scope and the ones already held" do

@@ -368,7 +368,6 @@ en:
       unavailable:
         back: Back to %{site}
         blocked_by_organization: Ask your organization’s administrator to review AI assistant access under %{settings}.
-        blocked_by_single_sign_on: Your sign-in is managed by your organization’s identity provider, so AI assistants cannot be connected to your account. Nothing was connected.
         body: Assistant connections are not enabled for any organization you belong to. Nothing was connected. An administrator of your organization can turn them on.
         title: Assistant connections are not available
     connection_mailer:

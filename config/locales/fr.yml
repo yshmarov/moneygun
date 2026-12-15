@@ -261,7 +261,6 @@ fr:
       unavailable:
         back: Retour à %{site}
         blocked_by_organization: Demandez à un administrateur de votre organisation de vérifier l’accès des assistants IA dans « %{settings} ».
-        blocked_by_single_sign_on: Votre connexion est gérée par le fournisseur d’identité de votre organisation. Les assistants IA ne peuvent donc pas être connectés à votre compte. Rien n’a été connecté.
         body: Les connexions d’assistants ne sont activées pour aucune organisation dont vous êtes membre. Rien n’a été connecté. Un administrateur de votre organisation peut les activer.
         title: Les connexions d’assistants ne sont pas disponibles
     connection_mailer:

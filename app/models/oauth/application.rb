@@ -59,7 +59,7 @@ class Oauth::Application < ApplicationRecord
 
   def self.own_host?(host)
     own = Array(Rails.application.config.hosts).grep(String) << Rails.application.routes.default_url_options[:host].to_s.split(":").first
-    host.in?(own)
+    host.in?(own.flat_map { [it, "www.#{it}"] })
   end
 
   def redirect_uris

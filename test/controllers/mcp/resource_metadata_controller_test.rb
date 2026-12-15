@@ -7,6 +7,10 @@ class Mcp::ResourceMetadataControllerTest < ActionDispatch::IntegrationTest
   PREFLIGHT = { "Origin" => "https://inspector.example", "Access-Control-Request-Method" => "GET",
                 "Access-Control-Request-Headers" => "mcp-protocol-version" }.freeze
 
+  test "the canonical resource is the address the route serves" do
+    assert_equal mcp_url, Mcp.resource
+  end
+
   test "names the MCP endpoint and its authorization server at both well-known paths, to a page on any site" do
     PATHS.each do |path|
       get path, headers: { "Origin" => "https://inspector.example" }

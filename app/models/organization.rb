@@ -70,6 +70,7 @@ class Organization < ApplicationRecord
       sso_connection&.destroy
       scim_connection&.destroy
       update!(deleted_at: Time.current)
+      Oauth::Connection.active.reaching(self).find_each { it.revoke_for!(self) }
       AuditLog.log!(organization: self, actor: Current.membership, actor_kind: Current.audit_actor_kind,
                     action: "organization.soft_deleted", metadata: { organization_name: name })
     end

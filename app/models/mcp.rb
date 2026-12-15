@@ -42,11 +42,9 @@ module Mcp
     offered?(organization) && organization.assistants_allowed?
   end
 
-  # A person whose sign-in is enforced through an organization's identity
-  # provider gets no assistant connection: a connection is not that sign-in
-  # (the same rule as personal API tokens).
+  # A banned or erased account gets no assistant connection.
   def self.permitted_for?(user)
-    user.present? && user.can_authenticate? && SsoConnection.enforced_for_email(user.email).nil?
+    user.present? && user.can_authenticate?
   end
 
   def self.available_to?(user)

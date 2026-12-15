@@ -4,9 +4,7 @@
 <div class="flex flex-col gap-4 min-w-0 text-center">
   <h1 class="text-2xl font-bold wrap-break-word"><%= t(".title") %></h1>
   <p class="text-base-content/70 wrap-break-word">
-    <% if consent.blocked_by_single_sign_on? %>
-      <%= t(".blocked_by_single_sign_on", site: Mcp.site_name) %>
-    <% elsif consent.blocked_by_organization? %>
+    <% if consent.blocked_by_organization? %>
       <%= t(".blocked_by_organization", settings: t("organizations.connected_apps.index.title")) %>
     <% else %>
       <%= t(".body", site: Mcp.site_name) %>
