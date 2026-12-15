@@ -62,7 +62,7 @@
 }
 
 .table-responsive tbody tr {
-  @apply hover:bg-base-200/30 @xl:border-t @xl:even:bg-base-200/50 @xl:hover:bg-base-300/50 transition-colors duration-150; /* Added mobile hover */
+  @apply hover:bg-base-200/30 @xl:border-t @xl:border-base-content/10 @xl:even:bg-base-200/50 @xl:hover:bg-base-300/50 transition-colors duration-150; /* Added mobile hover */
 }
 
 .table-responsive td {
