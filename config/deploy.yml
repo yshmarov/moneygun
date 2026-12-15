@@ -142,6 +142,9 @@ accessories:
   db_backup:
     image: <%= ENV.fetch("BACKUP_IMAGE", "yshmarov/postgres-backup-s3:18.1") %>
     host: <%= ENV.fetch("KAMAL_HOST", "192.168.0.1") %>
+    options:
+      cap-drop: ALL
+      security-opt: no-new-privileges
     env:
       clear:
         SCHEDULE: <%= ENV.fetch("BACKUP_SCHEDULE", "0 3 * * *") %>
