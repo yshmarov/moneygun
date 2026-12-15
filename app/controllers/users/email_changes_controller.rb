@@ -33,32 +33,25 @@ class Users::EmailChangesController < ApplicationController
   end
 
   def update
-    magic_link = current_user.magic_links.consume(params.expect(:code), purpose: :email_change, new_email: pending_email_change)
+    previous_email = current_user.confirm_email_change!(params.expect(:code), new_email: pending_email_change, keeping: Current.session)
 
-    if magic_link
-      complete_email_change(magic_link)
+    if previous_email
+      clear_pending_email_change_token
+      # The old inbox is the owner's only alarm if a hijacked session moved the account away.
+      UserMailer.with(recipient: current_user).email_changed(current_user, previous_email).deliver_later
+      redirect_to user_path, notice: t("users.email_changes.success")
     else
       redirect_to user_email_change_path, alert: t("users.email_changes.invalid_code")
     end
+  rescue ActiveRecord::RecordInvalid
+    # Someone else took the address since the code was sent; the code stays valid.
+    redirect_to edit_user_path, alert: t("users.email_changes.email_taken")
   end
 
   private
 
   def ensure_pending_email_change
     redirect_to edit_user_path if pending_email_change.blank?
-  end
-
-  def complete_email_change(magic_link)
-    clear_pending_email_change_token
-    previous_email = current_user.email
-    current_user.update!(email: magic_link.new_email, email_verified_at: Time.current)
-    current_user.sessions.where.not(id: Current.session.id).destroy_all
-    AuditLog.log_for_memberships!(current_user.memberships,
-                                  action: "user.email_changed",
-                                  metadata: { changes: { email: [previous_email, current_user.email] } })
-    # The old inbox is the owner's only alarm if a hijacked session moved the account away.
-    UserMailer.with(recipient: current_user).email_changed(current_user, previous_email).deliver_later
-    redirect_to user_path, notice: t("users.email_changes.success")
   end
 
   def write_pending_email_change_token(magic_link)

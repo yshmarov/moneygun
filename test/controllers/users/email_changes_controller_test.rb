@@ -95,4 +95,23 @@ class Users::EmailChangesControllerTest < ActionDispatch::IntegrationTest
     assert_equal users(:one).email, @user.reload.email
     assert MagicLink.exists?(magic_link.id)
   end
+
+  test "an address taken since the code was sent leaves the code unspent and the account unchanged" do
+    magic_link = @user.send_magic_link(for: :email_change, new_email: "contested@example.com")
+    verifier = Rails.application.message_verifier(:pending_email_change)
+    cookies[:pending_email_change_token] = encrypt_cookie_value(
+      :pending_email_change_token,
+      verifier.generate(magic_link.new_email, expires_at: magic_link.expires_at)
+    )
+    other_session = @user.sessions.create!(user_agent: "other", ip_address: "10.0.0.1")
+    User.create!(email: "contested@example.com")
+
+    patch user_email_change_path, params: { code: magic_link.code }
+
+    assert_redirected_to edit_user_path
+    assert_equal I18n.t("users.email_changes.email_taken"), flash[:alert]
+    assert_equal users(:one).email, @user.reload.email
+    assert MagicLink.exists?(magic_link.id)
+    assert Session.exists?(other_session.id)
+  end
 end

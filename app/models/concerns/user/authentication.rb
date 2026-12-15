@@ -31,6 +31,23 @@ module User::Authentication
     magic_link
   end
 
+  # Takes the same lock as code issuance, so a replacement and a confirmation
+  # cannot race, and spends the code in the same transaction as the change: if
+  # the change fails, the code is still usable. Returns the previous address, or
+  # false when the code does not match.
+  def confirm_email_change!(code, new_email:, keeping:)
+    with_lock do
+      magic_link = magic_links.consume(code, purpose: :email_change, new_email: new_email)
+      next false unless magic_link
+
+      previous_email = email
+      update!(email: magic_link.new_email, email_verified_at: Time.current)
+      sessions.where.not(id: keeping).destroy_all
+      AuditLog.log_for_memberships!(memberships, action: "user.email_changed", metadata: { changes: { email: [previous_email, email] } })
+      previous_email
+    end
+  end
+
   def can_authenticate?
     !banned? && !redacted?
   end
