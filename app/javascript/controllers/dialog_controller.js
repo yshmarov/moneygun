@@ -1,15 +1,14 @@
 import { Controller } from '@hotwired/stimulus'
 
+const returnFocusTargets = new WeakMap()
+
 export default class extends Controller {
   connect() {
-    this.previouslyFocusedElement = document.activeElement
+    this.frame = this.element.closest('#modal')
+    // The frame survives validation responses that replace the dialog.
+    this.previouslyFocusedElement = returnFocusTargets.get(this.frame) || document.activeElement
+    if (this.frame) returnFocusTargets.set(this.frame, this.previouslyFocusedElement)
     this.open()
-    this.boundHandleClose = this.handleClose.bind(this)
-    this.element.addEventListener('close', this.boundHandleClose)
-  }
-
-  disconnect() {
-    this.element.removeEventListener('close', this.boundHandleClose)
   }
 
   hideOnSubmit(e) {
@@ -37,15 +36,15 @@ export default class extends Controller {
   handleClose() {
     document.body.classList.remove('overflow-hidden')
 
-    const frame = document.getElementById('modal')
-    if (frame) {
-      frame.removeAttribute('src')
-      frame.innerHTML = ''
+    if (this.frame) {
+      returnFocusTargets.delete(this.frame)
+      this.frame.removeAttribute('src')
+      this.frame.replaceChildren()
     }
 
-    if (this.previouslyFocusedElement && this.previouslyFocusedElement.focus) {
-      this.previouslyFocusedElement.focus()
-    }
+    // Restore focus to the element that opened the modal
+    const target = this.previouslyFocusedElement?.isConnected ? this.previouslyFocusedElement : document.getElementById('main-content')
+    target?.focus()
   }
 
   trackMousedown(event) {

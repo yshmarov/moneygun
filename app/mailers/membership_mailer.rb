@@ -31,6 +31,24 @@ class MembershipMailer < ApplicationMailer
     mail(to: @recipient.email, subject: notification.message)
   end
 
+  def deactivation_refused
+    @recipient = params[:recipient]
+    @organization = params[:organization]
+    @membership = params[:membership]
+    @reasons = params[:reasons].map { t("errors.models.membership.attributes.base.#{Membership::DEACTIVATION_ERRORS.fetch(it.to_sym)}") }
+    @action_url = organization_memberships_url(@organization)
+
+    mail(to: @recipient.email, subject: t(".subject", name: @membership.display_name, organization_name: @organization.name))
+  end
+
+  def provisioned
+    @recipient = params[:recipient]
+    @organization = params[:organization]
+    @action_url = new_session_url
+
+    mail(to: @recipient.email, subject: t(".subject", organization_name: @organization.name))
+  end
+
   def organization_deleted(notification)
     @organization_name = notification.params[:organization_name]
     mail(to: notification.recipient.email, subject: t(".subject", organization_name: @organization_name))

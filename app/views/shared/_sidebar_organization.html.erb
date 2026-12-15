@@ -1,14 +1,14 @@
 <%# Org name banner %>
 <div class="px-3 pt-3 pb-1">
-  <div class="bg-base-200 rounded-xl p-3 flex items-center gap-3 [[data-expanded=false]_&]:p-2 [[data-expanded=false]_&]:justify-center">
-    <%= organization_avatar(Current.organization, classes: "size-8 [[data-expanded=false]_&]:size-6") %>
-    <span class="[[data-expanded=false]_&]:hidden truncate text-lg font-bold"><%= Current.organization.name %></span>
+  <div class="bg-base-200 rounded-xl p-3 flex items-center gap-3 in-data-[expanded=false]:p-2 in-data-[expanded=false]:justify-center">
+    <%= organization_avatar(Current.organization, classes: "size-8 in-data-[expanded=false]:size-6") %>
+    <span class="in-data-[expanded=false]:hidden truncate text-lg font-bold"><%= Current.organization.name %></span>
   </div>
 </div>
 
 <%# Org navigation %>
 <nav class="flex-1 overflow-y-auto" aria-label="<%= t("shared.sidebar.org_navigation") %>">
-  <ul class="menu [[data-expanded=true]_&]:menu-xl w-full">
+  <ul class="menu in-data-[expanded=true]:menu-xl w-full">
     <% tabs = organization_tabs %>
     <% active_tab = organization_active_tab %>
 

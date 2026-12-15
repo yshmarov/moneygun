@@ -24,7 +24,7 @@ class CspReportsController < ApplicationController
   private
 
   def parsed_report
-    @parsed_report ||= JSON.parse(request.raw_post.presence || "{}")
+    @parsed_report ||= JSON.parse(request.raw_post.presence || "{}").then { |parsed| parsed.is_a?(Hash) ? parsed : {} }
   rescue JSON::ParserError
     @parsed_report = {}
   end

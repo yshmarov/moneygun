@@ -21,6 +21,8 @@ resources :organizations, path: I18n.t("routes.organizations") do
     resources :audit_logs, only: :index
     resources :data_exports, only: %i[index create show]
     resource :transfer, only: %i[show update]
+    resource :deletion, only: :show
+    resource :two_factor_requirement, only: %i[show create destroy]
     resources :memberships, except: %i[new create], path: I18n.t("routes.memberships") do
       patch :reactivate, on: :member
     end

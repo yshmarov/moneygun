@@ -3,6 +3,14 @@
 require "test_helper"
 
 class StripePriceTest < ActiveSupport::TestCase
+  test "configured? follows the key Pay charges with" do
+    Pay::Stripe.stubs(:private_key).returns("sk_test_pay")
+    assert_predicate StripePrice, :configured?
+
+    Pay::Stripe.stubs(:private_key).returns(nil)
+    assert_not StripePrice.configured?
+  end
+
   test "one_time? returns true for one-time prices" do
     price = StripePrice.new(
       id: "price_123",

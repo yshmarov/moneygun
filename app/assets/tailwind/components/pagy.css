@@ -1,5 +1,5 @@
 .pagy {
-  @apply flex space-x-1 font-medium text-sm;
+  @apply flex gap-1 font-medium text-sm;
   a:not(.gap) {
     @apply btn btn-sm btn-outline;
     &:hover {

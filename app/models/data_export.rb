@@ -45,6 +45,9 @@ class DataExport < ApplicationRecord
   end
 
   def active_storage_accessible_to?(user, **)
+    # A deleted organization keeps its memberships active until the purge.
+    return false if organization.deleted?
+
     user.present? && organization.memberships.active.where(role: "admin").exists?(user: user)
   end
 

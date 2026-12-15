@@ -6,7 +6,7 @@
   <p class="text-base-content/70 mt-2"><%= t("onboarding.terms.subtitle") %></p>
 </div>
 
-<%= simple_form_for current_user, url: accept_terms_onboarding_path, method: :patch, html: { class: "space-y-6" } do |f| %>
+<%= simple_form_for current_user, url: accept_terms_onboarding_path, method: :patch, html: { class: "flex flex-col gap-6" } do |f| %>
   <%= f.input :accept_terms,
               as: :boolean,
               label: t("onboarding.terms.checkbox_label"),

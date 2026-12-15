@@ -2,7 +2,7 @@
 
 set -u
 
-push_api_key="${APPSIGNAL_PUSH_API_KEY:-$(bin/rails runner 'print Rails.application.credentials.appsignal' 2>/dev/null)}"
+push_api_key="${APPSIGNAL_PUSH_API_KEY:-$(.kamal/dotenv APPSIGNAL_PUSH_API_KEY 2>/dev/null)}"
 app_name="${APPSIGNAL_APP_NAME:-Moneygun}"
 
 if [ -n "$push_api_key" ]; then

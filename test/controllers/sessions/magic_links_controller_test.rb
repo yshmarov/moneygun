@@ -3,6 +3,23 @@
 require "test_helper"
 
 class Sessions::MagicLinksControllerTest < ActionDispatch::IntegrationTest
+  test "an account banned after the code was issued is refused a session" do
+    user = users(:unassociated)
+    magic_link = user.magic_links.create!
+    verifier = Rails.application.message_verifier(:pending_authentication)
+    cookies[:pending_authentication_token] = encrypt_cookie_value(:pending_authentication_token, verifier.generate(user.email, expires_at: magic_link.expires_at))
+    User.any_instance.stubs(:can_authenticate_with_magic_link?).returns(true)
+    User.any_instance.stubs(:can_authenticate?).returns(false)
+
+    assert_no_difference "Session.count" do
+      post session_magic_link_path, params: { code: magic_link.code }
+    end
+
+    assert_redirected_to new_session_path
+    assert_equal I18n.t("sessions.magic_links.something_went_wrong"), flash[:alert]
+    assert_nil cookies[:session_token].presence
+  end
+
   test "valid pending code verifies email and creates a session" do
     user = users(:unassociated)
     magic_link = user.magic_links.create!
@@ -65,5 +82,19 @@ class Sessions::MagicLinksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to session_magic_link_path
     assert_equal I18n.t("sessions.magic_links.rate_limited"), flash[:alert]
     assert_predicate cookies[:session_token], :blank?
+  end
+
+  test "the code page links to the inbox of a recognized provider" do
+    verifier = Rails.application.message_verifier(:pending_authentication)
+    cookies[:pending_authentication_token] = encrypt_cookie_value(:pending_authentication_token, verifier.generate("person@gmail.com", expires_at: 15.minutes.from_now))
+
+    get session_magic_link_path
+
+    assert_select "a[href='https://mail.google.com/'][target=_blank][rel~=noopener]", text: /Gmail/
+
+    cookies[:pending_authentication_token] = encrypt_cookie_value(:pending_authentication_token, verifier.generate("person@company.example", expires_at: 15.minutes.from_now))
+    get session_magic_link_path
+
+    assert_select "a[href='https://mail.google.com/']", count: 0
   end
 end

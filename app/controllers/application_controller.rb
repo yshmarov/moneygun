@@ -29,12 +29,14 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # main_app: mounted engines that inherit this controller (Allgood) resolve
+  # bare route helpers against their own routes and raise on the app's.
   def default_authenticated_path
-    organizations_path
+    main_app.organizations_path
   end
 
   def require_user_terms
-    require_agreement("user_terms", subject: current_user, location: user_terms_agreement_path)
+    require_agreement("user_terms", subject: current_user, location: main_app.user_terms_agreement_path)
   end
 
   def set_current_organizations

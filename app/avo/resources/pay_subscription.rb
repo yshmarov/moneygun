@@ -8,7 +8,7 @@ class Avo::Resources::PaySubscription < Avo::BaseResource
   self.search = {
     query: lambda {
       processor_id = ::Pay::Subscription.arel_table[:processor_id]
-      query.where(id: params[:q]).or(query.where(processor_id.matches("%#{ActiveRecord::Base.sanitize_sql_like(params[:q])}%")))
+      query.where(id: q).or(query.where(processor_id.matches("%#{ActiveRecord::Base.sanitize_sql_like(q)}%")))
     },
     item: lambda {
       {

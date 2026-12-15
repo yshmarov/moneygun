@@ -15,10 +15,20 @@ FileUtils.chdir APP_ROOT do
   puts "== Installing dependencies =="
   system("bundle check") || system!("bundle install")
 
-  # puts "\n== Copying sample files =="
-  # unless File.exist?("config/database.yml")
-  #   FileUtils.cp "config/database.yml.sample", "config/database.yml"
-  # end
+  puts "\n== Copying sample files =="
+  # A plain `git worktree add` skips .worktreeinclude, so a new worktree has no
+  # .env or master key and its suite runs without the real configuration.
+  main_checkout = File.dirname(`git rev-parse --path-format=absolute --git-common-dir`.strip)
+  if File.exist?(".worktreeinclude") && main_checkout != APP_ROOT
+    File.readlines(".worktreeinclude", chomp: true).reject(&:empty?).each do |path|
+      source = File.join(main_checkout, path)
+      next if File.exist?(path) || !File.exist?(source)
+
+      FileUtils.mkdir_p(File.dirname(path))
+      FileUtils.cp source, path
+      puts "Copied #{path} from #{main_checkout}"
+    end
+  end
 
   puts "\n== Preparing database =="
   system! "bin/rails db:prepare"

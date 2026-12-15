@@ -105,4 +105,30 @@ class UserLifecycleTest < ActiveSupport::TestCase
     assert_not user.erase!
     assert_not_predicate user.reload, :redacted?
   end
+
+  test "an owner whose organization was deleted can close the account" do
+    user = User.create!(email: "former-owner@example.com")
+    organization = Organization.create!(name: "Closed lifecycle", owner: user)
+    organization.erase!
+
+    assert_empty user.reload.undeletable_reasons
+    assert_no_difference "User.count" do
+      assert user.erase!
+    end
+    assert_predicate user.reload, :redacted?
+    assert_not user.can_authenticate?
+
+    assert_difference "User.count", -1 do
+      organization.reload.destroy!
+      User.redacted.where.missing(:memberships).find_each(&:destroy!)
+    end
+  end
+
+  test "an owner of a live organization still cannot close the account" do
+    user = User.create!(email: "live-owner@example.com")
+    Organization.create!(name: "Open lifecycle", owner: user)
+
+    assert_includes user.undeletable_reasons, :owns_organizations
+    assert_not user.erase!
+  end
 end

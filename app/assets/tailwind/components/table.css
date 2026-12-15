@@ -62,7 +62,7 @@
 }
 
 .table-responsive tbody tr {
-  @apply hover:bg-base-200/30 @xl:border-t @xl:even:bg-base-200/50 @xl:hover:bg-base-300/50 transition-colors duration-150; /* Added mobile hover */
+  @apply hover:bg-base-200/30 @xl:border-t @xl:border-base-content/10 @xl:even:bg-base-200/50 @xl:hover:bg-base-300/50 transition-colors duration-150; /* Added mobile hover */
 }
 
 .table-responsive td {
@@ -81,7 +81,7 @@
 
 /* hide mobile label on desktop */
 .table-responsive td[data-label]:not([data-label=''])::before {
-  @apply @xl:hidden flex-shrink-0;
+  @apply @xl:hidden shrink-0;
 }
 
 /* First td in a card (mobile view) should not have a top border as the card 'tr' has its own border */

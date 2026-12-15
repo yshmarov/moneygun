@@ -119,14 +119,19 @@ end
 - **File access is explicit** - Implement `active_storage_accessible_to?`
 - **Audit actions are namespaced** - For example, `invoice.sent`
 - **Submit buttons are `<button>`s** - `form.button "Save"` in `form_with`, `f.button :button, "Save"` in `simple_form_for`; never `f.submit` or `f.button :submit`, which render an `<input>`. While a Turbo form submits, Turbo disables the clicked button and `application.css` shows a spinner in it, which an `<input>` can't hold. `test/conventions_test.rb` enforces this
+- **Forms follow one shape** - Label, then hint, then field, then error, wired together with `aria-describedby` (`lib/components/aria_describedby_component.rb`). Radio and checkbox groups are a fieldset with a legend, on/off toggles are `role="switch"`, and an invalid field is outlined in red. Field borders are 50% of the text colour (3:1). Use daisyUI 5 classes (no `form-control`, `label-text`, `*-bordered`)
+- **Stacks use `flex flex-col gap-*`**, not `space-y-*`, so hidden or empty children add no margin
+- **Empty states** - `empty_state icon: "svg/bell.svg"` (icon required); **avatars** - `avatar_tag`; pickers and dates follow the page language
 
 ## CI/CD
 
-GitHub Actions runs on every push and pull request:
+GitHub Actions runs on every push and pull request that changes more than documentation, the website, or agent instructions (those paths are filtered out in `.github/workflows/ci.yml`; the website has its own `ci-website.yml`):
 
 - RuboCop (Ruby linting)
 - Herb (ERB linting)
 - Brakeman and dependency audits
 - Test suite
+
+A push to `main` skips the suite when the merged pull request already passed it on the same tree (`.github/scripts/already-tested`); the run still ends green so Deploy proceeds. Any failed lookup runs the full suite.
 
 All checks must pass before merging.

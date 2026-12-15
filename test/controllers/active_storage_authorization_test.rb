@@ -27,6 +27,20 @@ class ActiveStorageAuthorizationTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "a deleted organization's files stay closed to its former members until the purge" do
+    export = DataExport.create!(organization: organizations(:one), membership: memberships(:one))
+    export.file.attach(io: StringIO.new("zip"), filename: "export.zip", content_type: "application/zip")
+    sign_in users(:one)
+
+    organizations(:one).update_columns(deleted_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+
+    get rails_blob_path(@blob, disposition: "attachment")
+    assert_response :forbidden
+
+    get rails_blob_path(export.file.blob, disposition: "attachment")
+    assert_response :forbidden
+  end
+
   test "a data export is served only to the organization's admins" do
     export = DataExport.create!(organization: organizations(:one), membership: memberships(:one))
     export.file.attach(io: StringIO.new("zip"), filename: "export.zip", content_type: "application/zip")

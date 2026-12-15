@@ -18,6 +18,16 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "the language picker is a plain select that keeps the page's parameters" do
+    sign_in @user
+    get user_url(ref: "campaign", locale: "fr")
+
+    assert_select "form[method='get'] input[type='hidden'][name='ref'][value='campaign']"
+    assert_select "form[method='get'] input[type='hidden'][name='locale']", count: 0
+    assert_select "form[method='get'] select#language-picker option[selected][value='fr']"
+    assert_select "label[for='language-picker']"
+  end
+
   test "update cannot attach a blob merely by knowing its signed id" do
     foreign_blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("private"), filename: "private.txt")
     projects(:one).document.attach(foreign_blob)

@@ -21,6 +21,18 @@ class Users::SudoControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
+  test "the challenge names the account it is for" do
+    get new_sudo_path
+
+    assert_select "strong", text: @user.email
+
+    @user.enable_two_factor!(ROTP::Base32.random)
+    get new_sudo_path
+
+    assert_select "strong", text: @user.email
+    assert_select "input[name=username][autocomplete=username][value=?]", @user.email
+  end
+
   test "two-factor users authenticate without an email challenge" do
     secret = ROTP::Base32.random
     @user.enable_two_factor!(secret)

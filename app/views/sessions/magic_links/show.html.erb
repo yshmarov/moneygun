@@ -1,13 +1,13 @@
 <% content_for :title, t("sessions.magic_links.show.title") %>
 <% content_for :robots, "noindex" %>
 
-<div class="mx-auto w-full max-w-md text-center space-y-6">
-  <div class="space-y-2">
+<div class="mx-auto w-full max-w-md text-center flex flex-col gap-6">
+  <div class="flex flex-col gap-2">
     <h1 class="text-2xl font-bold"><%= t("sessions.magic_links.show.title") %></h1>
     <p class="text-base-content/60"><%= t("sessions.magic_links.show.instructions") %></p>
   </div>
 
-  <%= simple_form_for :magic_link, url: session_magic_link_path, method: :post, html: { class: "space-y-4" } do |f| %>
+  <%= simple_form_for :magic_link, url: session_magic_link_path, method: :post, html: { class: "flex flex-col gap-4" } do |f| %>
     <%= f.input :code,
                 required: true,
                 autofocus: true,
@@ -22,7 +22,9 @@
     <%= t("sessions.magic_links.show.expires_in", time: distance_of_time_in_words(MagicLink::EXPIRATION_TIME)) %>
   </p>
 
-  <%= link_to t("sessions.magic_links.show.try_again"), new_session_path, class: "link link-hover text-sm" %>
+  <%= render "shared/open_email", email: email_address_pending_authentication %>
+
+  <%= link_to t("sessions.magic_links.show.try_again"), new_session_path, class: "py-2 link link-hover text-sm" %>
 
   <% if Rails.env.development? && flash[:magic_link_code].present? %>
     <div class="alert alert-info mt-4" data-controller="clipboard">

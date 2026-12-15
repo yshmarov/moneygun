@@ -9,7 +9,11 @@ module User::Authentication
     has_many :sessions, dependent: :delete_all
     has_many :magic_links, dependent: :delete_all
     validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }
-    validates :email, nondisposable: true
+    # Only a new or changing address: the upstream list grows monthly, and an
+    # account whose domain joins it must still sign in and still be bannable.
+    # A domain an organization proved it owns over DNS is no throwaway,
+    # whatever the list says.
+    validates :email, nondisposable: true, if: :will_save_change_to_email?, unless: :verified_sso_domain_email?
     validate :reject_blocked_email_tlds
 
     normalizes :email, with: ->(value) { value.strip.downcase.presence }
@@ -25,6 +29,23 @@ module User::Authentication
 
     deliver_magic_link(magic_link)
     magic_link
+  end
+
+  # Takes the same lock as code issuance, so a replacement and a confirmation
+  # cannot race, and spends the code in the same transaction as the change: if
+  # the change fails, the code is still usable. Returns the previous address, or
+  # false when the code does not match.
+  def confirm_email_change!(code, new_email:, keeping:)
+    with_lock do
+      magic_link = magic_links.consume(code, purpose: :email_change, new_email: new_email)
+      next false unless magic_link
+
+      previous_email = email
+      update!(email: magic_link.new_email, email_verified_at: Time.current)
+      sessions.where.not(id: keeping).destroy_all
+      AuditLog.log_for_memberships!(memberships, action: "user.email_changed", metadata: { changes: { email: [previous_email, email] } })
+      previous_email
+    end
   end
 
   def can_authenticate?
@@ -45,11 +66,18 @@ module User::Authentication
 
   private
 
+  def verified_sso_domain_email?
+    SsoDomain.verified.exists?(domain: SsoConnection.domain_for(email))
+  end
+
   def deliver_magic_link(magic_link)
+    # The reader just asked for this code, so the request's language is theirs.
+    mailer = MagicLinkMailer.with(recipient: self, requested_in: I18n.locale)
+
     case magic_link.purpose
-    when "email_change" then MagicLinkMailer.email_change_verification(magic_link).deliver_later
-    when "sudo" then MagicLinkMailer.sudo_code(magic_link).deliver_later
-    else MagicLinkMailer.sign_in_instructions(magic_link).deliver_later
+    when "email_change" then mailer.email_change_verification(magic_link).deliver_later
+    when "sudo" then mailer.sudo_code(magic_link).deliver_later
+    else mailer.sign_in_instructions(magic_link).deliver_later
     end
   end
 

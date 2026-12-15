@@ -10,7 +10,7 @@ module User::Banning
   def ban!
     transaction do
       update!(banned_at: Time.current) unless banned?
-      sessions.delete_all
+      sessions.destroy_all
     end
   end
 

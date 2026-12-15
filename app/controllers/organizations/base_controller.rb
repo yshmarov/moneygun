@@ -2,6 +2,7 @@
 
 class Organizations::BaseController < ApplicationController
   include OrganizationAgreements
+  include OrganizationTwoFactor
 
   before_action :no_store
 
@@ -9,6 +10,7 @@ class Organizations::BaseController < ApplicationController
   before_action :set_organization
   # before_action :authorize_membership!
   before_action :set_current_membership
+  before_action :require_organization_two_factor
   before_action :require_organization_agreement
   # ensure Pundit "authorize" is called for every controller action
   after_action :verify_authorized

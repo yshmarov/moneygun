@@ -18,7 +18,7 @@
           <%= render "organizations/table", organizations: @organizations %>
         <% end %>
       <% elsif params[:query].present? %>
-        <%= render EmptyStateComponent.new(title: "No results found", subtitle: "Try adjusting your search terms", icon: "svg/magnifying-glass.svg") %>
+        <%= empty_state icon: "svg/magnifying-glass.svg", title: "No results found", subtitle: "Try adjusting your search terms" %>
       <% end %>
     <% end %>
   </div>

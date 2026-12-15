@@ -4,7 +4,7 @@ class Avo::Resources::User < Avo::BaseResource
   self.title = :email
   self.includes = %i[organizations memberships]
   self.search = {
-    query: -> { query.ransack(id_eq: params[:q], email_cont: params[:q], m: "or").result(distinct: false) },
+    query: -> { query.ransack(id_eq: q, email_i_cont: q, m: "or").result(distinct: false) },
     item: lambda {
       {
         title: [record.id, record.email].join("/")
