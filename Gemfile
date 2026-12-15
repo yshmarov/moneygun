@@ -144,3 +144,8 @@ gem "appsignal"
 gem "brakeman", "~> 8.0", group: :development
 gem "strong_migrations", "~> 3.0" # Catch unsafe migrations before they hit production
 gem "lograge", "~> 0.16.0" # Single-line structured logs for production
+
+# OAuth 2.1 server and MCP endpoint for AI assistants
+# Doorkeeper 6.0 final is not released yet; the release candidate carries OAuth 2.1 (PKCE, client ID metadata documents, resource indicators).
+gem "doorkeeper", "6.0.0.rc4"
+gem "mcp", "~> 1.13"

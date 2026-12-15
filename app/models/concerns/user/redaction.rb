@@ -31,6 +31,7 @@ module User::Redaction
       magic_links.delete_all
       notifications.destroy_all
       access_tokens.delete_all
+      oauth_connections.delete_all
       disable_two_factor! if two_factor_enabled?
       update!(
         email: "redacted-#{id}@#{REDACTED_EMAIL_DOMAIN}",

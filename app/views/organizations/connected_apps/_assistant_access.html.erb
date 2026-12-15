@@ -1,0 +1,16 @@
+<%# locals: (organization:) %>
+<% allowed = organization.assistants_allowed? %>
+<% label = t("organizations.assistant_accesses.label") %>
+
+<section class="flex flex-col gap-2 px-5 py-4 bg-base-200 rounded-box">
+  <div class="flex items-center justify-between gap-4">
+    <h2 class="font-semibold"><%= label %></h2>
+    <%= form_with url: organization_assistant_access_path(organization),
+                  method: allowed ? :delete : :post,
+                  data: ({ turbo_confirm: t("organizations.assistant_accesses.forbid_confirm", organization: organization.name) } if allowed),
+                  class: "relative inline-flex shrink-0" do %>
+      <%= render "shared/toggle_switch", checked: allowed, label: label %>
+    <% end %>
+  </div>
+  <p class="text-sm text-base-content/70"><%= t("organizations.assistant_accesses.hint") %></p>
+</section>

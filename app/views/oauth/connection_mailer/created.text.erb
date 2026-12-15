@@ -1,0 +1,21 @@
+<%= t("oauth.connection_mailer.created.greeting", name: @recipient.name) %>
+
+<%= t("oauth.connection_mailer.created.body", app: @connection.application.name, site: Mcp.site_name, time: l(@connection.authorized_at.utc, format: :long)) %>
+<%= t("connected_apps.address", hosts: @connection.application.redirect_hosts) %>
+
+<% if @connection.organizations.any? -%>
+<%= t("oauth.connection_mailer.created.organizations") %>
+<% @connection.organizations.each do |organization| -%>
+- <%= organization.name %>
+<% end -%>
+
+<% end -%>
+<%= t("oauth.connection_mailer.created.scopes") %>
+<% @connection.scopes.each do |scope| -%>
+- <%= api_scope_label(scope) %>
+<% end -%>
+
+<%= t("oauth.connection_mailer.created.expires", date: l(@connection.expires_at.to_date, format: :long)) %>
+
+<%= t("oauth.connection_mailer.created.revoke") %>
+<%= user_connected_apps_url %>

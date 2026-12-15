@@ -37,4 +37,6 @@ ActiveRecordDoctor.configure do
   detector :incorrect_length_validation, ignore_attributes: ["User.name", "Organization.name", "WebhookEndpoint.url"]
   detector :missing_presence_validation, enabled: false
   detector :postgres_timestamps_without_time_zone, enabled: false
+  # Doorkeeper's tables: a grant or token is created and revoked, never edited.
+  detector :table_without_timestamps, ignore_tables: framework_tables + %w[oauth_access_grants oauth_access_tokens]
 end

@@ -9,6 +9,8 @@
 
   <%= render "webhooks", organization: @organization %>
 
+  <%= render "connected_apps", organization: @organization %>
+
   <%= render "shared/danger_zone", label: t("shared.danger_zone.label") do %>
     <% if @organization.owner?(current_user) %>
       <% transfer_reasons = @organization.non_transferable_reasons %>

@@ -58,6 +58,33 @@ adapt:
   - app/views/integrations
   - app/views/users/access_tokens
   - app/views/organizations/access_tokens
+  - app/models/oauth.rb
+  - app/models/oauth
+  - app/models/mcp.rb
+  - app/models/mcp
+  - app/controllers/oauth
+  - app/controllers/mcp
+  - app/controllers/organizations/connected_apps_controller.rb
+  - app/controllers/organizations/assistant_accesses_controller.rb
+  - app/controllers/users/connected_apps_controller.rb
+  - app/helpers/connected_apps_helper.rb
+  - app/policies/oauth
+  - app/jobs/oauth
+  - app/mailers/oauth
+  - app/views/oauth
+  - app/views/connected_apps
+  - app/views/organizations/connected_apps
+  - app/views/users/connected_apps
+  - config/initializers/doorkeeper.rb
+  - config/initializers/request_body_limit.rb
+  - lib/request_body_limit.rb
+  - config/routes/oauth.rb
+  - config/routes/mcp.rb
+  - db/migrate/20261216120000_create_oauth_tables.rb
+  - docs/mcp-design.md
+  - test/integration/mcp
+  - test/controllers/oauth
+  - test/controllers/mcp
   - app/avo/resources/user_access_token.rb
   - app/avo/resources/organization_access_token.rb
   - docs/api.md

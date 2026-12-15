@@ -35,11 +35,13 @@ class Membership < ApplicationRecord
   after_create_commit :announce_provisioning, if: -> { provisioned_via == "scim" }
   before_destroy :prevent_owner_destroy, unless: :organization_being_destroyed?
   before_destroy :log_removed, unless: :organization_being_destroyed?
+  before_destroy :leave_connected_apps, unless: :organization_being_destroyed?
   before_destroy :nullify_audit_log_actor
   after_update_commit :notify_role_changed, if: :saved_change_to_role?
   after_update_commit :log_role_changed, if: :saved_change_to_role?
   after_update_commit :log_deactivation_changed, if: :saved_change_to_deactivated_at?
   after_update_commit :notify_deactivation_changed, if: :saved_change_to_deactivated_at?
+  after_update_commit :leave_connected_apps, if: -> { saved_change_to_deactivated_at? && deactivated? }
 
   def deactivate
     update(deactivated_at: Time.current)
@@ -194,6 +196,11 @@ class Membership < ApplicationRecord
 
   def organization_being_destroyed?
     destroyed_by_association.present? || organization.destroyed? || organization.marked_for_destruction?
+  end
+
+  # An assistant connection must not revive when the person is later added back.
+  def leave_connected_apps
+    Oauth::Connection.active.where(user_id:).reaching(organization).find_each { it.revoke_for!(organization) }
   end
 
   def nullify_audit_log_actor

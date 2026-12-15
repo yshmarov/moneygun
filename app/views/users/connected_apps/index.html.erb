@@ -1,0 +1,18 @@
+<% content_for :title, t(".title") %>
+<%= render SectionComponent.new do |component| %>
+  <% component.with_page_title t(".title"), back_to: user_path %>
+  <p><%= t(".intro") %></p>
+  <%= render "connected_apps/address" if Mcp.available_to?(current_user) %>
+  <ul class="list bg-base-200 rounded-box">
+    <% @connections.each do |connection| %>
+      <%= render "connected_apps/connection",
+                 connection:,
+                 reach: connection_organizations(connection).presence&.then { t(".organizations", organizations: it) },
+                 end_label: t(".disconnect"),
+                 end_name: t(".disconnect_name", app: connection.application.name),
+                 end_path: user_connected_app_path(connection),
+                 end_confirm: t(".disconnect_confirm", app: connection.application.name) %>
+    <% end %>
+  </ul>
+  <%= empty_state icon: "svg/link.svg", title: t(".empty_title"), subtitle: t(".empty_subtitle") %>
+<% end %>

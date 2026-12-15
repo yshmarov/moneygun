@@ -2,7 +2,7 @@
 
 class Organization < ApplicationRecord
   ICON = "svg/briefcase.svg"
-  AUDITED_FIELDS = %w[name privacy_setting website admin_granted_access require_two_factor].freeze
+  AUDITED_FIELDS = %w[name privacy_setting website admin_granted_access require_two_factor assistants_allowed].freeze
 
   has_many :projects, dependent: :destroy
   has_many :data_exports, dependent: :destroy
@@ -52,6 +52,15 @@ class Organization < ApplicationRecord
     deleted_at.present?
   end
 
+  # Turning assistants back on later must not revive connections made before:
+  # each member consents again.
+  def forbid_assistants!
+    with_lock("FOR NO KEY UPDATE") do
+      update!(assistants_allowed: false)
+      Oauth::Connection.active.reaching(self).includes(:user, :application).find_each { it.revoke_for!(self) }
+    end
+  end
+
   def erase!
     recipients = memberships.active.includes(:user).map(&:user) - [Current.user]
     return false if deleted? || active_subscription?
@@ -61,6 +70,7 @@ class Organization < ApplicationRecord
       sso_connection&.destroy
       scim_connection&.destroy
       update!(deleted_at: Time.current)
+      Oauth::Connection.active.reaching(self).find_each { it.revoke_for!(self) }
       AuditLog.log!(organization: self, actor: Current.membership, actor_kind: Current.audit_actor_kind,
                     action: "organization.soft_deleted", metadata: { organization_name: name })
     end

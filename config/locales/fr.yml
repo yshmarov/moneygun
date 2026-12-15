@@ -6,6 +6,7 @@ fr:
         email: Email
         role: Rôle
       organization:
+        assistants_allowed: Assistants IA autorisés
         logo: Logo
         name: Nom
         privacy_setting: Confidentialité
@@ -57,6 +58,11 @@ fr:
       membership: Membre
       organization: Organisation
       project: Projet
+  connected_apps:
+    address: 'Adresse : %{hosts}'
+    connect: Pour connecter un assistant IA, ajoutez cette adresse dans l’assistant comme connecteur personnalisé (serveur MCP distant).
+    connected_html: Connectée le %{date}
+    ends_html: Prend fin le %{date}
   errors:
     messages:
       already_confirmed: a déjà été confirmé, veuillez essayer de vous connecter
@@ -234,15 +240,62 @@ fr:
       request_rejected_notifier:
         notification:
           message: Votre demande d'adhésion a été refusée pour %{organization_name}
+  oauth:
+    authorizations:
+      create:
+        choose_organization: Choisissez au moins une organisation dans la liste.
+      error:
+        body: L’application d’où vous venez a envoyé une demande que %{site} ne peut pas accepter. Rien n’a été connecté. Retournez dans l’application et réessayez.
+        title: Cette demande de connexion ne peut pas se poursuivre
+      new:
+        approve: Connecter
+        choose_none: Ne cochez rien si l’application doit seulement créer une nouvelle organisation.
+        deny: Annuler
+        destination_html: Après votre décision, vous êtes renvoyé vers %{destination}. L’application a choisi elle-même ce nom et cette adresse. %{site} ne les a pas vérifiés.
+        invites_warning: Cette application peut inviter des personnes dans les organisations que vous choisissez, y compris en tant qu’administrateurs. Les administrateurs peuvent tout lire et tout modifier dans l’organisation.
+        limits: L’application agit avec votre rôle actuel dans les organisations que vous choisissez. La connexion prend fin après %{days} jours, ou plus tôt si vous y mettez fin dans « Applications connectées ».
+        no_organization: Vous n’avez pas encore d’organisation. Cette application peut en créer une pour vous. Avant qu’elle puisse y travailler, vous acceptez ici l’accord de traitement des données de l’organisation.
+        organizations: Organisations auxquelles cette application peut accéder
+        scopes: 'Cette application demande l’autorisation de :'
+        title: Connecter %{app} à %{site}
+      unavailable:
+        back: Retour à %{site}
+        blocked_by_organization: Demandez à un administrateur de votre organisation de vérifier l’accès des assistants IA dans « %{settings} ».
+        body: Les connexions d’assistants ne sont activées pour aucune organisation dont vous êtes membre. Rien n’a été connecté. Un administrateur de votre organisation peut les activer.
+        title: Les connexions d’assistants ne sont pas disponibles
+    connection_mailer:
+      created:
+        body: L’application « %{app} » a été connectée à votre compte %{site} le %{time} UTC.
+        expires: La connexion prend fin le %{date}.
+        greeting: Bonjour %{name},
+        organizations: 'Elle peut accéder à ces organisations :'
+        revoke: 'Si vous n’avez pas connecté cette application, mettez fin à la connexion maintenant dans « Applications connectées » :'
+        scopes: 'Elle est autorisée à :'
+        subject: Une application a été connectée à votre compte %{site}
   organization_mailer:
     ownership_transferred:
       greeting: Bonjour,
       message: Vous êtes désormais propriétaire de %{organization_name}.
       subject: Vous êtes désormais propriétaire de %{organization_name}
   organizations:
+    assistant_accesses:
+      forbid_confirm: Désactiver les assistants IA pour %{organization} ? Chaque application connectée perd l’accès à cette organisation. Si vous les réactivez, les membres devront se connecter à nouveau.
+      hint: Désactiver ce réglage retire aux assistants IA déjà connectés leur accès à cette organisation.
+      label: Autoriser les assistants IA
     audit_logs:
       fields:
         require_two_factor: Authentification à deux facteurs obligatoire
+    connected_apps:
+      hint: Les assistants IA que des membres ont connectés, et le droit d’en connecter.
+      index:
+        connected_by: Connectée par %{person}
+        empty_subtitle: Les membres connectent un assistant IA depuis l’assistant lui-même et choisissent les organisations auxquelles il accède. Chaque connexion qui accède à cette organisation figure ici.
+        empty_title: Aucune application connectée
+        intro: Assistants IA que des membres ont connectés à cette organisation. Une application connectée agit au nom du membre qui l’a connectée, avec le rôle actuel de ce membre.
+        remove: Retirer l’accès
+        remove_confirm: Retirer %{app} de l’organisation %{organization} ? L’application cessera de fonctionner pour %{person} dans cette organisation. Les autres organisations connectées par %{person} ne sont pas concernées.
+        remove_name: Retirer l’accès de l’application %{app}, connectée par %{person}
+        title: Applications connectées
     dashboard:
       index:
         title: Tableau de bord
@@ -461,6 +514,16 @@ fr:
       not_you: Si vous n'êtes pas à l'origine de cette modification, répondez immédiatement à cet e-mail afin que nous puissions sécuriser votre compte.
       subject: L'authentification à deux facteurs a été désactivée pour votre compte Moneygun
   users:
+    connected_apps:
+      index:
+        disconnect: Déconnecter
+        disconnect_confirm: Déconnecter %{app} ? L’application cessera de fonctionner dans toutes les organisations auxquelles elle accède. Pour l’utiliser à nouveau, connectez-la depuis l’assistant IA.
+        disconnect_name: Déconnecter %{app}
+        empty_subtitle: Une connexion commence dans l’assistant IA. Ajoutez-y cette application, puis l’assistant vous demande d’approuver la connexion ici.
+        empty_title: Aucune application connectée
+        intro: Assistants IA que vous avez connectés. Une application connectée agit en votre nom, avec votre rôle actuel, uniquement dans les organisations que vous avez choisies.
+        organizations: 'Organisations : %{organizations}'
+        title: Applications connectées
     deletions:
       show:
         consequences_html: "<p>Vous êtes sur le point de fermer le compte de <strong>%{email}</strong>. Vous êtes déconnecté partout, et le compte ainsi que ses données sont supprimés définitivement.</p>"

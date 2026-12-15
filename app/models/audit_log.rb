@@ -2,9 +2,9 @@
 
 class AuditLog < ApplicationRecord
   VALUE_FORMAT = /\A[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*\z/
-  # api: a personal or organization access token. Later integrations add their own
-  # kind here (an assistant connection acts as "mcp") and set Current.actor_kind.
-  ACTOR_KINDS = %w[member user system sso scim api admin].freeze
+  # api: a personal or organization access token. mcp: an AI assistant connection.
+  # Later integrations add their own kind here and set Current.actor_kind.
+  ACTOR_KINDS = %w[member user system sso scim api admin mcp].freeze
 
   belongs_to :organization, optional: true
   belongs_to :subject, polymorphic: true, optional: true

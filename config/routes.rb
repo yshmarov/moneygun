@@ -6,6 +6,8 @@ Rails.application.routes.draw do
   draw :admin
   draw :sso
   draw :scim
+  draw :oauth
+  draw :mcp
 
   direct :rails_storage_redirect_without_filename do |model, options|
     expires_in = options.delete(:expires_in) { ActiveStorage.urls_expire_in }

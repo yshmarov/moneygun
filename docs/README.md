@@ -13,6 +13,7 @@
 - **[Security](security.md)** - Audit logs, tenant isolation, and protected files
 - **[Enterprise identity](enterprise-identity.md)** - SAML SSO and SCIM provisioning
 - **[API](api.md)** - Personal and organization tokens, scopes, JSON endpoints, errors, pagination and idempotency, and outgoing webhooks
+- **[AI assistants (MCP)](mcp.md)** - OAuth consent, the `/mcp` endpoint, connections, and how tools follow the API
 
 ### 3. Build Features
 

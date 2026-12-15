@@ -88,6 +88,8 @@ class OrganizationsController < ApplicationController
 
         Current.organization = @organization
         Current.membership = @organization.membership_for(current_user)
+        # The person asked for this organization through the assistant, so it joins the connection.
+        Current.access_token.add_organization!(@organization) if Current.assistant_connection?
         Integrations.audit!("integration.organization_created", **Current.access_token.audit_reference)
       end
     end
@@ -98,7 +100,8 @@ class OrganizationsController < ApplicationController
   end
 
   def require_api_creation_access
-    return api_error("not_found", :not_found) unless Integrations.available_to?(current_user)
+    # A newcomer's connection creates the person's first organization.
+    return api_error("not_found", :not_found) unless Current.assistant_connection? || Integrations.available_to?(current_user)
 
     api_error("rate_limited", :too_many_requests) unless api_rate_limit("organization-create:user:#{current_user.id}", 10)
   end

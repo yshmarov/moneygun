@@ -18,6 +18,8 @@ resources :organizations, path: I18n.t("routes.organizations") do
         post :retry, on: :member
       end
     end
+    resources :connected_apps, only: %i[index destroy]
+    resource :assistant_access, only: %i[create destroy]
     namespace :onboarding do
       resource :profile, only: %i[show update]
       resource :team, only: :show
