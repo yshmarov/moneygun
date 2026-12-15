@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -385,6 +385,85 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_110000) do
     t.index ["recipient_type", "recipient_id"], name: "index_noticed_notifications_on_recipient"
   end
 
+  create_table "oauth_access_grants", force: :cascade do |t|
+    t.bigint "resource_owner_id", null: false
+    t.bigint "application_id", null: false
+    t.bigint "connection_id"
+    t.bigint "access_token_id"
+    t.string "token", null: false
+    t.integer "expires_in", null: false
+    t.text "redirect_uri", null: false
+    t.string "scopes", default: "", null: false
+    t.string "code_challenge"
+    t.string "code_challenge_method"
+    t.text "resource"
+    t.datetime "created_at", null: false
+    t.datetime "revoked_at"
+    t.index ["access_token_id"], name: "index_oauth_access_grants_on_access_token_id"
+    t.index ["application_id"], name: "index_oauth_access_grants_on_application_id"
+    t.index ["connection_id"], name: "index_oauth_access_grants_on_connection_id"
+    t.index ["resource_owner_id"], name: "index_oauth_access_grants_on_resource_owner_id"
+    t.index ["token"], name: "index_oauth_access_grants_on_token", unique: true
+  end
+
+  create_table "oauth_access_tokens", force: :cascade do |t|
+    t.bigint "resource_owner_id"
+    t.bigint "application_id", null: false
+    t.bigint "connection_id"
+    t.string "token", null: false
+    t.string "refresh_token"
+    t.string "refresh_token_scopes"
+    t.integer "expires_in"
+    t.string "scopes"
+    t.text "resource"
+    t.datetime "created_at", null: false
+    t.datetime "revoked_at"
+    t.index ["application_id"], name: "index_oauth_access_tokens_on_application_id"
+    t.index ["connection_id"], name: "index_oauth_access_tokens_on_connection_id"
+    t.index ["refresh_token"], name: "index_oauth_access_tokens_on_refresh_token", unique: true
+    t.index ["resource_owner_id"], name: "index_oauth_access_tokens_on_resource_owner_id"
+    t.index ["token"], name: "index_oauth_access_tokens_on_token", unique: true
+  end
+
+  create_table "oauth_applications", force: :cascade do |t|
+    t.string "name", limit: 100, null: false
+    t.string "uid", null: false
+    t.string "secret"
+    t.string "redirect_uri", limit: 4000, null: false
+    t.string "scopes", default: "", null: false
+    t.boolean "confidential", default: true, null: false
+    t.datetime "client_id_metadata_materialized_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["uid"], name: "index_oauth_applications_on_uid", unique: true
+  end
+
+  create_table "oauth_connection_organizations", force: :cascade do |t|
+    t.bigint "connection_id", null: false
+    t.bigint "organization_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["connection_id", "organization_id"], name: "idx_on_connection_id_organization_id_8f2b6b20eb", unique: true
+    t.index ["organization_id"], name: "index_oauth_connection_organizations_on_organization_id"
+  end
+
+  create_table "oauth_connections", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "application_id", null: false
+    t.string "scopes", default: [], null: false, array: true
+    t.datetime "authorized_at", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "last_used_at"
+    t.datetime "last_successful_at"
+    t.datetime "last_refused_at"
+    t.string "last_refusal_code"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["application_id"], name: "index_oauth_connections_on_application_id"
+    t.index ["user_id"], name: "index_oauth_connections_on_user_id"
+  end
+
   create_table "organization_access_tokens", force: :cascade do |t|
     t.bigint "organization_id", null: false
     t.string "name", limit: 100, null: false
@@ -414,6 +493,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_110000) do
     t.jsonb "metadata", default: {}, null: false
     t.datetime "deleted_at"
     t.boolean "require_two_factor", default: false, null: false
+    t.boolean "assistants_allowed", default: true, null: false
     t.index ["deleted_at"], name: "index_organizations_on_deleted_at", where: "(deleted_at IS NOT NULL)"
     t.index ["name"], name: "index_organizations_on_name", where: "(deleted_at IS NULL)"
     t.index ["owner_id"], name: "index_organizations_on_owner_id", where: "(deleted_at IS NULL)"
@@ -920,6 +1000,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_110000) do
   add_foreign_key "magic_links", "users"
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
+  add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id", on_delete: :cascade
+  add_foreign_key "oauth_access_grants", "oauth_connections", column: "connection_id", on_delete: :cascade
+  add_foreign_key "oauth_access_grants", "users", column: "resource_owner_id", on_delete: :cascade
+  add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id", on_delete: :cascade
+  add_foreign_key "oauth_access_tokens", "oauth_connections", column: "connection_id", on_delete: :cascade
+  add_foreign_key "oauth_access_tokens", "users", column: "resource_owner_id", on_delete: :cascade
+  add_foreign_key "oauth_connection_organizations", "oauth_connections", column: "connection_id", on_delete: :cascade
+  add_foreign_key "oauth_connection_organizations", "organizations", on_delete: :cascade
+  add_foreign_key "oauth_connections", "oauth_applications", column: "application_id", on_delete: :cascade
+  add_foreign_key "oauth_connections", "users", on_delete: :cascade
   add_foreign_key "organization_access_tokens", "organizations"
   add_foreign_key "organizations", "users", column: "owner_id"
   add_foreign_key "pay_charges", "pay_customers", column: "customer_id"

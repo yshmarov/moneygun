@@ -17,6 +17,7 @@ en:
         email: Email
         role: Role
       organization:
+        assistants_allowed: AI assistants allowed
         logo: Logo
         name: Name
         privacy_setting: Privacy
@@ -105,6 +106,11 @@ en:
       data_processing_agreement: Data Processing Agreement
       privacy_notice: Privacy Notice
       terms_of_service: Terms of Service
+  connected_apps:
+    address: 'Address: %{hosts}'
+    connect: To connect an AI assistant, add this address in the assistant as a custom connector (remote MCP server).
+    connected_html: Connected %{date}
+    ends_html: Ends %{date}
   errors:
     messages:
       already_confirmed: was already confirmed, please try signing in
@@ -341,6 +347,39 @@ en:
         notification:
           message: You are now the owner of %{organization_name}
     organization_fallback: an organization
+  oauth:
+    authorizations:
+      create:
+        choose_organization: Choose at least one organization from the list.
+      error:
+        body: The app that sent you here made a request %{site} cannot accept. Nothing was connected. Go back to the app and try again.
+        title: This connection request cannot continue
+      new:
+        approve: Connect
+        choose_none: Leave all unticked if the app should only create a new organization.
+        deny: Cancel
+        destination_html: After you decide, you are sent back to %{destination}. The app chose this name and this address itself. %{site} has not verified them.
+        invites_warning: This app can invite people to the organizations you choose, including as administrators. Administrators can read and change everything in the organization.
+        limits: The app acts with your current role in the organizations you choose. The connection ends after %{days} days, or sooner if you end it under Connected apps.
+        no_organization: You have no organization yet. This app can create one for you. Before the app can work in it, you accept its data processing agreement here.
+        organizations: Organizations this app can reach
+        scopes: 'This app asks to:'
+        title: Connect %{app} to %{site}
+      unavailable:
+        back: Back to %{site}
+        blocked_by_organization: Ask your organization’s administrator to review AI assistant access under %{settings}.
+        blocked_by_single_sign_on: Your sign-in is managed by your organization’s identity provider, so AI assistants cannot be connected to your account. Nothing was connected.
+        body: Assistant connections are not enabled for any organization you belong to. Nothing was connected. An administrator of your organization can turn them on.
+        title: Assistant connections are not available
+    connection_mailer:
+      created:
+        body: The app "%{app}" was connected to your %{site} account on %{time} UTC.
+        expires: The connection ends on %{date}.
+        greeting: Hello %{name},
+        organizations: 'It can reach these organizations:'
+        revoke: 'If you did not connect this app, end the connection now under Connected apps:'
+        scopes: 'It is allowed to:'
+        subject: An app was connected to your %{site} account
   onboarding:
     profile:
       continue: Continue
@@ -363,6 +402,10 @@ en:
       message: You are now the owner of %{organization_name}.
       subject: You are now the owner of %{organization_name}
   organizations:
+    assistant_accesses:
+      forbid_confirm: Turn off AI assistants for %{organization}? Every connected app loses access to this organization. If you turn them on again, members must connect again.
+      hint: Turning this off removes this organization from existing assistant connections.
+      label: Allow AI assistants
     audit_logs:
       fields:
         admin_granted_access: Complimentary access
@@ -378,6 +421,17 @@ en:
         field_change: "%{field}: %{previous} → %{current}"
         time: Time
         title: Audit log
+    connected_apps:
+      hint: AI assistants that members have connected, and whether they may be connected at all.
+      index:
+        connected_by: Connected by %{person}
+        empty_subtitle: Members connect an AI assistant from the assistant itself and choose the organizations it reaches. Each connection that reaches this organization is listed here.
+        empty_title: No connected apps
+        intro: AI assistants that members have connected to this organization. A connected app acts as the member who connected it, with that member's current role.
+        remove: Remove access
+        remove_confirm: Remove %{app} from %{organization}? It will stop working for %{person} in this organization. Other organizations that %{person} connected are not affected.
+        remove_name: Remove access for %{app}, connected by %{person}
+        title: Connected apps
     connections:
       status:
         disabled: Disabled
@@ -812,6 +866,16 @@ en:
       subject: Two-factor authentication was turned off for your Moneygun account
   users:
     closed_account_name: Closed account
+    connected_apps:
+      index:
+        disconnect: Disconnect
+        disconnect_confirm: Disconnect %{app}? It will stop working in every organization it reaches. To use it again, connect it from the AI assistant.
+        disconnect_name: Disconnect %{app}
+        empty_subtitle: A connection starts in the AI assistant. Add this application there, and it asks you to approve the connection here.
+        empty_title: No connected apps
+        intro: AI assistants you have connected. A connected app acts as you, with your current role, only in the organizations you chose.
+        organizations: 'Organizations: %{organizations}'
+        title: Connected apps
     deletions:
       show:
         consequences_html: "<p>You are about to close the account for <strong>%{email}</strong>. You are signed out everywhere, and the account and its data are permanently deleted.</p>"

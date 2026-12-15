@@ -1,0 +1,9 @@
+<%# locals: (error_response:) %>
+<% content_for :title, t(".title") %>
+<% content_for :robots, "noindex" %>
+
+<div class="flex flex-col gap-4 min-w-0 text-center">
+  <h1 class="text-2xl font-bold wrap-break-word"><%= t(".title") %></h1>
+  <p class="text-base-content/70 wrap-break-word"><%= t(".body", site: Mcp.site_name) %></p>
+  <p class="text-sm text-base-content/70 wrap-break-word"><%= error_response.description %></p>
+</div>

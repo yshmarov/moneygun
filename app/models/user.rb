@@ -16,6 +16,8 @@ class User < ApplicationRecord
   has_referrals
   has_many :notifications, as: :recipient, class_name: "Noticed::Notification", dependent: :destroy
   has_many :access_tokens, class_name: "User::AccessToken", dependent: :delete_all
+  # The database cascades to the connection's grants, tokens and organizations.
+  has_many :oauth_connections, class_name: "Oauth::Connection", dependent: :delete_all
 
   has_one_attached :avatar do |attachable|
     attachable.variant :thumb, resize_to_fit: [256, 256], saver: { keep: :none, quality: 80 }, format: :webp

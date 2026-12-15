@@ -2,7 +2,7 @@
 
 class Organization < ApplicationRecord
   ICON = "svg/briefcase.svg"
-  AUDITED_FIELDS = %w[name privacy_setting website admin_granted_access require_two_factor].freeze
+  AUDITED_FIELDS = %w[name privacy_setting website admin_granted_access require_two_factor assistants_allowed].freeze
 
   has_many :projects, dependent: :destroy
   has_many :data_exports, dependent: :destroy
@@ -50,6 +50,15 @@ class Organization < ApplicationRecord
 
   def deleted?
     deleted_at.present?
+  end
+
+  # Turning assistants back on later must not revive connections made before:
+  # each member consents again.
+  def forbid_assistants!
+    with_lock("FOR NO KEY UPDATE") do
+      update!(assistants_allowed: false)
+      Oauth::Connection.active.reaching(self).includes(:user, :application).find_each { it.revoke_for!(self) }
+    end
   end
 
   def erase!

@@ -1,0 +1,55 @@
+<% content_for :title, t(".title", app: consent.application.name, site: Mcp.site_name) %>
+<% content_for :robots, "noindex" %>
+<%# Drawn by Turbo after sign-in or the confirmation step, the document keeps
+    that page's form-action policy and the browser blocks the redirect to the app. %>
+<% turbo_page_requires_reload %>
+
+<div class="flex flex-col gap-6 min-w-0">
+  <div class="flex flex-col gap-2 min-w-0">
+    <h1 class="text-2xl font-bold wrap-break-word"><%= t(".title", app: consent.application.name, site: Mcp.site_name) %></h1>
+    <p class="text-base-content/70 wrap-break-word"><%= t(".destination_html", destination: tag.strong(consent.destination, class: "break-all"), site: Mcp.site_name) %></p>
+  </div>
+
+  <div class="flex flex-col gap-2 min-w-0">
+    <h2 class="font-medium"><%= t(".scopes") %></h2>
+    <ul class="list-disc ps-5">
+      <% consent.scopes.each do |scope| %>
+        <li><%= api_scope_label(scope) %></li>
+      <% end %>
+    </ul>
+    <p class="text-base-content/70 wrap-break-word"><%= t(".limits", days: Oauth::Connection::LIFETIME.in_days.to_i) %></p>
+    <% if consent.invites_administrators? %>
+      <div class="alert alert-warning">
+        <%= icon_tag "exclamation-circle", class: "size-6 shrink-0" %>
+        <p class="min-w-0 wrap-break-word"><%= t(".invites_warning") %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-2 min-w-0">
+    <%= form_with url: oauth_authorization_path, class: "flex flex-col gap-4 min-w-0", data: { turbo: false } do |form| %>
+      <% consent.request_params.each do |name, value| %>
+        <%= hidden_field_tag name, value, id: nil %>
+      <% end %>
+      <% if consent.starts_empty? %>
+        <p class="min-w-0 wrap-break-word"><%= t(".no_organization") %></p>
+      <% else %>
+        <div class="min-w-0" role="group" aria-labelledby="consent-organizations">
+          <p id="consent-organizations" class="font-medium"><%= t(".organizations") %></p>
+          <% if consent.may_choose_none? %>
+            <p class="text-sm text-base-content/70 min-w-0 wrap-break-word"><%= t(".choose_none") %></p>
+          <% end %>
+          <% consent.organizations.each do |organization| %>
+            <label class="flex items-center gap-2 py-1 min-w-0">
+              <%= check_box_tag "organization_ids[]", organization.to_param, consent.preselected?(organization), id: nil, class: "checkbox" %>
+              <span class="min-w-0 wrap-break-word"><%= organization.name %></span>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+      <%= form.button t(".approve"), class: "btn btn-primary w-full" %>
+    <% end %>
+    <%# Its own form: a CSRF token is valid only for the method of the form it came from. %>
+    <%= button_to t(".deny"), oauth_authorization_path, method: :delete, params: consent.request_params, class: "btn btn-soft w-full", form: { data: { turbo: false } } %>
+  </div>
+</div>
