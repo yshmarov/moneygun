@@ -3,6 +3,12 @@
 class Users::EmailChangesController < ApplicationController
   rate_limit to: 10, within: 15.minutes, only: :create,
              with: -> { redirect_to edit_user_path, alert: t("users.email_changes.rate_limited") }
+  # Unbounded guesses at the code would bind an address nobody proved, along
+  # with every invitation sent to it. Per account too, as for sign-in codes.
+  rate_limit to: 10, within: 15.minutes, only: :update, name: "ip",
+             with: -> { redirect_to user_email_change_path, alert: t("users.email_changes.rate_limited") }
+  rate_limit to: 10, within: 15.minutes, only: :update, name: "account", by: -> { current_user.id },
+             with: -> { redirect_to user_email_change_path, alert: t("users.email_changes.rate_limited") }
   before_action -> { require_sudo(:change_email) }, only: %i[new create]
   before_action :ensure_pending_email_change, only: %i[show update]
 

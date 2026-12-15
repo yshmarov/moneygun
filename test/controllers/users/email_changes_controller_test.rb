@@ -77,4 +77,22 @@ class Users::EmailChangesControllerTest < ActionDispatch::IntegrationTest
     assert MagicLink.exists?(sign_in_link.id)
     assert_not_equal "newemail@example.com", @user.reload.email
   end
+
+  test "guesses at the email-change code are rate limited per account" do
+    magic_link = @user.send_magic_link(for: :email_change, new_email: "newemail@example.com")
+    verifier = Rails.application.message_verifier(:pending_email_change)
+    cookies[:pending_email_change_token] = encrypt_cookie_value(
+      :pending_email_change_token,
+      verifier.generate(magic_link.new_email, expires_at: magic_link.expires_at)
+    )
+    Users::EmailChangesController.cache_store.stubs(:increment).returns(*1.upto(12).flat_map { |count| [count, count] })
+
+    10.times { patch user_email_change_path, params: { code: "000000" } }
+    patch user_email_change_path, params: { code: magic_link.code }
+
+    assert_redirected_to user_email_change_path
+    assert_equal I18n.t("users.email_changes.rate_limited"), flash[:alert]
+    assert_equal users(:one).email, @user.reload.email
+    assert MagicLink.exists?(magic_link.id)
+  end
 end
