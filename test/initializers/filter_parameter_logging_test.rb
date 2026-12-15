@@ -10,4 +10,13 @@ class FilterParameterLoggingTest < ActiveSupport::TestCase
 
     assert_equal({ "code" => "[FILTERED]", "SAMLResponse" => "[FILTERED]", "country_code" => "PL" }, filtered)
   end
+
+  test "keeps webhook URLs out of logs from both the form and the API" do
+    filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+    url = "https://receiver.example/key"
+
+    filtered = filter.filter("webhook_endpoint" => { "url" => url }, "webhook" => { "url" => url }, "project" => { "url" => "kept" })
+
+    assert_equal({ "webhook_endpoint" => { "url" => "[FILTERED]" }, "webhook" => { "url" => "[FILTERED]" }, "project" => { "url" => "kept" } }, filtered)
+  end
 end

@@ -39,6 +39,10 @@ fr:
       user/access_token:
         name: Nom
         scopes: Autorisations
+      webhook_endpoint:
+        events: Événements
+        name: Nom
+        url: Destination
     errors:
       models:
         sso_connection:
@@ -66,9 +70,12 @@ fr:
         other: "%{count} erreurs ont empêché ce %{resource} d'être enregistré :"
   integrations:
     api_reference: Référence de l’API
+    confirm: Confirmer ?
+    disabled: Désactivé
     done: Terminé
     enabled: Activé
     name: Nom
+    save: Enregistrer
     scopes:
       audit_log_read: Consulter le journal d’audit
       billing_read: Consulter l’état de la facturation
@@ -80,7 +87,15 @@ fr:
       organizations_write: Renommer l’organisation
       projects_read: Consulter les projets
       projects_write: Créer, modifier et supprimer des projets
+      webhooks_read: Consulter les webhooks et l’historique des remises
+      webhooks_write: Gérer les webhooks
     secret_once: Copiez cet identifiant maintenant. Il ne sera plus affiché.
+    statuses:
+      cancelled: Annulée
+      delivered: Remise
+      delivering: En cours de remise
+      failed: Échouée
+      pending: En attente
     tokens:
       create: Créer un jeton d’API
       created: Jeton d’API créé
@@ -122,6 +137,30 @@ fr:
         expired: Expiré
         revoked: Révoqué
       title: Jetons d’API personnels
+    webhooks:
+      attempt: 'Tentative %{number} : %{result}'
+      create: Créer un webhook
+      deliveries: Remises récentes
+      delivery_hint: L’historique des remises est conservé 30 jours. Modifier la destination, les événements, l’état d’activation ou le secret de signature annule les remises en attente.
+      edit: Modifier le webhook
+      event_id: Identifiant de l’événement
+      events: Événements
+      failure_message: Une remise de webhook a définitivement échoué ou a épuisé ses nouvelles tentatives. Consultez l’historique des remises.
+      failure_subject: Échec de remise d’un webhook
+      failure_warning: 'Une remise a échoué. Ce webhook reste activé ; consultez son historique de remises. Échec enregistré :'
+      hint: Envoyez des événements signés à vos propres systèmes lorsque des projets changent.
+      intro: Recevez un événement à une adresse HTTPS publique lorsqu’un projet est créé, modifié ou supprimé. Les administrateurs gèrent les webhooks, qui continuent de fonctionner quand l’équipe change.
+      limit: Une organisation peut avoir jusqu’à %{limit} webhooks.
+      next_retry: Prochaine tentative prévue le
+      remove: Supprimer le webhook
+      retry: Réessayer la remise
+      retry_paused: Les nouvelles tentatives sont suspendues tant que les intégrations sont désactivées.
+      review_delivery: Consulter l’historique des remises
+      rotate: Renouveler le secret de signature
+      test: Envoyer un événement de test
+      title: Webhooks
+      url: Destination HTTPS
+      url_hint: Utilisez une adresse HTTPS publique sur le port 443. Les redirections ne sont pas suivies.
   magic_link_mailer:
     email_change_verification:
       expires_in: Ce code sera valable %{time}.

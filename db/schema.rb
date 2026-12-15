@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_100100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -289,6 +289,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100100) do
     t.index ["queue_name"], name: "index_good_jobs_on_queue_name"
     t.index ["scheduled_at", "queue_name"], name: "index_good_jobs_on_scheduled_at_and_queue_name"
     t.index ["scheduled_at"], name: "index_good_jobs_on_scheduled_at", where: "(finished_at IS NULL)"
+  end
+
+  create_table "integration_events", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.string "owner_type", default: "Organization", null: false
+    t.string "event_type", null: false
+    t.string "deduplication_key"
+    t.jsonb "data", default: {}, null: false
+    t.datetime "dispatched_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deduplication_key"], name: "index_integration_events_on_deduplication_key", unique: true
+    t.index ["organization_id"], name: "index_integration_events_on_organization_id"
   end
 
   create_table "invitations", force: :cascade do |t|
@@ -846,6 +859,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100100) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  create_table "webhook_attempts", force: :cascade do |t|
+    t.bigint "webhook_delivery_id", null: false
+    t.integer "number", null: false
+    t.integer "response_code"
+    t.string "error_code"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["webhook_delivery_id"], name: "index_webhook_attempts_on_webhook_delivery_id"
+  end
+
+  create_table "webhook_deliveries", force: :cascade do |t|
+    t.bigint "webhook_endpoint_id", null: false
+    t.bigint "integration_event_id", null: false
+    t.integer "generation", null: false
+    t.string "status", default: "pending", null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "next_attempt_at", null: false
+    t.datetime "locked_at"
+    t.datetime "delivered_at"
+    t.integer "response_code"
+    t.string "error_code"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["integration_event_id"], name: "index_webhook_deliveries_on_integration_event_id"
+    t.index ["status", "next_attempt_at"], name: "index_webhook_deliveries_on_status_and_next_attempt_at"
+    t.index ["webhook_endpoint_id", "integration_event_id"], name: "webhook_delivery_event", unique: true
+  end
+
+  create_table "webhook_endpoints", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.string "owner_type", default: "Organization", null: false
+    t.string "name", limit: 100, null: false
+    t.text "url", null: false
+    t.text "secret", null: false
+    t.string "events", default: [], null: false, array: true
+    t.boolean "enabled", default: true, null: false
+    t.integer "generation", default: 1, null: false
+    t.datetime "failure_started_at"
+    t.bigint "failure_alert_id"
+    t.datetime "failure_alert_enqueued_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["failure_alert_id"], name: "index_webhook_endpoints_on_failure_alert_id"
+    t.index ["organization_id"], name: "index_webhook_endpoints_on_organization_id"
+  end
+
   add_foreign_key "access_requests", "organizations"
   add_foreign_key "access_requests", "users"
   add_foreign_key "access_requests", "users", column: "completed_by"
@@ -855,6 +914,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100100) do
   add_foreign_key "audit_logs", "organizations", on_delete: :cascade
   add_foreign_key "data_exports", "memberships"
   add_foreign_key "data_exports", "organizations"
+  add_foreign_key "integration_events", "organizations"
   add_foreign_key "invitations", "organizations"
   add_foreign_key "invitations", "users", column: "invited_by_id", on_delete: :nullify
   add_foreign_key "magic_links", "users"
@@ -881,6 +941,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100100) do
   add_foreign_key "sso_connections", "organizations", on_delete: :cascade
   add_foreign_key "sso_domains", "sso_connections", on_delete: :cascade
   add_foreign_key "user_access_tokens", "users"
+  add_foreign_key "webhook_attempts", "webhook_deliveries", on_delete: :cascade
+  add_foreign_key "webhook_deliveries", "integration_events", on_delete: :cascade
+  add_foreign_key "webhook_deliveries", "webhook_endpoints", on_delete: :cascade
+  add_foreign_key "webhook_endpoints", "noticed_events", column: "failure_alert_id", on_delete: :nullify
+  add_foreign_key "webhook_endpoints", "organizations"
 
   create_function :audit_logs_block_update, sql_definition: <<-'SQL'
       CREATE OR REPLACE FUNCTION public.audit_logs_block_update()

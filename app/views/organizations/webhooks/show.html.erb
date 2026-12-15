@@ -1,0 +1,59 @@
+<% content_for :title, t("integrations.webhooks.title") %>
+<%= turbo_frame_tag dom_id(@endpoint), target: "_top" do %>
+  <%= render SectionComponent.new(full_width: false) do |component| %>
+    <% component.with_page_title @endpoint.name, back_to: organization_webhooks_path(@organization) %>
+    <% component.with_action_list do %>
+      <% if policy(@endpoint).update? %>
+        <%= link_to t("integrations.webhooks.edit"), edit_organization_webhook_path(@organization, @endpoint), class: "btn btn-outline" %>
+      <% end %>
+    <% end %>
+    <p class="break-all"><%= @endpoint.url %></p>
+    <p><%= @endpoint.enabled? ? t("integrations.enabled") : t("integrations.disabled") %></p>
+    <% if @endpoint.failure_started_at? %>
+      <div role="status" class="alert alert-warning">
+        <%= icon_tag "exclamation-circle", class: "size-6 shrink-0" %>
+        <p><%= t("integrations.webhooks.failure_warning") %> <%= local_time_tag @endpoint.failure_started_at, format: :short_time %></p>
+      </div>
+    <% end %>
+    <% if @secret %>
+      <p><%= t("integrations.secret_once") %></p>
+      <%= render "shared/copy_field", value: @secret %>
+    <% end %>
+    <div class="flex flex-wrap gap-2">
+      <% if policy(@endpoint).update? %>
+        <% if @endpoint.enabled? %>
+          <%= button_to t("integrations.webhooks.test"), test_organization_webhook_path(@organization, @endpoint), class: "btn btn-outline" %>
+        <% end %>
+        <%= button_to t("integrations.webhooks.rotate"), rotate_organization_webhook_path(@organization, @endpoint), class: "btn btn-outline", form: { data: { turbo_frame: dom_id(@endpoint) } }, data: { turbo_confirm: t("integrations.confirm") } %>
+      <% end %>
+      <% if policy(@endpoint).destroy? %>
+        <%= button_to t("integrations.webhooks.remove"), organization_webhook_path(@organization, @endpoint), method: :delete, class: "btn btn-error btn-outline", data: { turbo_confirm: t("integrations.confirm") } %>
+      <% end %>
+    </div>
+    <h2 class="text-lg font-semibold"><%= t("integrations.webhooks.deliveries") %></h2>
+    <p><%= t("integrations.webhooks.delivery_hint") %></p>
+    <% if @deliveries.any? %>
+      <ul class="list bg-base-200 rounded-box">
+        <% @deliveries.each do |delivery| %>
+          <li class="list-row flex flex-col gap-2 wrap-break-word">
+            <p><%= delivery.integration_event.event_type %> · <%= t("integrations.statuses.#{delivery.status}") %></p>
+            <p><%= local_time_tag delivery.created_at, format: :short_time %></p>
+            <p><%= t("integrations.webhooks.event_id") %>: <code class="break-all"><%= delivery.integration_event.to_param %></code></p>
+            <% if delivery.pending? && delivery.webhook_attempts.any? && delivery.generation == @endpoint.generation %>
+              <p><%= t("integrations.webhooks.next_retry") %>: <%= local_time_tag delivery.next_attempt_at, format: :short_time %></p>
+              <% unless @endpoint.enabled? && Integrations.enabled?(@organization) %><p><%= t("integrations.webhooks.retry_paused") %></p><% end %>
+            <% end %>
+            <% delivery.webhook_attempts.each do |attempt| %>
+              <p><%= t("integrations.webhooks.attempt", number: attempt.number, result: attempt.response_code || attempt.error_code) %> · <%= local_time_tag attempt.created_at, format: :short_time %></p>
+            <% end %>
+            <% if delivery.retryable? && policy(@endpoint).retry? %>
+              <%= button_to t("integrations.webhooks.retry"), retry_organization_webhook_delivery_path(@organization, @endpoint, delivery), class: "btn btn-outline" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <%= empty_state icon: "svg/link.svg" %>
+    <% end %>
+  <% end %>
+<% end %>

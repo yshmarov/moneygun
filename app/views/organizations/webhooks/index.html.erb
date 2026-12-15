@@ -1,0 +1,24 @@
+<% content_for :title, t("integrations.webhooks.title") %>
+<%= render SectionComponent.new(full_width: false) do |component| %>
+  <% component.with_page_title t("integrations.webhooks.title"), back_to: edit_organization_path(@organization) %>
+  <% component.with_action_list do %>
+    <%= render "integrations/api_reference_link" %>
+    <% if policy(WebhookEndpoint).create? %>
+      <%= link_to t("integrations.webhooks.create"), new_organization_webhook_path(@organization), class: "btn btn-primary" %>
+    <% end %>
+  <% end %>
+  <p><%= t("integrations.webhooks.intro") %></p>
+  <% if @endpoints.any? %>
+    <ul class="list bg-base-200 rounded-box">
+      <% @endpoints.each do |endpoint| %>
+        <li class="list-row min-w-0 wrap-break-word">
+          <%= link_to endpoint.name, organization_webhook_path(@organization, endpoint), class: "link" %>
+          <span><%= endpoint.enabled? ? t("integrations.enabled") : t("integrations.disabled") %></span>
+          <% if endpoint.failure_started_at? %><span><%= t("integrations.webhooks.failure_subject") %></span><% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <%= empty_state icon: "svg/link.svg" %>
+  <% end %>
+<% end %>

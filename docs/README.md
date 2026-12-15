@@ -12,7 +12,7 @@
 - **[Authentication](authentication.md)** - Passwordless sessions, MFA, and step-up authentication
 - **[Security](security.md)** - Audit logs, tenant isolation, and protected files
 - **[Enterprise identity](enterprise-identity.md)** - SAML SSO and SCIM provisioning
-- **[API](api.md)** - Personal and organization tokens, scopes, JSON endpoints, errors, pagination and idempotency
+- **[API](api.md)** - Personal and organization tokens, scopes, JSON endpoints, errors, pagination and idempotency, and outgoing webhooks
 
 ### 3. Build Features
 

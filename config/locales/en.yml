@@ -64,6 +64,10 @@ en:
       user/access_token:
         name: Name
         scopes: Permissions
+      webhook_endpoint:
+        events: Events
+        name: Name
+        url: Destination
     errors:
       models:
         organization:
@@ -129,9 +133,12 @@ en:
       title: Home
   integrations:
     api_reference: API reference
+    confirm: Are you sure?
+    disabled: Disabled
     done: Done
     enabled: Enabled
     name: Name
+    save: Save
     scopes:
       audit_log_read: Read the audit trail
       billing_read: Read billing status
@@ -143,7 +150,15 @@ en:
       organizations_write: Rename the organization
       projects_read: Read projects
       projects_write: Create, change and delete projects
+      webhooks_read: Read webhooks and delivery history
+      webhooks_write: Manage webhooks
     secret_once: Copy this credential now. It will not be shown again.
+    statuses:
+      cancelled: Cancelled
+      delivered: Delivered
+      delivering: Delivering
+      failed: Failed
+      pending: Pending
     tokens:
       create: Create API token
       created: API token created
@@ -185,6 +200,30 @@ en:
         expired: Expired
         revoked: Revoked
       title: Personal API tokens
+    webhooks:
+      attempt: 'Attempt %{number}: %{result}'
+      create: Create webhook
+      deliveries: Recent deliveries
+      delivery_hint: Delivery history is kept for 30 days. Changing the destination, events, enabled state or signing secret cancels pending deliveries.
+      edit: Edit webhook
+      event_id: Event ID
+      events: Events
+      failure_message: A webhook delivery failed permanently or used up its retries. Review the delivery history.
+      failure_subject: Webhook delivery failed
+      failure_warning: 'A delivery failed. This webhook stays enabled; review its delivery history. Failure recorded:'
+      hint: Send signed events to your own systems when projects change.
+      intro: Receive an event at a public HTTPS address when a project is created, changed or deleted. Administrators manage webhooks, and they keep working when staff change.
+      limit: An organization can have up to %{limit} webhooks.
+      next_retry: Next retry scheduled for
+      remove: Delete webhook
+      retry: Retry delivery
+      retry_paused: Retries are paused while integrations are disabled.
+      review_delivery: Review delivery history
+      rotate: Rotate signing secret
+      test: Send test event
+      title: Webhooks
+      url: HTTPS destination
+      url_hint: Use a public HTTPS address on port 443. Redirects are not followed.
   invitations:
     accept:
       success: Invitation accepted

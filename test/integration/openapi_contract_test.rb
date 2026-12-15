@@ -12,7 +12,7 @@ class OpenapiContractTest < ActionDispatch::IntegrationTest
   ERROR_CODES = {
     "400" => %w[invalid_request], "401" => %w[invalid_token],
     "403" => %w[agreement_required forbidden insufficient_scope two_factor_required], "404" => %w[not_found],
-    "409" => %w[idempotency_key_reused idempotency_key_in_progress invitation_unavailable already_subscribed no_subscription],
+    "409" => %w[idempotency_key_reused idempotency_key_in_progress invitation_unavailable already_subscribed no_subscription not_retryable],
     "422" => %w[validation_failed], "429" => %w[rate_limited], "503" => %w[temporarily_unavailable]
   }.freeze
 
@@ -213,6 +213,65 @@ class OpenapiContractTest < ActionDispatch::IntegrationTest
     post organization_subscriptions_billing_portal_path(@organization, format: :json), headers: @headers
 
     assert_contract_response("/organizations/{organization_id}/subscriptions/billing_portal.json", 201, method: "post")
+  end
+
+  test "webhook operations follow the published contract" do
+    base = "/organizations/{organization_id}/webhooks"
+    post organization_webhooks_path(@organization, format: :json), params: { webhook: { name: "Contract", url: "https://receiver.example/events", events: %w[project.created project.deleted] } }, headers: @headers, as: :json
+
+    assert_contract_response("#{base}.json", 201, method: "post")
+    endpoint = @organization.webhook_endpoints.find(WebhookEndpoint.decode_id(response.parsed_body["id"]))
+    post organization_webhooks_path(@organization, format: :json), params: { webhook: { name: "Contract", url: "https://127.0.0.1/events", events: %w[project.created] } }, headers: @headers, as: :json
+
+    assert_contract_response("#{base}.json", 422, method: "post")
+    get organization_webhooks_path(@organization, format: :json), headers: @headers
+
+    assert_contract_response("#{base}.json")
+    get organization_webhook_path(@organization, endpoint, format: :json), headers: @headers
+
+    assert_contract_response("#{base}/{webhook_id}.json")
+    patch organization_webhook_path(@organization, endpoint, format: :json), params: { webhook: { enabled: true } }, headers: @headers, as: :json
+
+    assert_contract_response("#{base}/{webhook_id}.json", 200, method: "patch")
+    post rotate_organization_webhook_path(@organization, endpoint, format: :json), headers: @headers
+
+    assert_contract_response("#{base}/{webhook_id}/rotate.json", 200, method: "post")
+    post test_organization_webhook_path(@organization, endpoint, format: :json), headers: @headers
+
+    assert_contract_response("#{base}/{webhook_id}/test.json", 202, method: "post")
+    delivery = endpoint.webhook_deliveries.sole
+    get organization_webhook_deliveries_path(@organization, endpoint, format: :json), headers: @headers
+
+    assert_contract_response("#{base}/{webhook_id}/deliveries.json")
+    post retry_organization_webhook_delivery_path(@organization, endpoint, delivery, format: :json), headers: @headers
+
+    assert_contract_response("#{base}/{webhook_id}/deliveries/{delivery_id}/retry.json", 409, method: "post")
+    delivery.update!(status: "failed")
+    post retry_organization_webhook_delivery_path(@organization, endpoint, delivery, format: :json), headers: @headers
+
+    assert_contract_response("#{base}/{webhook_id}/deliveries/{delivery_id}/retry.json", 202, method: "post")
+    delete organization_webhook_path(@organization, endpoint, format: :json), headers: @headers
+
+    assert_response :no_content
+  end
+
+  test "the events a webhook receives follow the published event schemas" do
+    @organization.webhook_endpoints.create!(name: "Contract", url: "https://receiver.example/events", events: WebhookEndpoint::EVENTS)
+    project = @organization.projects.create!(name: "Evented", membership: memberships(:one))
+    project.update!(status: "completed")
+    project.destroy!
+    events = @organization.integration_events.order(:id).to_a
+
+    assert_equal %w[project.created project.updated project.deleted], events.map(&:event_type)
+    events.each do |event|
+      assert_empty CONTRACT.ref("#/components/schemas/ProjectEvent").validate(JSON.parse(event.payload)).to_a, event.event_type
+    end
+    test_event = @organization.integration_events.create!(event_type: "webhook.test", data: { organization_id: @organization.to_param })
+
+    assert_empty CONTRACT.ref("#/components/schemas/TestEvent").validate(JSON.parse(test_event.payload)).to_a
+    assert_equal WebhookEndpoint::EVENTS, DOCUMENT.dig("components", "schemas", "ProjectEvent", "properties", "type", "enum")
+    assert_equal WebhookEndpoint::EVENTS, DOCUMENT.dig("components", "schemas", "WebhookCreateInput", "properties", "webhook", "properties", "events", "items", "enum")
+    assert_equal WebhookDelivery.statuses.keys, DOCUMENT.dig("components", "schemas", "Delivery", "properties", "status", "enum")
   end
 
   private

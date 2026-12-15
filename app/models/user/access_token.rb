@@ -7,7 +7,7 @@ class User::AccessToken < ApplicationRecord
   # other), then update docs/api.md and config/openapi.json. Secret scanners
   # recognise a token by its prefix.
   PREFIX = "mg_pat_"
-  SCOPES = %w[projects:read projects:write members:read members:write audit_log:read billing:read billing:write organizations:write organizations:create invitations:respond].freeze
+  SCOPES = %w[projects:read projects:write members:read members:write audit_log:read billing:read billing:write organizations:write organizations:create invitations:respond webhooks:read webhooks:write].freeze
   self.table_name = "user_access_tokens"
 
   include ApiCredential

@@ -18,7 +18,7 @@ class SetupApiTest < ActionDispatch::IntegrationTest
     body = response.parsed_body
     organization = @user.organizations.find(body.fetch("id"))
 
-    assert_equal %w[audit_trail_url billing_url id invitations_url members_url membership_id name projects_url], body.keys.sort
+    assert_equal %w[audit_trail_url billing_url id invitations_url members_url membership_id name projects_url webhooks_url], body.keys.sort
     assert_equal "API organization", body["name"]
     assert_equal @user, organization.owner
     assert_predicate organization.memberships.find(body["membership_id"]), :admin?

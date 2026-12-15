@@ -42,6 +42,8 @@ A scope is chosen when a token is created and cannot be changed afterwards. Writ
 | `organizations:write`  | Rename the organization                             | yes      | yes          |
 | `organizations:create` | Create an organization                              | yes      | no           |
 | `invitations:respond`  | List, accept and decline the user's own invitations | yes      | no           |
+| `webhooks:read`        | List webhooks and their deliveries                  | yes      | yes          |
+| `webhooks:write`       | Create, change, delete webhooks, send tests, retry  | yes      | yes          |
 
 A project created by an organization token has no creator membership (`Project#membership` is nil). The audit log names the token instead.
 
@@ -64,6 +66,10 @@ Start with `GET /identity.json`: it returns the token's scopes and expiry and th
 | Billing status                           | `GET /organizations/:id/subscriptions.json`                                                                                  | `billing:read`                  |
 | Checkout link                            | `POST /organizations/:id/subscriptions/checkout.json`                                                                        | `billing:write`                 |
 | Billing portal link                      | `POST /organizations/:id/subscriptions/billing_portal.json`                                                                  | `billing:write`                 |
+| List, read webhooks                      | `GET /organizations/:id/webhooks.json`, `.../webhooks/:id.json`                                                              | `webhooks:read`                 |
+| Create, update, delete a webhook         | `POST /organizations/:id/webhooks.json`, `PATCH`, `DELETE .../webhooks/:id.json`                                             | `webhooks:write`                |
+| Rotate secret, send a test event         | `POST .../webhooks/:id/rotate.json`, `POST .../webhooks/:id/test.json`                                                       | `webhooks:write`                |
+| List, retry deliveries                   | `GET .../webhooks/:id/deliveries.json`, `POST .../webhooks/:id/deliveries/:delivery_id/retry.json`                           | `webhooks:read`, `:write`       |
 | Your invitations                         | `GET /me/invitations.json`, `PATCH /me/invitations/:id/accept.json`, `.../decline.json`                                      | `invitations:respond`           |
 
 Only these paths are reachable with a token, and only as JSON. Any other path, or the HTML form of these, answers `404`. Request bodies are strict: an unknown field answers `400 invalid_request` instead of being ignored, and files, secrets, money and contact fields on projects cannot be written at all. Responses carry scalar fields only: no files, no secrets, and the audit trail lists who did what and when, never the changed values.
@@ -130,3 +136,63 @@ Calls through a token are audited like any other action. Entries made by a token
 2. Branch on `Current.access_token` to render JSON, keep `authorize`/`authorize_api` so policies still apply, and use `api_body` for the request body allowlist.
 3. Add the operation, with a complete response example, to `config/openapi.json`. The contract test fails if an operation's `security` entry does not match the declared scope, if an example does not validate against its schema, or if a declared action is missing from the document.
 4. Add the scope to `User::AccessToken::SCOPES` (and `Organization::AccessToken::SCOPES` if organization tokens may hold it), with its label under `integrations.scopes` in `config/locales`.
+
+## Webhooks
+
+A webhook sends a signed `POST` to an HTTPS address of yours when something happens in an organization, so a system does not have to poll. Administrators manage them under the organization's settings (Webhooks), and the API manages the same objects with `webhooks:read` and `webhooks:write`, for personal and organization tokens alike. An organization has up to 10 webhooks, and they belong to the organization, so they keep working when staff change.
+
+### Events
+
+| Event             | Sent when                                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `project.created` | A project is created, from the web application, the API or any other code                                                     |
+| `project.updated` | A project changes in a field the API reports (name, description, status, priority, category, active, dates, completion, tags) |
+| `project.deleted` | A project is deleted. The event still carries the project as it was                                                           |
+| `webhook.test`    | You ask for a test event. Always allowed, whatever events the webhook chose                                                   |
+
+A change to a file, a secret, money or a contact field alone sends nothing: those are outside the API, so a webhook cannot reveal them. Deleting a whole organization sends nothing. The payload is the project snapshot without its links, so it needs no host to build:
+
+```json
+{
+  "id": "bCdEfg",
+  "type": "project.updated",
+  "created_at": "2026-11-09T16:42:00Z",
+  "data": { "id": "pQrStu", "organization_id": "gHiJkl", "name": "Website relaunch", "status": "in_progress" }
+}
+```
+
+(`data` carries every field of the API's project, abbreviated here.) `config/openapi.json` describes the payloads under `webhooks` and the management operations under `paths`.
+
+### Verifying a delivery
+
+Moneygun signs every request as [Standard Webhooks](https://www.standardwebhooks.com), so a library for your language verifies it. Each request has `webhook-id` (the event ID, the same on every retry), `webhook-timestamp` (seconds, set for each attempt) and `webhook-signature` (`v1,` and a base64 HMAC-SHA256 of `webhook-id.webhook-timestamp.raw body`, keyed with the base64-decoded part of the secret after `whsec_`). Check the signature against the raw body, reject old timestamps, and deduplicate by `webhook-id`: delivery is at least once and not ordered.
+
+The signing secret is shown once, when the webhook is created or its secret rotated. Rotating replaces it immediately, with no overlap, and cancels deliveries still waiting under the old secret. Secrets, destinations and event payloads are encrypted in the database.
+
+### Where deliveries may go
+
+The address must be `https` on port 443 with a public host, without credentials or a fragment. Before each attempt Moneygun resolves the host again and refuses private, loopback, link-local, reserved and mixed answers, connects to the address it checked, ignores proxy settings, never follows redirects, and gives up after 5 seconds of connecting or silence and 15 seconds in all. A refused destination fails permanently (`unsafe_destination`); a network problem is `connection_failed`.
+
+### Retries and health
+
+A response in the 2xx range is a success. Anything else is retried after 1 minute, 5 minutes, 30 minutes, 2 hours, 6 hours and 24 hours, then the delivery is `failed`. A failure never disables a webhook. The first permanent failure marks it as failing (`failing_since`) and tells the organization's administrators once, in the application and by email, without naming the webhook or its destination. A later success, or a change to its destination, secret, events or enabled state, ends the episode.
+
+Changing the destination, secret, events or enabled state cancels deliveries still waiting under the old configuration. Failed and cancelled deliveries can be retried from the webhook page or with `POST .../deliveries/:delivery_id/retry.json` (any other delivery answers `409 not_retryable`); a retry runs against the current configuration. Delivery history is kept for 30 days. The stop flags apply: while `integrations_paused` is on, or the organization is blocked, nothing is sent and retries wait; a webhook can still be inspected and deleted in the web application.
+
+Creating, changing, rotating and testing a webhook are limited to 20 a minute per organization, and each creation, change and removal is audited (`integration.webhook_created`, `integration.webhook_updated`, `integration.webhook_removed`), as the API's actor when a token made it. Webhook configuration is in an organization's data export without secrets and with only the destination's host.
+
+### Adding your own event type
+
+1. Add the name to `WebhookEndpoint::EVENTS` in `app/models/webhook_endpoint.rb`, and to the event lists in `config/openapi.json` (the `ProjectEvent`-style payload schema, `Webhook`, `WebhookCreateInput`, `WebhookUpdateInput` and `Delivery`). The contract test compares the lists.
+2. Record it where the change happens, in the same transaction, so every way of making the change reports it and a rollback reports nothing. `app/models/concerns/project_integrations.rb` is the pattern:
+
+   ```ruby
+   organization.integration_events.create!(owner: organization, event_type: "invoice.paid", data: snapshot)
+   ```
+
+   Guard it with `Integrations.delivering?(organization)` so an organization with no enabled webhook records nothing, keep the snapshot to fields you would return from the API, and skip it while the organization itself is being deleted. For something a scheduled job raises, pass a `deduplication_key` (unique per event) so a rerun cannot announce it twice.
+
+3. The event is dispatched after the transaction commits; a recurring job (`Integrations::SweepJob`) recovers dispatches and deliveries a queue outage lost and expires events after 30 days.
+4. Rename the user agent (`WebhookEndpoint.user_agent`) for your product.
+
+Generic delivery logic lives in `app/models/webhooks/` and knows nothing about projects; the application's rules live on `WebhookEndpoint` and `IntegrationEvent`.
