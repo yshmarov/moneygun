@@ -81,7 +81,7 @@ class StripeSetup
   end
 
   def sync_price(lookup_key, plan, current, product)
-    return say("#{lookup_key}: #{current.id} is up to date") if current && matches?(current, plan) && current.tax_behavior == "exclusive"
+    return say("#{lookup_key}: #{current.id} is up to date") if current && matches?(current, plan) && tax_settled?(current)
 
     # Stripe lets an unspecified tax behavior be set once, without a new price.
     if current && matches?(current, plan) && current.tax_behavior == "unspecified"
@@ -97,6 +97,11 @@ class StripeSetup
   def matches?(price, plan)
     price.unit_amount == plan[:unit_amount] && price.currency == plan[:currency] &&
       price.recurring&.interval == plan[:interval] && (price.recurring&.interval_count || 1) == 1
+  end
+
+  # A price that someone made by hand keeps its tax behavior until tax is collected.
+  def tax_settled?(price)
+    !StripePrice.collect_tax? || price.tax_behavior == "exclusive"
   end
 
   def create_price(lookup_key, plan, product_id)
@@ -135,7 +140,10 @@ class StripeSetup
       features[:customer_update] = { enabled: true, allowed_updates: allowed }
     end
     @stripe.billing_portal.configurations.update(configuration.id, { features: })
-    say "Customer portal offers the current prices"
+    return say("Customer portal offers the current prices") if configuration.features.subscription_update&.enabled
+
+    warn_about("Customers cannot switch plans: that is turned off in the customer portal settings. " \
+               "Turn it on at https://dashboard.stripe.com/settings/billing/portal if you want it.")
   end
 
   def portal_products

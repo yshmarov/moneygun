@@ -45,7 +45,7 @@ bin/rails stripe:setup
 Run it once for test mode on your machine and once for live mode on the production server, with `bin/kamal app exec --roles=web "bin/rails stripe:setup"`. It prints which mode it works in. It is safe to run again, and does only what is missing:
 
 - creates the product and its prices, or updates them to match the settings;
-- offers the current prices in the customer portal;
+- lists the current prices in the customer portal, and tells you if switching plans is turned off there;
 - on the server, where `HOST` is set, creates the webhook endpoint and prints its signing secret. Stripe shows that secret once: add it to `stripe.signing_secret` in the credentials and deploy.
 
 Until the prices exist in Stripe, the pricing page shows no plans.
@@ -75,7 +75,7 @@ Prices exclude tax. To charge VAT or sales tax on top of them at checkout:
 
 Checkout then asks for a billing address and offers a field for a VAT or tax number. Stripe calculates the tax from both. Where the reverse charge applies, such as a business in another EU country with a valid VAT number, no VAT is added and the invoice says so.
 
-Stripe fixes whether a price includes tax, so `stripe:setup` sets prices to exclude it and replaces one that includes it. Subscriptions that started before you turned tax on are not changed: see Stripe's [migration guide](https://docs.stripe.com/billing/taxes/migration). Ask a tax adviser where you need to register.
+Stripe fixes whether a price includes tax, so with `collect_tax` on, `stripe:setup` sets prices to exclude it and replaces one that includes it. With it off, prices you made by hand keep their setting. Subscriptions that started before you turned tax on are not changed: see Stripe's [migration guide](https://docs.stripe.com/billing/taxes/migration). Ask a tax adviser where you need to register.
 
 ## Webhooks
 

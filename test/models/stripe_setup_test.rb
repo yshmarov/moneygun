@@ -14,7 +14,7 @@ class StripeSetupTest < ActiveSupport::TestCase
     @output = StringIO.new
     stub_list("products", [])
     stub_list("webhook_endpoints", [])
-    stub_list("billing_portal/configurations", [{ id: "bpc_1", features: { customer_update: { allowed_updates: ["email"] } } }])
+    stub_list("billing_portal/configurations", [{ id: "bpc_1", features: { subscription_update: { enabled: true }, customer_update: { allowed_updates: ["email"] } } }])
     stub_request(:post, "#{API}/billing_portal/configurations/bpc_1").to_return(json(id: "bpc_1"))
   end
 
@@ -43,7 +43,16 @@ class StripeSetupTest < ActiveSupport::TestCase
     assert_includes @output.string, "price_1 is up to date"
   end
 
-  test "a price made by hand is told to exclude tax without being replaced" do
+  test "a price made by hand keeps its tax behavior while no tax is collected" do
+    stub_list("prices", [price(tax_behavior: "inclusive")])
+    stub_product(metadata: {})
+    run_setup
+
+    assert_not_requested :post, /prices/
+  end
+
+  test "collecting tax tells a price made by hand to exclude it, without a new price" do
+    collect_tax
     stub_list("prices", [price(tax_behavior: "unspecified")])
     stub_product(metadata: {})
     update = stub_request(:post, "#{API}/prices/price_1").with(body: { "tax_behavior" => "exclusive" }).to_return(json(price))
@@ -51,6 +60,17 @@ class StripeSetupTest < ActiveSupport::TestCase
 
     assert_requested update
     assert_not_requested :post, "#{API}/prices"
+  end
+
+  test "collecting tax replaces a price that includes it" do
+    collect_tax
+    stub_request(:get, %r{#{API}/prices}o).to_return(json(list([price(tax_behavior: "inclusive")])), json(list([price(id: "price_2")])))
+    stub_product
+    stub_request(:post, "#{API}/prices").to_return(json(price(id: "price_2")))
+    stub_request(:post, "#{API}/prices/price_1").to_return(json(price))
+    run_setup
+
+    assert_requested :post, "#{API}/prices/price_1", body: { active: "false" }
   end
 
   test "a changed plan creates a price, moves the product's default and archives the old one" do
@@ -84,6 +104,16 @@ class StripeSetupTest < ActiveSupport::TestCase
 
     assert_includes @output.string, "The customer portal has no settings yet"
     assert_not_requested :post, /billing_portal/
+  end
+
+  test "a portal with plan switching off is reported, not changed" do
+    stub_list("prices", [price])
+    stub_product
+    stub_list("billing_portal/configurations", [{ id: "bpc_1", features: { subscription_update: { enabled: false } } }])
+    run_setup
+
+    assert_includes @output.string, "Customers cannot switch plans"
+    assert_not_includes @output.string, "offers the current prices"
   end
 
   test "the webhook endpoint is created once, with its secret shown" do
@@ -141,6 +171,11 @@ class StripeSetupTest < ActiveSupport::TestCase
   end
 
   private
+
+  def collect_tax
+    StripePrice.stubs(:collect_tax?).returns(true)
+    stub_request(:get, "#{API}/tax/settings").to_return(json(status: "pending"))
+  end
 
   def run_setup(webhook_host: nil)
     StripeSetup.new(webhook_host:, client: Stripe::StripeClient.new("sk_test_fake"), output: @output).call
