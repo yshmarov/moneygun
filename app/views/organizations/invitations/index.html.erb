@@ -30,5 +30,5 @@
       </tbody>
     </table>
   </div>
-  <div data-blank-slate><%= render EmptyStateComponent.new(title: t("organizations.invitations.index.empty"), icon: "📩") %></div>
+  <%= empty_state icon: "svg/user-group.svg", title: t("organizations.invitations.index.empty") %>
 <% end %>

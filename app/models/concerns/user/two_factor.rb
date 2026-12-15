@@ -42,6 +42,11 @@ module User::TwoFactor
     AuditLog.log_for_memberships!(memberships, action: "user.two_factor_disabled")
   end
 
+  # Turning it off would lock the person out of these organizations.
+  def organizations_requiring_two_factor
+    organizations.where(memberships: { deactivated_at: nil }, require_two_factor: true)
+  end
+
   def remaining_backup_codes_count
     backup_codes_list.size
   end

@@ -4,8 +4,25 @@ on:
   workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    # A filter here rather than a job that decides: that job billed a runner
+    # minute on every run. The website has its own workflow, ci-website.yml.
+    # Keep in step with IGNORED in deploy.yml.
+    paths-ignore:
+      - 'website/**'
+      - 'docs/**'
+      - '*.md'
+      - '.claude/**'
+      - '.agents/**'
+      - '.gitignore'
   push:
     branches: [main]
+    paths-ignore:
+      - 'website/**'
+      - 'docs/**'
+      - '*.md'
+      - '.claude/**'
+      - '.agents/**'
+      - '.gitignore'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -14,73 +31,11 @@ concurrency:
 permissions:
   contents: read
   pull-requests: read
+  actions: read
 
 jobs:
-  changes:
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 2
-
-      - name: Detect website changes
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
-        id: areas
-        with:
-          filters: |
-            website:
-              - 'website/**'
-
-      - name: Detect Rails changes
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
-        id: rails
-        with:
-          # A file counts as Rails only when it satisfies every exclusion.
-          predicate-quantifier: every
-          filters: |
-            rails:
-              - '!website/**'
-              - '!docs/**'
-              - '!README.md'
-    outputs:
-      website: ${{ steps.areas.outputs.website }}
-      rails: ${{ steps.rails.outputs.rails }}
-
-  lint:
-    needs: changes
-    if: needs.changes.outputs.rails == 'true' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-
-      - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips libimage-exiftool-perl qpdf
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
-        with:
-          ruby-version: .ruby-version
-          bundler-cache: true
-
-      - name: Scan for leaked secrets
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Lint and audit
-        run: bin/lint
-
   test:
-    needs: changes
-    if: needs.changes.outputs.rails == 'true' || github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -97,40 +52,87 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          # gitleaks diffs <base>^..<head> and the migration replay reads
+          # db/schema.rb at the base revision; both need full history.
+          fetch-depth: 0
+
+      # A merged pull request already passed this job on the same tree, and
+      # re-running it on main only bills minutes. Any lookup failure leaves
+      # tested unset, so the suite runs; the run still ends green for Deploy.
+      - name: Look for an earlier pass of this exact tree
+        id: gate
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "tested=$(.github/scripts/already-tested "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
 
       - name: Install packages
+        if: steps.gate.outputs.tested != 'true'
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips libimage-exiftool-perl qpdf
 
       - name: Set up Ruby
+        if: steps.gate.outputs.tested != 'true'
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: .ruby-version
           bundler-cache: true
 
+      # Lint shares this job rather than taking its own: a second runner repeats
+      # the checkout, packages and Ruby setup, and each job bills whole minutes.
+      # A manual run has no commit range, so the action would scan all history
+      # and fail on long-reviewed findings.
+      - name: Scan for leaked secrets
+        if: steps.gate.outputs.tested != 'true' && github.event_name != 'workflow_dispatch'
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Shared with bin/ci. Add or change checks in bin/lint.
+      - name: Lint and audit
+        if: steps.gate.outputs.tested != 'true'
+        run: bin/lint
+
       - name: Prepare and inspect database
+        if: steps.gate.outputs.tested != 'true'
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
         run: bin/rails db:test:prepare active_record_doctor
 
+      # The suite loads db/schema.rb and never migrates, so only a replay shows
+      # whether Strong Migrations will let production run the new migrations.
+      - name: Replay new migrations
+        if: steps.gate.outputs.tested != 'true'
+        env:
+          RAILS_ENV: test
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          MIGRATION_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bin/rails db:check_new_migrations
+
       - name: Check Zeitwerk eager loading
+        if: steps.gate.outputs.tested != 'true'
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
         run: bin/rails zeitwerk:check
 
       - name: Run unit tests
+        if: steps.gate.outputs.tested != 'true'
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
-          COVERAGE: true
+        # No COVERAGE here: nothing uploads the report, and SimpleCov slows the
+        # suite. bin/ci still prints the number locally.
         run: bin/rails test
 
       - name: Run system tests
+        if: steps.gate.outputs.tested != 'true'
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
-          COVERAGE: false
         run: bin/rails db:test:prepare test:system
 
       - name: Keep screenshots from failed system tests
@@ -142,26 +144,8 @@ jobs:
           if-no-files-found: ignore
 
       - name: Check seeds
+        if: steps.gate.outputs.tested != 'true'
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
         run: bin/rails db:seed:replant db:test:prepare
-
-  website:
-    needs: changes
-    if: needs.changes.outputs.website == 'true' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Set up Hugo
-        uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3
-        with:
-          hugo-version: '0.168.0'
-          extended: true
-
-      - name: Build and verify website
-        run: website/bin/check

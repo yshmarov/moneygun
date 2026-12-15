@@ -19,6 +19,8 @@ class Users::TwoFactorControllerTest < ActionDispatch::IntegrationTest
     get new_user_two_factor_path
 
     assert_response :success
+    assert_includes response.headers["Cache-Control"], "no-store"
+    assert_select "meta[name=turbo-cache-control][content=no-cache]"
   end
 
   test "turning two-factor off tells the account owner by email" do

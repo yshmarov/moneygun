@@ -1,0 +1,20 @@
+<% content_for :title, t(".title") %>
+
+<%= render SectionComponent.new do |component| %>
+  <% component.with_page_title t(".title"), back_to: user_path %>
+
+  <div class="max-w-2xl flex flex-col gap-6 min-w-0">
+    <div class="flex flex-col gap-3 text-sm wrap-break-word">
+      <% if current_user.retained_footprint? %>
+        <%= t(".consequences_with_history_html", email: current_user.email) %>
+      <% else %>
+        <%= t(".consequences_html", email: current_user.email) %>
+      <% end %>
+      <% if @organizations.any? %>
+        <p><%= t(".organizations", organizations: @organizations.map(&:name).to_sentence) %></p>
+      <% end %>
+    </div>
+
+    <%= button_to t(".submit"), user_path, method: :delete, class: "btn btn-error w-full", form_class: "contents" %>
+  </div>
+<% end %>

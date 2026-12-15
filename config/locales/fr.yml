@@ -33,6 +33,16 @@ fr:
         start_date: Date de début
         status: Statut
         tags: Étiquettes
+    errors:
+      models:
+        sso_connection:
+          attributes:
+            base:
+              no_verified_domain: nécessite au moins un domaine vérifié avant de pouvoir être activée
+            enforced:
+              sign_in_through_sso_first: ne peut pas être activée tant que vous ne vous êtes pas connecté via votre fournisseur d'identité, car cela met fin à toutes les sessions par code e-mail dans ses domaines, y compris la vôtre
+            idp_cert:
+              not_a_certificate: doit contenir un ou plusieurs certificats X.509 au format PEM
     models:
       membership: Membre
       organization: Organisation
@@ -48,7 +58,39 @@ fr:
       not_saved:
         one: "%{count} erreur a empêché ce %{resource} d'être enregistré :"
         other: "%{count} erreurs ont empêché ce %{resource} d'être enregistré :"
+  magic_link_mailer:
+    email_change_verification:
+      expires_in: Ce code sera valable %{time}.
+      greeting: Bonjour !
+      instruction: 'Saisissez ce code de vérification pour confirmer votre nouvelle adresse e-mail :'
+      subject: Votre code est %{code}
+    sign_in_instructions:
+      expires_in: Ce code sera valable %{time}.
+      greeting: Bonjour !
+      host_notice: Ne saisissez ce code que sur %{host}.
+      instruction: 'Votre code de vérification Moneygun est :'
+      subject: "%{code} est votre code de vérification Moneygun"
+    sudo_code:
+      expires_in: Ce code sera valable %{time}.
+      greeting: Bonjour !
+      instruction: 'Pour confirmer une modification sensible de votre compte, saisissez ce code :'
+      subject: "%{code} est votre code de confirmation Moneygun"
   membership_mailer:
+    deactivation_refused:
+      body: |
+        Votre fournisseur d'identité a essayé de retirer %{name} (%{email}) de %{organization_name}. Nous avons conservé son accès :
+
+        %{reasons}
+
+        Corrigez d'abord ce point, puis retirez à nouveau cette personne dans votre fournisseur d'identité ou sur la page Équipe :
+        %{url}
+      subject: "%{name} a toujours accès à %{organization_name}"
+    invitation:
+      action: Voir l'invitation
+      body: Vous avez été invité à rejoindre %{organization_name}.
+      expires_in: Cette invitation expire dans %{time}.
+      greeting: Bonjour !
+      subject: Invitation à rejoindre %{organization_name}
     invitation_email:
       body: |
         %{invitor_email} vous a invité à rejoindre %{organization_name} !
@@ -60,6 +102,13 @@ fr:
         Si vous avez des questions, veuillez contacter la personne qui vous a invité.
       someone: Quelqu'un
       subject: "%{invitor_email} vous a invité à rejoindre %{organization_name}"
+    provisioned:
+      body: |
+        %{organization_name} vous a donné accès via son fournisseur d'identité.
+
+        Connectez-vous avec votre adresse e-mail professionnelle, %{email} :
+        %{url}
+      subject: Vous avez accès à %{organization_name}
     request_accepted_email:
       subject: Bienvenue chez %{organization_name}
     request_rejected_email:
@@ -82,12 +131,26 @@ fr:
       request_rejected_notifier:
         notification:
           message: Votre demande d'adhésion a été refusée pour %{organization_name}
+  organization_mailer:
+    ownership_transferred:
+      greeting: Bonjour,
+      message: Vous êtes désormais propriétaire de %{organization_name}.
+      subject: Vous êtes désormais propriétaire de %{organization_name}
   organizations:
+    audit_logs:
+      fields:
+        require_two_factor: Authentification à deux facteurs obligatoire
     dashboard:
       index:
         title: Tableau de bord
       paywalled_page:
         title: Page payante
+    deletions:
+      show:
+        consequences_html: "<p>Vous êtes sur le point de supprimer <strong>%{name}</strong>.</p><p>Chaque membre perd immédiatement l'accès, les invitations en attente sont annulées et toute connexion d'authentification unique ou SCIM est supprimée. L'organisation et ses données sont conservées %{days} jours, puis supprimées définitivement.</p>"
+        export: Exporter d'abord les données de l'organisation
+        submit: Supprimer cette organisation
+        title: Supprimer cette organisation
     destroy:
       error: Impossible de supprimer l'organisation
       success: Organisation détruite
@@ -107,6 +170,13 @@ fr:
         title: Camarades d'équipe
       new:
         title: Inviter un camarade d'équipe
+      roles:
+        admin:
+          label: Administrateur
+        member:
+          label: Membre
+        viewer:
+          label: Lecteur
       update:
         success: Utilisateur mis à jour
     new:
@@ -118,8 +188,46 @@ fr:
         success: Projet détruit
       update:
         success: Projet mis à jour
+    scim_connections:
+      show:
+        base_url: URL de base
+        description: Ajoutez et désactivez automatiquement les membres de l'organisation depuis un fournisseur d'identité grâce à SCIM 2.0.
+        documentation: Guide de configuration
+        documentation_body: Configurez votre fournisseur d'identité avec l'URL de base et le jeton porteur indiqués ci-dessus. Le jeton identifie cette organisation et doit être traité comme un secret.
+        generate: Générer un jeton SCIM
+        last_request: Dernière requête
+        never_used: Pas encore utilisé
+        not_configured: SCIM n'est pas configuré
+        remove: Supprimer la connexion SCIM
+        rotate: Renouveler le jeton
+        title: Provisionnement SCIM
+        token_ending: Le jeton actuel se termine par %{last_four}.
+        token_once: Copiez ce jeton maintenant. Il ne sera plus affiché.
     show:
       title: Paramètres
+    sso_connections:
+      show:
+        acs: URL du service consommateur d'assertions
+        cert_expired: Le certificat de signature a expiré le %{date}.
+        cert_valid_until: Le certificat de signature est valable jusqu'au %{date}.
+        description: Configurez l'authentification unique SAML 2.0 pour les domaines e-mail vérifiés de l'organisation.
+        documentation: Guide de configuration
+        documentation_body: Enregistrez les URL du fournisseur de services auprès de votre fournisseur d'identité, collez ses métadonnées SAML, vérifiez au moins un domaine e-mail, puis activez la connexion.
+        domains: Domaines e-mail vérifiés
+        domains_hint: Seuls les domaines prouvés via le DNS peuvent participer à la découverte ou à l'application obligatoire.
+        entity_id: ID d'entité du fournisseur de services
+        last_login: Dernière connexion
+        never_used: Pas encore utilisé
+        pending: Vérification en attente
+        remove: Supprimer la connexion SSO
+        service_provider_details: Détails du fournisseur de services
+        title: Authentification unique
+        verified: Vérifié
+        verify: Vérifier le DNS
+    sso_domains:
+      verify:
+        not_found: L'enregistrement TXT de vérification n'a pas encore été trouvé.
+        taken: Une autre organisation a déjà vérifié ce domaine. S'il vous appartient, contactez l'assistance.
     subscriptions:
       features:
         title: Fonctionnalités
@@ -128,12 +236,15 @@ fr:
       plan:
         active: Actif
         cancelled: Annulé
-        manage_billing: Gérer la facturation
+        manage_billing: Factures et paiements
         next_billing_date: Date de prochaine facturation
+        past_due: Échec du paiement
+        past_due_access: Nous n'avons pas pu débiter votre moyen de paiement. Mettez-le à jour avant la fin des nouvelles tentatives pour conserver votre accès.
         price: Tarif
         resume_subscription: Reprendre l'abonnement
         status: Statut de l'abonnement
         title: Gérer l'abonnement
+        update_payment_method: Mettre à jour le moyen de paiement
         you_will_lose_access_in: Vous perdrez l'accès dans %{distance_of_time_in_words}
       pricing:
         cancel_security: "🛡️ Annulez à tout moment. Sécurisé par Stripe."
@@ -146,6 +257,22 @@ fr:
         title: Transférer la propriété
       update:
         success: Propriété transférée
+    two_factor_required: "%{organization} exige l'authentification à deux facteurs. Configurez-la pour continuer."
+    two_factor_requirements:
+      hint: Les membres doivent configurer une application d'authentification avant de pouvoir ouvrir cette organisation. Les membres qui se connectent via l'authentification unique de l'organisation ne sont pas sollicités à nouveau.
+      label: Exiger l'authentification à deux facteurs
+      show:
+        own_two_factor_first: Configurez d'abord l'authentification à deux facteurs pour votre propre compte.
+        turn_off:
+          body_html: "<p>Les membres pourront de nouveau ouvrir cette organisation sans authentification à deux facteurs. Ceux qui l'ont déjà configurée la conservent.</p>"
+          submit: Ne plus l'exiger
+          title: Ne plus exiger l'authentification à deux facteurs
+        turn_on:
+          body_html: "<p>Désormais, chaque membre a besoin de l'authentification à deux facteurs pour ouvrir cette organisation. Un membre qui ne l'a pas est d'abord invité à la configurer, puis arrive sur la page demandée.</p>"
+          everyone_ready: Tous les membres disposent déjà de l'authentification à deux facteurs.
+          members_without: 'Ces membres ne l''ont pas encore configurée et seront invités à le faire :'
+          submit: Exiger l'authentification à deux facteurs
+          title: Exiger l'authentification à deux facteurs
   public:
     organizations:
       index:
@@ -165,6 +292,24 @@ fr:
   search:
     index:
       title: Rechercher...
+  sessions:
+    create:
+      codes_recently_sent: Un code a été envoyé à cette adresse il y a un instant. Saisissez le dernier code reçu dans votre boîte mail ou réessayez dans 15 minutes.
+    magic_links:
+      something_went_wrong: Une erreur s'est produite. Veuillez vous reconnecter.
+    sso:
+      denied: Votre identité n'est pas provisionnée pour cette organisation.
+      failed: L'authentification unique n'a pas pu aboutir.
+      new:
+        explanation: Saisissez votre adresse e-mail professionnelle pour trouver le fournisseur d'identité de votre organisation.
+        submit: Continuer avec l'authentification unique
+        title: Authentification unique d'entreprise
+        use_magic_link: Utiliser plutôt un code par e-mail
+      not_available: L'authentification unique n'est pas configurée pour ce domaine e-mail.
+      show:
+        continue: Continuer vers le fournisseur d'identité
+        explanation: Continuez vers %{organization} pour vous authentifier.
+        title: Continuer avec l'authentification unique
   shared:
     actions:
       confirm: Êtes-vous sûr?
@@ -188,6 +333,10 @@ fr:
       logout: Se déconnecter
       organizations: Organisations
       register: Commencer
+    open_email: Ouvrir %{provider}
+    past_due_banner:
+      description: Vous gardez votre accès pendant que nous réessayons le paiement. Mettez à jour votre moyen de paiement pour ne pas le perdre.
+      title: Votre dernier paiement a échoué
   static:
     index:
       title: Bienvenue dans l'application !
@@ -209,6 +358,16 @@ fr:
       not_you: Si vous n'êtes pas à l'origine de cette modification, répondez immédiatement à cet e-mail afin que nous puissions sécuriser votre compte.
       subject: L'authentification à deux facteurs a été désactivée pour votre compte Moneygun
   users:
+    deletions:
+      show:
+        consequences_html: "<p>Vous êtes sur le point de fermer le compte de <strong>%{email}</strong>. Vous êtes déconnecté partout, et le compte ainsi que ses données sont supprimés définitivement.</p>"
+        consequences_with_history_html: "<p>Vous êtes sur le point de fermer le compte de <strong>%{email}</strong>. Vous êtes déconnecté partout et votre adresse e-mail, votre nom et vos autres données personnelles sont supprimés. Votre activité reste consignée, attribuée à un compte fermé.</p>"
+        organizations: 'Vous quitterez : %{organizations}.'
+        submit: Supprimer mon compte
+        title: Supprimer mon compte
+    email_changes:
+      sso_domain_of_other_organization: Cette adresse appartient à un domaine pour lequel une autre organisation exige l'authentification unique, et vous n'en êtes pas membre.
+      sso_domain_required: Votre organisation exige l'authentification unique pour votre domaine e-mail ; vous ne pouvez donc passer qu'à une autre adresse de ce domaine.
     identities:
       destroy:
         success: Compte déconnecté avec succès.
@@ -222,6 +381,9 @@ fr:
         no_accounts_connected: Vous n'avez pas encore connecté de comptes OAuth.
         title: Comptes connectés
         your_identities: Comptes connectés
+    invitations:
+      show:
+        unavailable: Cette invitation n'est plus disponible.
     notifications:
       index:
         title: Notifications
@@ -236,3 +398,10 @@ fr:
         referrals_description: Amis qui ont rejoint en utilisant votre lien.
         subtitle: Partagez votre lien de parrainage unique et gagnez des récompenses lorsque vos amis s'inscrivent et effectuent leur premier achat.
         title: Programme D'affiliation
+    sudo:
+      new:
+        email_instructions_html: Saisissez le code envoyé à %{email}.
+        two_factor_instructions_html: Saisissez le code de votre application d'authentification pour %{email}.
+    two_factor:
+      edit:
+        required_by: L'authentification à deux facteurs ne peut pas être désactivée tant qu'elle est exigée par %{organizations}.

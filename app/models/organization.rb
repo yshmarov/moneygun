@@ -2,7 +2,7 @@
 
 class Organization < ApplicationRecord
   ICON = "svg/briefcase.svg"
-  AUDITED_FIELDS = %w[name privacy_setting website admin_granted_access].freeze
+  AUDITED_FIELDS = %w[name privacy_setting website admin_granted_access require_two_factor].freeze
 
   has_many :projects, dependent: :destroy
   has_many :data_exports, dependent: :destroy
@@ -13,6 +13,7 @@ class Organization < ApplicationRecord
   include Organization::Logo
   include Organization::Community
   include Organization::Onboarding
+  include Organization::TwoFactorRequirement
   include Auditable
 
   strips_file_metadata :logo

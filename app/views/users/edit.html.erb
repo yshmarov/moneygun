@@ -1,7 +1,7 @@
 <% content_for :title, t("users.edit.title") %>
 
 <%= modal title: t("users.edit.title"), size: :narrow, close_on_submit: false do %>
-  <%= simple_form_for @user, url: user_path, method: :patch, html: { class: "space-y-4" } do |f| %>
+  <%= simple_form_for @user, url: user_path, method: :patch, html: { class: "flex flex-col gap-4" } do |f| %>
     <%= render "shared/errors", object: @user %>
 
     <%= f.input :avatar,

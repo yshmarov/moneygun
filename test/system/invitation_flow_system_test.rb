@@ -17,6 +17,32 @@ class InvitationFlowSystemTest < ApplicationSystemTestCase
     assert organization.invitations.exists?(email: "newteammate@example.com")
   end
 
+  test "closing a validation error returns keyboard focus to the invitation trigger" do
+    user = users(:one)
+    organization = organizations(:one)
+    sign_in user
+    visit organization_memberships_path(organization)
+    trigger = "a[href='#{new_organization_invitation_path(organization)}']"
+
+    %w[linear-light linear-dark].each do |theme|
+      page.execute_script("document.documentElement.dataset.theme = arguments[0]", theme)
+      find(trigger).send_keys(:enter)
+
+      assert_selector "dialog[open]"
+      fill_in Invitation.human_attribute_name(:email), with: user.email
+      within("dialog") { click_on I18n.t("organizations.invitations.new.submit") }
+
+      assert_selector "dialog[open] [aria-invalid=true]"
+      page.driver.browser.execute_async_script("Promise.all(document.querySelector('dialog').getAnimations({subtree: true}).map(a => a.finished.catch(() => {}))).then(arguments[0])")
+
+      assert_axe_clean
+      send_keys :escape
+
+      assert_no_selector "dialog[open]"
+      assert_selector "#{trigger}:focus"
+    end
+  end
+
   test "an invited user accepts and joins the organization" do
     invitation = invitations(:pending)
     user = users(:unassociated)

@@ -29,7 +29,7 @@ Run the same application gate used by maintainers before proposing a change:
 bin/ci
 ```
 
-This prepares the app, runs `bin/lint`, checks eager loading and the database schema, then runs unit, system, and seed tests. Hosted CI keeps lint and test jobs separate so they can run in parallel. It additionally scans the pushed commit range for leaked secrets.
+This prepares the app, runs `bin/lint`, checks eager loading and the database schema, then runs unit, system, and seed tests. Hosted CI runs lint and the tests in one job, because a second runner repeats the checkout and Ruby setup, and runs lint checks concurrently. It additionally scans the pushed commit range for leaked secrets.
 
 The local gate also runs `bin/gitleaks-audit`. Install Gitleaks before the first full run (`brew install gitleaks` on macOS, or use the installation method documented by Gitleaks for your platform). The script scans tracked and nonignored untracked files plus `origin/main..HEAD`, so a secret cannot hide in an uncommitted file that ordinary history-only scanning would miss.
 

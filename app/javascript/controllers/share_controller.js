@@ -8,6 +8,7 @@ import { Controller } from '@hotwired/stimulus'
 //     Share
 //   </button>
 export default class extends Controller {
+  static targets = ['label']
   static values = {
     title: String,
     url: { type: String, default: '' },
@@ -15,7 +16,7 @@ export default class extends Controller {
   }
 
   disconnect() {
-    if (this._timeout) clearTimeout(this._timeout)
+    clearTimeout(this.resetTimeout)
   }
 
   async share() {
@@ -30,12 +31,12 @@ export default class extends Controller {
       }
     } else {
       await navigator.clipboard.writeText(url)
-      const label = this.element.querySelector('[data-share-label]')
-      if (label) {
-        const original = label.innerHTML
-        label.textContent = this.successTextValue
-        this._timeout = setTimeout(() => {
-          label.innerHTML = original
+      if (this.hasLabelTarget) {
+        const original = this.labelTarget.innerHTML
+        this.labelTarget.textContent = this.successTextValue
+        clearTimeout(this.resetTimeout)
+        this.resetTimeout = setTimeout(() => {
+          this.labelTarget.innerHTML = original
         }, 2000)
       }
     }

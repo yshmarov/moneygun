@@ -4,7 +4,7 @@
   <%= render SectionComponent.new(full_width: false) do |component| %>
     <% component.with_page_title t(".title"), back_to: organization_path(Current.organization) %>
 
-    <div class="rounded-box bg-base-200 p-6 space-y-4">
+    <div class="rounded-box bg-base-200 p-6 flex flex-col gap-4">
       <div class="flex items-center gap-2">
         <span class="font-semibold"><%= t(".granted_access") %></span>
         <%= subscription_status_label(Current.organization) %>
@@ -24,7 +24,7 @@
 <% elsif subscription %>
   <% labels = subscription_plan_labels(subscription) %>
   <% current_plan = plan_for(subscription) %>
-  <% grace_period = subscription.on_grace_period? %>
+  <% grace_period = subscription.on_grace_period? || subscription.past_due? %>
 
   <%= render SectionComponent.new(full_width: false) do |component| %>
     <% component.with_page_title t(".title"), back_to: organization_path(Current.organization) %>
@@ -34,7 +34,7 @@
       <% end %>
     <% end %>
 
-    <div class="rounded-box p-6 space-y-4 <%= grace_period ? "border-2 border-warning/30 bg-warning/5" : "bg-base-200" %>">
+    <div class="rounded-box p-6 flex flex-col gap-4 <%= grace_period ? "border-2 border-warning/30 bg-warning/5" : "bg-base-200" %>">
       <div>
         <div class="flex items-center gap-2">
           <span class="font-semibold"><%= labels[:status] %></span>

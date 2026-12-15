@@ -1,0 +1,31 @@
+<% required = @organization.require_two_factor? %>
+<% title = required ? t(".turn_off.title") : t(".turn_on.title") %>
+<% content_for :title, title %>
+
+<%= render SectionComponent.new do |component| %>
+  <% component.with_page_title title, back_to: edit_organization_path(@organization) %>
+
+  <div class="max-w-2xl flex flex-col gap-6 min-w-0">
+    <% if required %>
+      <div class="flex flex-col gap-3 text-sm wrap-break-word"><%= t(".turn_off.body_html") %></div>
+
+      <%= button_to t(".turn_off.submit"), organization_two_factor_requirement_path(@organization), method: :delete, class: "btn btn-error w-full", form_class: "contents" %>
+    <% else %>
+      <div class="flex flex-col gap-3 text-sm wrap-break-word">
+        <%= t(".turn_on.body_html") %>
+        <% if @memberships_without_two_factor.any? %>
+          <p><%= t(".turn_on.members_without") %></p>
+          <ul class="list-disc ps-5 flex flex-col gap-1">
+            <% @memberships_without_two_factor.each do |membership| %>
+              <li><%= membership.display_name.presence || membership.user.display_email %></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p><%= t(".turn_on.everyone_ready") %></p>
+        <% end %>
+      </div>
+
+      <%= button_to t(".turn_on.submit"), organization_two_factor_requirement_path(@organization), method: :post, class: "btn btn-primary w-full", form_class: "contents" %>
+    <% end %>
+  </div>
+<% end %>

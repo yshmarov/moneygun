@@ -3,17 +3,17 @@
 module OrganizationsHelper
   def connection_status_badge(connection)
     if connection.enabled?
-      tag.span t("organizations.connections.status.enabled"), class: "badge badge-success"
+      tag.span t("organizations.connections.status.enabled"), class: "badge badge-soft badge-success"
     else
       tag.span t("organizations.connections.status.disabled"), class: "badge badge-ghost"
     end
   end
 
   def organization_avatar(organization, classes: "size-8")
-    render AvatarComponent.new(
+    avatar_tag(
       src: (avatar_src(organization.logo_thumbnail) if organization.logo.attached?),
       alt: organization.name,
-      initials: organization.name.first(2),
+      initials: organization.name,
       classes: classes,
       variant: :organization
     )

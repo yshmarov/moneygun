@@ -36,7 +36,8 @@ class DataExport < ApplicationRecord
   end
 
   def filename
-    "#{organization.name.parameterize}-data-export-#{created_at.to_date.iso8601}.zip"
+    # parameterize drops Cyrillic, Greek and other non-Latin letters entirely.
+    "#{organization.name.parameterize.presence || 'organization'}-data-export-#{created_at.to_date.iso8601}.zip"
   end
 
   def log_downloaded!(by:)
@@ -44,6 +45,9 @@ class DataExport < ApplicationRecord
   end
 
   def active_storage_accessible_to?(user, **)
+    # A deleted organization keeps its memberships active until the purge.
+    return false if organization.deleted?
+
     user.present? && organization.memberships.active.where(role: "admin").exists?(user: user)
   end
 

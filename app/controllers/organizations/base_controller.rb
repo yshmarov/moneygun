@@ -2,6 +2,7 @@
 
 class Organizations::BaseController < ApplicationController
   include OrganizationAgreements
+  include OrganizationTwoFactor
 
   before_action :no_store
 
@@ -9,6 +10,7 @@ class Organizations::BaseController < ApplicationController
   before_action :set_organization
   # before_action :authorize_membership!
   before_action :set_current_membership
+  before_action :require_organization_two_factor
   before_action :require_organization_agreement
   # ensure Pundit "authorize" is called for every controller action
   after_action :verify_authorized
@@ -37,7 +39,7 @@ class Organizations::BaseController < ApplicationController
   private
 
   def set_organization
-    @organization = current_user.organizations.where(memberships: { deactivated_at: nil }).find(params.expect(:organization_id))
+    @organization = current_user.active_organizations.find(params.expect(:organization_id))
   rescue ActiveRecord::RecordNotFound
     redirect_to organizations_path, alert: t("shared.errors.not_authorized")
   end

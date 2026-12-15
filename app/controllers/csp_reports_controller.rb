@@ -12,7 +12,11 @@ class CspReportsController < ApplicationController
     return head :content_too_large if request.content_length.to_i > MAX_REPORT_SIZE
 
     report = parsed_report["csp-report"] || parsed_report
-    Rails.logger.warn("[CSP] violation: #{report.slice(*SAFE_FIELDS).to_json}") if report.is_a?(Hash) && report.present?
+    if (violation = TrustedTypesViolation.from(report))
+      Rails.logger.info(violation.to_s)
+    elsif report.is_a?(Hash) && report.present?
+      Rails.logger.warn("[CSP] violation: #{report.slice(*SAFE_FIELDS).to_json}")
+    end
 
     head :no_content
   end
@@ -20,7 +24,7 @@ class CspReportsController < ApplicationController
   private
 
   def parsed_report
-    @parsed_report ||= JSON.parse(request.raw_post.presence || "{}")
+    @parsed_report ||= JSON.parse(request.raw_post.presence || "{}").then { |parsed| parsed.is_a?(Hash) ? parsed : {} }
   rescue JSON::ParserError
     @parsed_report = {}
   end

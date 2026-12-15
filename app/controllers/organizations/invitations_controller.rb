@@ -26,7 +26,7 @@ class Organizations::InvitationsController < Organizations::BaseController
       @invitation.deliver
       respond_to do |format|
         format.html { redirect_to organization_memberships_path(@organization, tab: "pending") }
-        format.turbo_stream { render turbo_stream: turbo_stream.redirect_to(organization_memberships_path(@organization, tab: "pending")) }
+        format.turbo_stream { render turbo_stream: turbo_stream.visit(organization_memberships_path(@organization, tab: "pending")) }
       end
     else
       render :new, status: :unprocessable_content

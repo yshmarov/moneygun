@@ -18,6 +18,8 @@ class Session < ApplicationRecord
   attr_accessor :token
 
   before_create :generate_token
+  # Open tabs reconnect at once; this session's are then refused.
+  after_destroy_commit -> { ActionCable.server.remote_connections.where(current_session: self).disconnect }
 
   scope :expired, -> { where("COALESCE(last_seen_at, created_at) < ?", IDLE_TIMEOUT.ago).or(where(created_at: ...MAX_LIFETIME.ago)) }
 
@@ -29,7 +31,7 @@ class Session < ApplicationRecord
     session = for_cookie(cookie_value)
     return unless session
 
-    if session.expired?
+    if !session.live? || session.bypasses_enforced_sso?
       session.destroy
       cookies&.delete(:session_token)
       return
@@ -55,8 +57,22 @@ class Session < ApplicationRecord
     update_column(:last_seen_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
   end
 
+  def live?
+    !expired? && user.can_authenticate?
+  end
+
   def expired?
     (last_seen_at || created_at) < IDLE_TIMEOUT.ago || created_at < MAX_LIFETIME.ago
+  end
+
+  def sso? = authentication["method"] == "sso"
+
+  # Checked on every resume rather than when enforcement is switched on, since
+  # it also takes effect by enabling a connection, verifying another domain, or
+  # redeeming a code issued just before. An emailed-code session must not
+  # outlive any of them.
+  def bypasses_enforced_sso?
+    !sso? && SsoConnection.enforced_for_email(user.email).present?
   end
 
   def cookie_expires_at

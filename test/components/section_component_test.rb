@@ -7,7 +7,7 @@ class SectionComponentTest < ViewComponent::TestCase
     render_inline(SectionComponent.new(title: "Page Title"))
 
     assert_text "Page Title"
-    assert_selector "section.space-y-4"
+    assert_selector "section.flex.flex-col.gap-4"
   end
 
   def test_component_renders_with_subtitle

@@ -5,6 +5,7 @@ module Organization::Transfer
 
   included do
     belongs_to :owner, class_name: "User"
+    validate :owner_must_be_an_active_admin, on: :update, if: :owner_id_changed?
   end
 
   def transfer_ownership(user_id)
@@ -26,7 +27,7 @@ module Organization::Transfer
       )
     end
 
-    OrganizationMailer.ownership_transferred(new_owner, self).deliver_later
+    OrganizationMailer.with(recipient: new_owner).ownership_transferred(new_owner, self).deliver_later
   end
 
   def owner?(user)
@@ -49,5 +50,11 @@ module Organization::Transfer
 
   def ownership_transfer_candidate_users
     User.where(id: ownership_transfer_candidate_memberships.select(:user_id)).order(:email)
+  end
+
+  private
+
+  def owner_must_be_an_active_admin
+    errors.add(:owner, :invalid) unless memberships.active.exists?(user_id: owner_id, role: "admin")
   end
 end

@@ -62,4 +62,36 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to session_magic_link_path
   end
+
+  test "past the per-address cap nothing more is sent but the code form still opens for the latest code" do
+    user = users(:one)
+    code = user.magic_links.create!.code
+    SessionsController.cache_store.stubs(:increment).returns(1, 6)
+
+    assert_no_difference "MagicLink.count" do
+      post session_path, params: { email_address: user.email }
+    end
+
+    assert_redirected_to session_magic_link_path
+    assert_equal I18n.t("sessions.create.codes_recently_sent"), flash[:alert]
+    assert_predicate cookies[:pending_authentication_token], :present?
+    assert user.magic_links.exists?(code: code)
+  end
+
+  test "create with an invalid CSRF token redirects to a fresh form instead of erroring" do
+    ActionController::Base.allow_forgery_protection = true
+
+    assert_no_difference ["User.count", "MagicLink.count"] do
+      post session_path, params: { email_address: "stale-tab@example.com" }
+    end
+
+    assert_redirected_to new_session_path
+    assert_equal I18n.t("shared.errors.session_expired"), flash[:alert]
+
+    follow_redirect!
+
+    assert_includes response.body, 'value="stale-tab@example.com"'
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
 end

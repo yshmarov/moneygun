@@ -16,6 +16,7 @@ Rails.application.configure do
   config.good_job.cron_graceful_restart_period = ENV.fetch("GOOD_JOB_CRON_GRACEFUL_RESTART_PERIOD", 60).to_i
 
   config.good_job.cron = {
+    update_disposable_email_domains: { cron: "0 3 1 * *", class: "DisposableEmailDomainListUpdateJob" },
     cleanup_magic_links: { cron: "0 * * * *", class: "MagicLink::CleanupJob" },
     cleanup_saml_requests: { cron: "20 * * * *", class: "SamlAuthRequest::CleanupJob" },
     cleanup_sessions: { cron: "30 3 * * *", class: "Session::CleanupJob" },
@@ -26,20 +27,32 @@ Rails.application.configure do
     sweep_unscanned_uploads: { cron: "10 * * * *", class: "ActiveStorageClamav::SweepJob" },
     clamav_signature_update: { cron: "0 4 * * *", class: "ActiveStorageClamav::UpdateSignaturesJob" },
     capture_pghero_query_stats: { cron: "*/15 * * * *", class: "PgHero::CaptureQueryStatsJob" },
-    capture_pghero_space_stats: { cron: "30 5 * * *", class: "PgHero::CaptureSpaceStatsJob" }
+    capture_pghero_space_stats: { cron: "30 5 * * *", class: "PgHero::CaptureSpaceStatsJob" },
+    clean_pghero_stats: { cron: "45 5 * * *", class: "PgHero::CleanStatsJob" }
   }
 
+  # On a fresh signature volume the daily 4am cron would leave uploads
+  # unscannable until it first runs. Seed freshclam at worker boot when the
+  # signatures are stale (or absent) so scanning works immediately after deploy.
+  # Only the GoodJob CLI does it: a console on the job role must not enqueue it.
+  # The executor hands the boot thread's connection back to the pool, which
+  # nothing else would do for the life of the process. The delay outlasts
+  # Kamal's handover (deploy_timeout), while the previous release's worker
+  # still dequeues and would discard a renamed job class.
   config.after_initialize do
-    next unless boolean.cast(ENV.fetch("GOOD_JOB_ENABLE_CRON", false))
+    if GoodJob.cli? && boolean.cast(ENV.fetch("GOOD_JOB_ENABLE_CRON", false))
+      Rails.application.executor.wrap do
+        recently_refreshed = ActiveRecord::Base.connection.select_value(<<~SQL.squish)
+          SELECT 1 FROM good_jobs
+          WHERE serialized_params->>'job_class' = 'ActiveStorageClamav::UpdateSignaturesJob'
+            AND finished_at > NOW() - INTERVAL '24 hours'
+            AND error IS NULL
+          LIMIT 1
+        SQL
 
-    recently_refreshed = ActiveRecord::Base.connection.select_value(<<~SQL.squish)
-      SELECT 1 FROM good_jobs
-      WHERE serialized_params->>'job_class' = 'ActiveStorageClamav::UpdateSignaturesJob'
-        AND finished_at > NOW() - INTERVAL '24 hours'
-        AND error IS NULL
-      LIMIT 1
-    SQL
-    ActiveStorageClamav::UpdateSignaturesJob.perform_later if recently_refreshed.blank?
+        ActiveStorageClamav::UpdateSignaturesJob.set(wait: 2.minutes).perform_later if recently_refreshed.blank?
+      end
+    end
   rescue ActiveRecord::ActiveRecordError => e
     Rails.logger.warn("[ClamAV] boot-time signature seed skipped: #{e.message}")
   end

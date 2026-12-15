@@ -18,9 +18,11 @@ class Organizations::ScimConnectionsController < Organizations::BaseController
     redirect_to organization_scim_connection_path(@organization), flash: { generated_token: connection.token }
   end
 
+  # @connection is nil when another admin removed it from a page still open here.
   def update
-    authorize @connection
+    authorize policy_record
     return if require_sudo(:manage_identity)
+    return redirect_to organization_scim_connection_path(@organization) unless @connection
 
     token = @connection.regenerate_token! if ActiveModel::Type::Boolean.new.cast(params[:regenerate])
     if @connection.update(connection_params)
@@ -31,8 +33,9 @@ class Organizations::ScimConnectionsController < Organizations::BaseController
   end
 
   def destroy
-    authorize @connection
+    authorize policy_record
     return if require_sudo(:manage_identity)
+    return redirect_to organization_scim_connection_path(@organization) unless @connection
 
     @connection.destroy!
     redirect_to organization_scim_connection_path(@organization)

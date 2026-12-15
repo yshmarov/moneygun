@@ -16,6 +16,14 @@ class DataExportTest < ActiveSupport::TestCase
     end
   end
 
+  test "a non-Latin organization name still gives the export a named file" do
+    organization = organizations(:one)
+    organization.update!(name: "Българска компания")
+    export = DataExport.create!(organization:, membership: memberships(:one))
+
+    assert_match(/\Aorganization-data-export-\d{4}-\d{2}-\d{2}\.zip\z/, export.filename)
+  end
+
   test "rejects a membership from another organization" do
     export = DataExport.new(organization: organizations(:one), membership: memberships(:two))
     assert_not export.valid?

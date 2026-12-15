@@ -1,12 +1,12 @@
 <nav class="dock dock-lg sticky bottom-0 lg:hidden border-t border-base-content/20" aria-label="Mobile navigation">
   <%# Organizations %>
-  <%= active_link_to organizations_path, active: :inclusive, class_active: "dock-active", aria: { label: t("shared.navigation.organizations") } do %>
+  <%= active_link_to organizations_path, active: :inclusive, class_active: "dock-active" do %>
     <%= icon_tag Organization::ICON, class: "size-[1.2em]" %>
     <span class="dock-label"><%= t("shared.navigation.organizations") %></span>
   <% end %>
 
   <%# Notifications %>
-  <%= active_link_to user_notifications_path, class_active: "dock-active", aria: { label: t("users.notifications.index.title") }, data: { turbo_prefetch: false } do %>
+  <%= active_link_to user_notifications_path, class_active: "dock-active", data: { turbo_prefetch: false } do %>
     <span class="relative">
       <%= icon_tag "bell", class: "size-[1.2em]" %>
 
@@ -19,8 +19,8 @@
   <% end %>
 
   <%# Profile %>
-  <%= active_link_to user_path, active: %r{^/#{I18n.t('routes.user')}(?!/notifications)}, class_active: "dock-active", aria: { label: t("shared.navigation.profile") } do %>
-    <%= user_avatar(current_user, classes: "size-[1.2em]") %>
+  <%= active_link_to user_path, active: %r{^/#{I18n.t('routes.user')}(?!/notifications)}, class_active: "dock-active" do %>
+    <span aria-hidden="true"><%= user_avatar(current_user, classes: "size-[1.2em]") %></span>
     <span class="dock-label"><%= t("shared.navigation.profile") %></span>
   <% end %>
 </nav>

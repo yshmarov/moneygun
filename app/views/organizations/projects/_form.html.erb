@@ -1,6 +1,6 @@
 <%= simple_form_for(
       [@organization, project],
-      html: { class: "contents space-y-6" },
+      html: { class: "flex flex-col gap-6" },
       data: {
         controller: "auto-submit unsaved-changes",
         action: "keydown.ctrl+enter->auto-submit#submit keydown.meta+enter->auto-submit#submit input->unsaved-changes#markDirty change->unsaved-changes#markDirty beforeunload@window->unsaved-changes#beforeUnload turbo:before-visit@document->unsaved-changes#beforeVisit turbo:submit-start->unsaved-changes#submitStart turbo:submit-end->unsaved-changes#submitEnd",
@@ -12,7 +12,7 @@
   <%= f.input :name,
               required: true,
               label: "Project name",
-              placeholder: "If there is a placeholder, the label is hidden by default",
+              placeholder: "A placeholder shows an example value",
               character_counter: true,
               hint: "Text input" %>
 
@@ -21,10 +21,8 @@
               label: "Description",
               character_counter: true,
               character_counter_limit: 100,
-              autogrow: true,
-              autogrow_max_height: 10,
               hint: "Textarea for multi-line text input.",
-              input_html: { rows: 4 } %>
+              input_html: { rows: 4, class: "field-sizing-content min-h-[4lh] max-h-[10lh]" } %>
 
   <%= f.input :status,
               collection: [["Planning", "planning"], ["In Progress", "in_progress"], ["On Hold", "on_hold"], ["Completed", "completed"]],
@@ -79,8 +77,8 @@
                 }
               } %>
 
-  <div class="form-control">
-    <%= f.label :budget, "Budget", class: "label" %>
+  <div>
+    <%= f.label :budget, "Budget", class: "block mb-1 text-sm font-medium" %>
 
     <%= f.text_field :budget,
                      required: true,
@@ -91,7 +89,7 @@
                        autonumeric_currency_value: "$"
                      } %>
 
-    <div class="text-base-content/70 text-xs mt-1 whitespace-normal break-words w-full">
+    <div class="text-base-content/70 text-xs mt-1 whitespace-normal wrap-break-word w-full">
       Text field with autonumeric formatting (form.text_field example)
     </div>
   </div>

@@ -15,9 +15,11 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  # For details on connection pooling, see Rails configuration guide
-  # https://guides.rubyonrails.org/configuring.html#database-pooling
-  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Connections open only on demand, so threads limit concurrency, not the pool.
+  # A pool sized to the thread count leaves nothing for GoodJob's cron and
+  # heartbeat or the Solid Cable listener, which hold connections of their own.
+  # Unused slots open no connections, so a large constant costs nothing.
+  max_connections: <%= ENV.fetch("DB_POOL", 50) %>
 
 development:
   primary: &primary_development
@@ -86,11 +88,13 @@ production:
   primary: &primary_production
     <<: *default
     url: <%= ENV.fetch("DATABASE_URL", "") %>
-    pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 }.to_i + 2 %>
     checkout_timeout: 5
     # Reap stale connections more frequently (important for Fly.io autostop/autostart)
     reaping_frequency: 5
     # Connection timeout when database is starting
     connect_timeout: 10
-    # Verify connections are alive before use
-    prepared_statements: false
+    # A runaway query otherwise holds a Puma thread and a connection until it
+    # finishes. Migrations raise it (config/initializers/strong_migrations.rb);
+    # for a long one-off task set DB_STATEMENT_TIMEOUT=0.
+    variables:
+      statement_timeout: <%= ENV.fetch("DB_STATEMENT_TIMEOUT", "15s") %>

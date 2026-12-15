@@ -38,20 +38,16 @@ Creates a "Pro plan" with monthly ($99) and yearly ($999) prices.
 
 ### 3. Configure Plans
 
-Add Stripe price IDs to `config/settings.yml`:
+Add the Stripe price IDs to `config/settings.yml`. Amounts, currency and interval are read from Stripe:
 
 ```yaml
 shared:
-  plans:
-    - id: price_xxx # Monthly price ID
-      unit_amount: 9900
-      currency: USD
-      interval: month
-    - id: price_yyy # Yearly price ID
-      unit_amount: 99900
-      currency: USD
-      interval: year
+  plan_price_ids:
+    - price_xxx # Monthly price ID
+    - price_yyy # Yearly price ID
 ```
+
+Only these prices, and only while they are active in Stripe, are offered at checkout. To change a price, create a new one in Stripe, archive the old one and replace its ID here. Existing subscriptions keep billing at the archived price and still display it.
 
 ## Webhooks
 
@@ -115,5 +111,9 @@ subscription_status_label(organization)
 Returns:
 
 - Red indicator - No subscription
-- Orange indicator - Subscription cancelled (on grace period)
+- Orange indicator - Subscription cancelled (on grace period) or payment past due
 - Green indicator - Active subscription
+
+## Failed renewal payments
+
+A declined renewal makes Stripe mark the subscription `past_due` and retry for about two weeks before it cancels. Moneygun treats past due as subscribed during that time: `Organization#has_access?`, `Organization#subscribed?` and the `with_access` scope stay true, and checkout sends the organization to billing instead of starting a second subscription. Organization admins see a banner and a plan card that open the Stripe billing portal to update the payment method. Access ends when Stripe cancels the subscription.

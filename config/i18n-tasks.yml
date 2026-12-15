@@ -14,6 +14,9 @@ data:
       line_width: -1
 
 search:
+  # Enum and status labels are looked up as t("...#{value}"); count the keys
+  # such a call can reach as used.
+  strict: false
   exclude:
     - app/assets/images
     - app/assets/fonts

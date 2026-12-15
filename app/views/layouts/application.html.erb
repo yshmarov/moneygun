@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 
-<html lang="<%= I18n.locale %>" class="h-full bg-base-100 text-base-content">
+<html lang="<%= I18n.locale %>" data-turbo-not-loaded class="h-full bg-base-100 text-base-content">
   <head><%= render "layouts/head" %></head>
 
   <body class="min-h-dvh lg:h-dvh lg:overflow-hidden <%= "native-app" if hotwire_native_app? %>">
     <%= render "shared/skip_link" %>
 
     <div class="drawer lg:drawer-open">
-      <input id="main-drawer" type="checkbox" class="drawer-toggle">
+      <input id="main-drawer" type="checkbox" class="drawer-toggle" aria-label="<%= t("shared.sidebar.navigation") %>">
 
       <div class="drawer-content flex flex-col min-w-0 min-h-dvh lg:h-dvh lg:overflow-y-auto bg-base-100 lg:bg-base-200">
         <%# Navbar only on mobile - desktop uses sidebar for navigation %>
         <div class="lg:hidden"><%= render "shared/navbar" unless hotwire_native_app? %></div>
 
         <div class="<%= content_card_classes %>">
-          <main id="main-content" class="flex-grow p-4 lg:px-6 min-w-0 overflow-x-hidden"><%= yield %></main>
+          <main id="main-content" tabindex="-1" class="focus:outline-none grow p-4 lg:px-6 min-w-0 overflow-x-hidden">
+            <%= render "shared/past_due_banner" if Current.organization %>
+            <%= yield %>
+          </main>
         </div>
 
         <div

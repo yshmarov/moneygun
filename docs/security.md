@@ -50,7 +50,7 @@ SVG UI icons are external, cacheable files rendered through `icon_tag` and CSS m
 
 ## Browser boundary
 
-Production responses enforce Content Security Policy and Permissions Policy. CSP uses per-request script nonces, denies object embedding, restricts framing, and reports violations to `/csp-reports`. The reporting endpoint records only a fixed set of safe browser fields, never the full submitted document.
+Production responses enforce Content Security Policy and Permissions Policy. CSP uses per-request script nonces, denies object embedding, restricts framing, and reports violations to `/csp-reports`. The reporting endpoint records only a fixed set of safe browser fields, never the full submitted document. A sample of page loads (`config.x.csp.trusted_types_sample_rate`, 10% in production) also carries a report-only `require-trusted-types-for 'script'` policy; the endpoint logs only the sink name and script path and line of each violation, so you can list the places JavaScript writes HTML before deciding to enforce Trusted Types.
 
 SAML handoff responses extend `form-action` only for the selected identity provider URL. New third-party scripts, frames, API connections, or form destinations must be added narrowly to `config/initializers/content_security_policy.rb`; do not weaken the global policy to make one integration work.
 

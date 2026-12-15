@@ -24,6 +24,7 @@
   name: 'linear-light';
   default: true;
   color-scheme: light;
+  themecontroller: false;
 
   /* Base colors - clean white with cool gray tones */
   --color-base-100: oklch(100% 0 0);
@@ -57,7 +58,8 @@
   --color-warning: oklch(75% 0.15 75);
   --color-warning-content: oklch(25% 0.05 75);
 
-  --color-error: oklch(60% 0.2 25);
+  /* 4.5:1 for error text on white (WCAG 1.4.3); 60% measured 4.37:1. */
+  --color-error: oklch(56% 0.2 25);
   --color-error-content: oklch(100% 0 0);
 
   /* Design tokens - polished, flat aesthetic */
@@ -74,6 +76,7 @@
   name: 'linear-dark';
   prefersdark: true;
   color-scheme: dark;
+  themecontroller: false;
 
   /* Base colors - dark charcoal with better layer separation */
   --color-base-100: oklch(21% 0.006 264);
@@ -119,28 +122,7 @@
   --noise: 0;
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
-  }
-
-  input:not([type='checkbox']):not([type='radio']):not([type='submit']) {
-    border-width: 1px;
-    border-color: var(--color-gray-200, currentColor);
-  }
-
   button:not(:disabled),
   input[type='submit']:not(:disabled) {
     cursor: pointer;
@@ -157,28 +139,31 @@
   }
 
   /* Enhanced focus states with primary color glow */
-  input:focus,
-  textarea:focus,
-  select:focus,
-  .file-input:focus {
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  .file-input:focus-visible {
     outline: none;
     border-color: var(--color-primary);
     box-shadow: 0 0 0 3px oklch(from var(--color-primary) l c h / 0.15);
   }
 
-  /* Better input borders in dark mode */
-  [data-theme='linear-dark'] input,
-  [data-theme='linear-dark'] textarea,
-  [data-theme='linear-dark'] select,
-  [data-theme='linear-dark'] .file-input {
-    border-color: oklch(35% 0.01 264);
+  /* Rails wraps an invalid field in a block div, which would split a radio from its label. */
+  .field_with_errors {
+    display: contents;
   }
 
-  [data-theme='linear-dark'] input:hover,
-  [data-theme='linear-dark'] textarea:hover,
-  [data-theme='linear-dark'] select:hover,
-  [data-theme='linear-dark'] .file-input:hover {
-    border-color: oklch(42% 0.015 264);
+  /* Touch targets: 44px, except in the explicitly compact sizes. */
+  .btn:not(.btn-sm, .btn-xs) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  @media (any-pointer: coarse) {
+    .btn {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
   }
 
   /* Sidebar distinction */
@@ -190,4 +175,73 @@
 
 .prose pre {
   @apply max-lg:w-sm;
+}
+
+/* daisyUI's 20% field border is under 3:1 (WCAG 1.4.11) on both themes; 50% clears it on
+   base-100 and base-200. It sits in daisyUI's base-component layer so colour modifiers
+   such as textarea-warning still win. */
+@layer utilities {
+  @layer daisyui.l1.l2.l3 {
+    .input,
+    .select,
+    .textarea,
+    .file-input {
+      --input-color: color-mix(in oklab, var(--color-base-content) 50%, #0000);
+    }
+
+    /* Outline an invalid field in red, so the problem field stands out, not only its message. */
+    .input[aria-invalid='true'],
+    .select[aria-invalid='true'],
+    .textarea[aria-invalid='true'],
+    .file-input[aria-invalid='true'] {
+      --input-color: var(--color-error);
+    }
+
+    /* A checked checkbox fills with --input-color, so these set only the border. */
+    .checkbox,
+    .radio {
+      border-color: var(--input-color, color-mix(in oklab, var(--color-base-content) 50%, #0000));
+    }
+  }
+}
+
+/* Soft badges tint their own colour at low strength, so on dark surfaces the
+   coloured text needs a lighter shade to clear 4.5:1 (WCAG 1.4.3). Solid badges
+   and buttons keep the theme palette. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    .badge-soft.badge-primary {
+      color: oklch(80% 0.12 277);
+    }
+
+    .badge-soft.badge-success {
+      color: oklch(82% 0.15 145);
+    }
+
+    .badge-soft.badge-warning {
+      color: oklch(84% 0.13 75);
+    }
+
+    .badge-soft.badge-error {
+      color: oklch(80% 0.13 25);
+    }
+  }
+}
+
+[data-theme='linear-dark'] {
+  .badge-soft.badge-primary {
+    color: oklch(80% 0.12 277);
+  }
+
+  .badge-soft.badge-success {
+    color: oklch(82% 0.15 145);
+  }
+
+  .badge-soft.badge-warning {
+    color: oklch(84% 0.13 75);
+  }
+
+  .badge-soft.badge-error {
+    color: oklch(80% 0.13 25);
+  }
 }
