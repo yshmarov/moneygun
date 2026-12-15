@@ -55,6 +55,8 @@ AppSignal reports only from containers that receive `APPSIGNAL_PUSH_API_KEY`: `.
 
 Production database sessions cancel any query that runs longer than 15 seconds (`DB_STATEMENT_TIMEOUT`), so a runaway query cannot hold a Puma thread and a connection indefinitely. Migrations set their own limits through Strong Migrations; for a long one-off task run it with the limit lifted: `bin/kamal app exec --roles=web -p "env DB_STATEMENT_TIMEOUT=0 bin/rails some:task"`. The connection pool (`DB_POOL`, default 50) is a ceiling, not a match for the thread count: connections open on demand, and GoodJob and Solid Cable hold some beyond the request threads. Prepared statements stay on because the app talks to its own PostgreSQL accessory with no pooler in between; if you put PgBouncer in transaction mode in front of it, set `prepared_statements: false` in `config/database.yml`.
 
+Production never emails reserved test domains (`example.com`, `.test`, `.invalid`, `.localhost`, and the other RFC 2606 / 6761 names): `ReservedDomainInterceptor` drops those recipients before the SMTP provider sees them, so seeded or demo users cannot bounce mail and hurt the sending domain's reputation. Development and test are unaffected.
+
 Production boot validates `HOST` and `DATABASE_URL`, plus the S3 credentials and bucket when `ACTIVE_STORAGE_SERVICE=s3`. A missing value stops the process immediately instead of surfacing as a delayed runtime error.
 
 ## First deploy
