@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class Organizations::ProjectsController < Organizations::BaseController
-  # Organization tokens read projects but cannot write them: a project belongs to the
-  # membership that made it, and a token has none.
   allow_api_access :index, scope: "projects:read"
   allow_api_access :show, scope: "projects:read"
   allow_api_access :create, scope: "projects:write", via: :post
@@ -135,7 +133,7 @@ class Organizations::ProjectsController < Organizations::BaseController
   end
 
   def log_project_event(action, subject: nil, **metadata)
-    AuditLog.log!(organization: @organization, actor: Current.membership, subject: subject,
+    AuditLog.log!(organization: @organization, actor: Current.audit_actor, subject: subject,
                   action: action, actor_kind: Current.audit_actor_kind, mini_app: "projects", metadata: metadata)
   end
 end

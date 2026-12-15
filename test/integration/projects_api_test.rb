@@ -35,6 +35,40 @@ class ProjectsApiTest < ActionDispatch::IntegrationTest
     assert_equal ["api"], logs.map(&:actor_kind).uniq
   end
 
+  test "an organization token writes projects that belong to no member, and the audit log names the token" do
+    token = @organization.access_tokens.create!(name: "Importer", scopes: %w[projects:write])
+    headers = { "Authorization" => "Bearer #{token.token}" }
+    post organization_projects_path(@organization, format: :json), params: { project: { name: "Imported" } }, headers:, as: :json
+
+    assert_response :created
+    project = @organization.projects.find(Project.decode_id(response.parsed_body["id"]))
+
+    assert_nil project.membership
+    patch organization_project_path(@organization, project, format: :json), params: { project: { status: "completed" } }, headers:, as: :json
+
+    assert_response :success
+    assert_equal "completed", project.reload.status
+    patch organization_project_path(@organization, projects(:two), format: :json), params: { project: { name: "Taken" } }, headers:, as: :json
+
+    assert_response :not_found
+    delete organization_project_path(@organization, project, format: :json), headers: headers
+
+    assert_response :no_content
+    logs = @organization.audit_logs.where(action: %w[project.created project.updated project.deleted]).order(:id).last(3)
+
+    assert_equal [["api", token]], logs.map { [it.actor_kind, it.actor] }.uniq
+  end
+
+  test "the web pages show a project that no member created" do
+    project = @organization.projects.create!(name: "Imported")
+    sign_in @user
+    [organization_projects_path(@organization), organization_project_path(@organization, project), edit_organization_project_path(@organization, project)].each do |path|
+      get path
+
+      assert_response :success, path
+    end
+  end
+
   test "validation errors name fields without echoing values" do
     post organization_projects_path(@organization, format: :json), params: { project: { name: "" } }, headers: @headers, as: :json
 
@@ -62,11 +96,11 @@ class ProjectsApiTest < ActionDispatch::IntegrationTest
     assert_equal 1, @organization.projects.count
   end
 
-  test "a non-administrator, a read token and an organization token cannot write" do
+  test "a non-administrator and read-only tokens cannot write" do
     @organization.memberships.create!(user: users(:unassociated), role: "member")
     member_token = users(:unassociated).access_tokens.create!(name: "Member", scopes: %w[projects:write])
     read = @user.access_tokens.create!(name: "Read", scopes: %w[projects:read])
-    organization_token = @organization.access_tokens.create!(name: "Org", scopes: Organization::AccessToken::SCOPES)
+    organization_token = @organization.access_tokens.create!(name: "Org", scopes: %w[projects:read])
     [member_token, read, organization_token].each do |token|
       assert_no_difference "Project.count" do
         post organization_projects_path(@organization, format: :json), params: { project: { name: "Denied" } }, headers: { "Authorization" => "Bearer #{token.token}" }, as: :json

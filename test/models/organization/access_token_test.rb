@@ -23,7 +23,7 @@ class Organization::AccessTokenTest < ActiveSupport::TestCase
   end
 
   test "cannot hold personal-only scopes and stops working when the organization is deleted" do
-    %w[organizations:create invitations:respond projects:write].each do |scope|
+    %w[organizations:create invitations:respond].each do |scope|
       assert_not Organization::AccessToken.new(organization: @organization, name: "Setup", scopes: [scope]).valid?, scope
     end
     token = @organization.access_tokens.create!(name: "Slack", scopes: READ)

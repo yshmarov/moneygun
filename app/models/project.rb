@@ -5,7 +5,8 @@ class Project < ApplicationRecord
   PRIORITIES = %w[low medium high urgent].freeze
 
   belongs_to :organization
-  belongs_to :membership
+  # Who created it. Nil when an organization token did: the audit log names the token.
+  belongs_to :membership, optional: true
 
   validates :membership, same_organization: true
   validates :name, presence: true, uniqueness: { scope: :organization_id }

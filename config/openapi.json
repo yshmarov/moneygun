@@ -680,6 +680,9 @@
         "security": [
           {
             "personalToken": ["projects:write"]
+          },
+          {
+            "organizationToken": ["projects:write"]
           }
         ],
         "parameters": [
@@ -1022,6 +1025,9 @@
         "security": [
           {
             "personalToken": ["projects:write"]
+          },
+          {
+            "organizationToken": ["projects:write"]
           }
         ],
         "parameters": [
@@ -1192,6 +1198,9 @@
         "security": [
           {
             "personalToken": ["projects:write"]
+          },
+          {
+            "organizationToken": ["projects:write"]
           }
         ],
         "parameters": [

@@ -39,7 +39,7 @@ class Organizations::AccessTokensControllerTest < ActionDispatch::IntegrationTes
     get new_organization_access_token_path(@organization)
 
     assert_select "input[type=checkbox][value='organizations:create']", count: 0
-    assert_select "input[type=checkbox][value='projects:write']", count: 0
+    assert_select "input[type=checkbox][value='projects:write']:not([checked])", count: 1
     post organization_access_tokens_path(@organization), params: { api_credential: { name: "Slack", scopes: ["", "projects:read"] } }
 
     assert_response :created

@@ -24,7 +24,7 @@ An app built from Moneygun should rename the prefixes (`PREFIX` in `app/models/u
 
 ### What stops a token
 
-A token is refused with `401 invalid_token` when it is unknown, expired or revoked, or when its owner can no longer use it: a banned or erased user, or a user whose email falls under an organization's enforced single sign-on. An organization token stops when its organization is deleted. A personal token also stops reaching an organization when the user's membership there is deactivated or removed (the organization then answers `404`). If an organization requires two-factor authentication and the token's user has not set it up, personal tokens get `403 two_factor_required` for that organization; organization tokens are not affected.
+A token is refused with `401 invalid_token` when it is unknown, expired or revoked, or when its owner can no longer use it: a banned or erased user. Enforced single sign-on does not stop personal tokens: it governs browser sign-in, so end the person's membership (by hand or through SCIM) to cut their tokens off. An organization token stops when its organization is deleted. A personal token also stops reaching an organization when the user's membership there is deactivated or removed (the organization then answers `404`). If an organization requires two-factor authentication and the token's user has not set it up, personal tokens get `403 two_factor_required` for that organization; organization tokens are not affected.
 
 ## Scopes
 
@@ -33,7 +33,7 @@ A scope is chosen when a token is created and cannot be changed afterwards. Writ
 | Scope                  | Allows                                              | Personal | Organization |
 | ---------------------- | --------------------------------------------------- | -------- | ------------ |
 | `projects:read`        | List and read projects                              | yes      | yes          |
-| `projects:write`       | Create, update, delete projects                     | yes      | no           |
+| `projects:write`       | Create, update, delete projects                     | yes      | yes          |
 | `members:read`         | List members and pending invitations                | yes      | yes          |
 | `members:write`        | Invite, resend, revoke invitations                  | yes      | yes          |
 | `audit_log:read`       | Read the audit trail                                | yes      | yes          |
@@ -43,7 +43,7 @@ A scope is chosen when a token is created and cannot be changed afterwards. Writ
 | `organizations:create` | Create an organization                              | yes      | no           |
 | `invitations:respond`  | List, accept and decline the user's own invitations | yes      | no           |
 
-Projects can only be written by personal tokens because a project belongs to the membership that created it, and an organization token has none.
+A project created by an organization token has no creator membership (`Project#membership` is nil). The audit log names the token instead.
 
 A personal token needs both the scope and the role the web application would ask for: reading or writing projects, inviting people, reading billing and so on need an administrator; the audit trail also allows viewers. A missing scope answers `403 insufficient_scope` and the `WWW-Authenticate` header names the scope. A role problem answers `403 forbidden`.
 

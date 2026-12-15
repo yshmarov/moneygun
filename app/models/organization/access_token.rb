@@ -6,9 +6,8 @@
 class Organization::AccessToken < ApplicationRecord
   # Rename for your app: see User::AccessToken::PREFIX.
   PREFIX = "mg_oat_"
-  # Personal-only scopes (organizations:create, invitations:respond) are absent, and so is
-  # projects:write: a project belongs to the membership that made it, which a token has none of.
-  SCOPES = %w[projects:read members:read members:write audit_log:read billing:read billing:write organizations:write].freeze
+  # The personal-only scopes are absent: organizations:create and invitations:respond need a person.
+  SCOPES = %w[projects:read projects:write members:read members:write audit_log:read billing:read billing:write organizations:write].freeze
   self.table_name = "organization_access_tokens"
 
   include ApiCredential
