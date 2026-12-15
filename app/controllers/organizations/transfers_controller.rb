@@ -13,7 +13,7 @@ class Organizations::TransfersController < Organizations::BaseController
 
       respond_to do |format|
         format.html { redirect_to organization_path(@organization) }
-        format.turbo_stream { render turbo_stream: turbo_stream.redirect_to(organization_path(@organization)) }
+        format.turbo_stream { render turbo_stream: turbo_stream.visit(organization_path(@organization)) }
       end
     else
       render :show, status: :unprocessable_content

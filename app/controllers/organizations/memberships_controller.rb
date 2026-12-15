@@ -41,7 +41,7 @@ class Organizations::MembershipsController < Organizations::BaseController
       flash[:notice] = t(".success")
       respond_to do |format|
         format.html { redirect_to organization_memberships_path(@organization) }
-        format.turbo_stream { render turbo_stream: turbo_stream.redirect_to(organization_memberships_path(@organization)) }
+        format.turbo_stream { render turbo_stream: turbo_stream.visit(organization_memberships_path(@organization)) }
       end
     else
       render :edit, status: :unprocessable_content

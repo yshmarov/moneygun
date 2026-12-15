@@ -1,8 +1,8 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
 import { Turbo } from '@hotwired/turbo'
 import 'controllers'
-// Custom turbo stream action: redirect_to
-Turbo.StreamActions.redirect_to = function () {
+// Custom turbo stream action: visit
+Turbo.StreamActions.visit = function () {
   Turbo.visit(this.target)
 }
 
