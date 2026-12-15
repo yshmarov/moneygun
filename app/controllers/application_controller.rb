@@ -6,10 +6,11 @@ class ApplicationController < ActionController::Base
 
   before_action :set_current_organizations, if: :user_signed_in?
 
-  set_referral_cookie
+  set_referral_cookie unless: -> { Current.access_token }
 
   include Pagy::Method
   include CurrentRequest
+  include ApiAccess
   include Authentication
   include Authorization
   include Sudo
@@ -22,12 +23,17 @@ class ApplicationController < ActionController::Base
     head :not_acceptable
   end
 
-  before_action :require_user_terms, if: :user_signed_in?
-  before_action :require_onboarding, if: :user_signed_in?
+  # A token request is answered by ApiAccess (agreement_required), never redirected to a browser flow.
+  before_action :require_user_terms, if: :browser_user_signed_in?
+  before_action :require_onboarding, if: :browser_user_signed_in?
 
   helper_method :default_authenticated_path
 
   private
+
+  def browser_user_signed_in?
+    user_signed_in? && Current.access_token.nil?
+  end
 
   # main_app: mounted engines that inherit this controller (Allgood) resolve
   # bare route helpers against their own routes and raise on the app's.

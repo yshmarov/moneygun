@@ -1,0 +1,13 @@
+<p><%= t("integrations.tokens.last_used") %>:
+  <% if token.last_used_at? %>
+    <%= local_time_tag token.last_used_at, format: :short_time %>
+  <% else %>
+    <%= t("integrations.tokens.never_used") %>
+  <% end %>
+</p>
+<% if token.last_successful_at? %>
+  <p><%= t("integrations.tokens.last_successful") %>: <%= local_time_tag token.last_successful_at, format: :short_time %></p>
+<% end %>
+<% if token.last_refused_at? %>
+  <p><%= t("integrations.tokens.last_refused") %>: <%= local_time_tag token.last_refused_at, format: :short_time %> · <%= t("integrations.tokens.refusals.#{token.last_refusal_code}", default: t("integrations.tokens.refusals.unknown")) %></p>
+<% end %>

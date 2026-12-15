@@ -1,0 +1,34 @@
+<% status = token.status %>
+<li class="list-row flex items-start gap-3">
+  <div class="min-w-0 flex-1 wrap-break-word">
+    <p class="font-medium"><%= token.name %> · <%= token.token_last_four %></p>
+    <span class="badge badge-soft <%= api_token_status_badge_class(status) %>"><%= t("integrations.tokens.statuses.#{status}") %></span>
+    <% if local_assigns[:creator_name] %>
+      <p><%= t("integrations.tokens.created_by", name: creator_name) %></p>
+    <% end %>
+    <p><%= t("integrations.tokens.expires") %> <%= local_time_tag token.expires_at, format: :short %></p>
+    <%= render "integrations/activity", token: %>
+    <details class="group mt-1">
+      <summary class="flex cursor-pointer list-none items-center gap-2 py-1">
+        <%= icon_tag "chevron-right", class: "size-4 transition-transform group-open:rotate-90 text-base-content/60" %>
+        <%= t("integrations.tokens.permissions_summary", granted: token.scopes.size, total: token.class::SCOPES.size) %>
+      </summary>
+      <ul class="mt-1 flex flex-col gap-1">
+        <% token.class::SCOPES.each do |scope| %>
+          <% granted = token.scopes.include?(scope) %>
+          <li class="flex items-start gap-2 <%= "text-base-content/60" unless granted %>">
+            <%= icon_tag granted ? "check-circle" : "x-mark", class: "mt-0.5 size-5 shrink-0 #{granted ? "text-success" : "text-error"}" %>
+            <span><span class="sr-only"><%= granted ? t("integrations.tokens.granted") : t("integrations.tokens.denied") %>:</span> <%= api_scope_label(scope) %></span>
+          </li>
+        <% end %>
+      </ul>
+    </details>
+  </div>
+  <% if status != :active %>
+    <%= render "shared/toggle_switch", checked: false, disabled: true, label: "#{token.name} · #{t("integrations.tokens.statuses.#{status}")}" %>
+  <% else %>
+    <%= form_with url: revoke_path, method: :delete, class: "relative inline-flex shrink-0", data: { turbo_confirm: t("integrations.tokens.revoke_confirm", name: token.name) } do %>
+      <%= render "shared/toggle_switch", checked: true, label: "#{token.name} · #{t("integrations.enabled")}" %>
+    <% end %>
+  <% end %>
+</li>

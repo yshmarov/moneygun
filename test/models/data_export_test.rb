@@ -16,6 +16,23 @@ class DataExportTest < ActiveSupport::TestCase
     end
   end
 
+  test "lists organization tokens by metadata only, never secrets, and no personal tokens" do
+    org_token = organizations(:one).access_tokens.create!(name: "Automation", scopes: %w[projects:read])
+    personal = users(:one).access_tokens.create!(name: "Personal laptop", scopes: %w[projects:read])
+    export = DataExport.create!(organization: organizations(:one), membership: memberships(:one))
+
+    DataExport::GenerateJob.perform_now(export)
+
+    Zip::File.open_buffer(export.reload.file.download) do |zip|
+      body = zip.read("api_tokens.json")
+      listed = JSON.parse(body)
+
+      assert_equal ["Automation"], listed.pluck("name")
+      assert_equal %w[projects:read], listed.first["scopes"]
+      [org_token.token, org_token.token_digest, personal.token_digest, "Personal laptop"].each { assert_not_includes body, it }
+    end
+  end
+
   test "a non-Latin organization name still gives the export a named file" do
     organization = organizations(:one)
     organization.update!(name: "Българска компания")

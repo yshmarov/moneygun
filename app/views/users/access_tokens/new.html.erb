@@ -1,0 +1,5 @@
+<% content_for :title, t("integrations.tokens.create") %>
+<%= render SectionComponent.new(full_width: false) do |component| %>
+  <% component.with_page_title t("integrations.tokens.create"), back_to: user_access_tokens_path %>
+  <%= render "integrations/token_form", token: @token, url: user_access_tokens_path %>
+<% end %>

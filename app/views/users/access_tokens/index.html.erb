@@ -1,0 +1,20 @@
+<% content_for :title, t("integrations.tokens.title") %>
+<%= render SectionComponent.new(full_width: false) do |component| %>
+  <% component.with_page_title t("integrations.tokens.title"), back_to: user_path %>
+  <% component.with_action_list do %>
+    <%= render "integrations/api_reference_link" %>
+    <% if Integrations.available_to?(current_user) %>
+      <%= link_to t("integrations.tokens.create"), new_user_access_token_path, class: "btn btn-primary" %>
+    <% end %>
+  <% end %>
+  <p><%= t("integrations.tokens.intro") %></p>
+  <% if @tokens.any? %>
+    <ul class="list bg-base-200 rounded-box">
+      <% @tokens.each do |token| %>
+        <%= render "integrations/token", token:, revoke_path: user_access_token_path(token) %>
+      <% end %>
+    </ul>
+  <% else %>
+    <%= empty_state icon: "svg/link.svg" %>
+  <% end %>
+<% end %>

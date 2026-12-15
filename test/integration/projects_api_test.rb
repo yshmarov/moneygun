@@ -1,0 +1,112 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class ProjectsApiTest < ActionDispatch::IntegrationTest
+  setup do
+    @organization = organizations(:one)
+    @user = users(:one)
+    @token = @user.access_tokens.create!(name: "Projects", scopes: %w[projects:read projects:write])
+    @headers = { "Authorization" => "Bearer #{@token.token}" }
+  end
+
+  test "creates, updates and deletes a project as the token's user, and audits each" do
+    assert_difference "@organization.projects.count", 1 do
+      post organization_projects_path(@organization, format: :json), params: { project: { name: "Launch", status: "planning", priority: "high", tags: %w[a b], due_date: "2027-01-29" } }, headers: @headers, as: :json
+    end
+
+    assert_response :created
+    project = @organization.projects.find(Project.decode_id(response.parsed_body["id"]))
+
+    assert_equal memberships(:one), project.membership
+    assert_equal "2027-01-29", response.parsed_body["due_date"]
+    assert_equal organization_project_url(@organization, project), response.headers["Location"]
+    patch organization_project_path(@organization, project, format: :json), params: { project: { completion_percentage: 40 } }, headers: @headers, as: :json
+
+    assert_response :success
+    assert_equal 40, project.reload.completion_percentage
+    delete organization_project_path(@organization, project, format: :json), headers: @headers
+
+    assert_response :no_content
+    assert_not Project.exists?(project.id)
+    logs = @organization.audit_logs.where(action: %w[project.created project.updated project.deleted]).order(:id).last(3)
+
+    assert_equal %w[project.created project.updated project.deleted], logs.map(&:action)
+    assert_equal ["api"], logs.map(&:actor_kind).uniq
+  end
+
+  test "an organization token writes projects that belong to no member, and the audit log names the token" do
+    token = @organization.access_tokens.create!(name: "Importer", scopes: %w[projects:write])
+    headers = { "Authorization" => "Bearer #{token.token}" }
+    post organization_projects_path(@organization, format: :json), params: { project: { name: "Imported" } }, headers:, as: :json
+
+    assert_response :created
+    project = @organization.projects.find(Project.decode_id(response.parsed_body["id"]))
+
+    assert_nil project.membership
+    patch organization_project_path(@organization, project, format: :json), params: { project: { status: "completed" } }, headers:, as: :json
+
+    assert_response :success
+    assert_equal "completed", project.reload.status
+    patch organization_project_path(@organization, projects(:two), format: :json), params: { project: { name: "Taken" } }, headers:, as: :json
+
+    assert_response :not_found
+    delete organization_project_path(@organization, project, format: :json), headers: headers
+
+    assert_response :no_content
+    logs = @organization.audit_logs.where(action: %w[project.created project.updated project.deleted]).order(:id).last(3)
+
+    assert_equal [["api", token]], logs.map { [it.actor_kind, it.actor] }.uniq
+  end
+
+  test "the web pages show a project that no member created" do
+    project = @organization.projects.create!(name: "Imported")
+    sign_in @user
+    [organization_projects_path(@organization), organization_project_path(@organization, project), edit_organization_project_path(@organization, project)].each do |path|
+      get path
+
+      assert_response :success, path
+    end
+  end
+
+  test "validation errors name fields without echoing values" do
+    post organization_projects_path(@organization, format: :json), params: { project: { name: "" } }, headers: @headers, as: :json
+
+    assert_response :unprocessable_content
+    assert_equal ["name"], response.parsed_body.dig("error", "fields")
+    patch organization_project_path(@organization, projects(:one), format: :json), params: { project: { status: "secret", completion_percentage: 400 } }, headers: @headers, as: :json
+
+    assert_response :unprocessable_content
+    assert_equal %w[completion_percentage status], response.parsed_body.dig("error", "fields").sort
+  end
+
+  test "only the scalar allowlist is writable and the body must be well formed" do
+    denied = { name: "Denied" }
+    [{ budget: 1 }, { secret_token: "x" }, { contact_email: "a@b.c" }, { organization_id: 1 }, { membership_id: 1 }].each do |extra|
+      post organization_projects_path(@organization, format: :json), params: { project: denied.merge(extra) }, headers: @headers, as: :json
+
+      assert_response :bad_request
+    end
+    post organization_projects_path(@organization, format: :json), params: { project: { name: "Bad date", due_date: "tomorrow" } }, headers: @headers, as: :json
+
+    assert_response :bad_request
+    post organization_projects_path(@organization, format: :json), params: { project: { name: ["array"] } }, headers: @headers, as: :json
+
+    assert_response :bad_request
+    assert_equal 1, @organization.projects.count
+  end
+
+  test "a non-administrator and read-only tokens cannot write" do
+    @organization.memberships.create!(user: users(:unassociated), role: "member")
+    member_token = users(:unassociated).access_tokens.create!(name: "Member", scopes: %w[projects:write])
+    read = @user.access_tokens.create!(name: "Read", scopes: %w[projects:read])
+    organization_token = @organization.access_tokens.create!(name: "Org", scopes: %w[projects:read])
+    [member_token, read, organization_token].each do |token|
+      assert_no_difference "Project.count" do
+        post organization_projects_path(@organization, format: :json), params: { project: { name: "Denied" } }, headers: { "Authorization" => "Bearer #{token.token}" }, as: :json
+      end
+
+      assert_response :forbidden
+    end
+  end
+end

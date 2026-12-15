@@ -7,6 +7,8 @@ end
 resources :organizations, path: I18n.t("routes.organizations") do
   scope module: :organizations do
     resource :logo, only: :destroy
+    resource :profile, only: :update
+    resources :access_tokens, only: %i[index new create destroy]
     namespace :onboarding do
       resource :profile, only: %i[show update]
       resource :team, only: :show
@@ -38,6 +40,7 @@ resources :organizations, path: I18n.t("routes.organizations") do
 
     get "subscriptions", to: "subscriptions#index"
     get "subscriptions/checkout", to: "subscriptions#checkout"
+    post "subscriptions/checkout", to: "subscriptions#checkout"
     get "subscriptions/success", to: "subscriptions#success"
     post "subscriptions/billing_portal", to: "subscriptions#billing_portal"
 

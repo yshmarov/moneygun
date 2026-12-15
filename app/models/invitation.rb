@@ -134,14 +134,21 @@ class Invitation < ApplicationRecord
     notifier.with(organization: organization, organization_name: organization.name, email: email).deliver(invited_by)
   end
 
+  # A token acts through the API whatever membership it borrows, so the kind follows the request.
+  def log_actor_kind(actor)
+    return Current.actor_kind if Current.access_token
+
+    actor.is_a?(Membership) ? "member" : "system"
+  end
+
   def log_event(action, actor: nil, actor_user: nil)
     AuditLog.log!(
       organization: organization,
       mini_app: "organization",
-      actor: actor,
+      actor: actor || (Current.access_token if Current.organization_key?),
       subject: self,
       action: action,
-      actor_kind: actor.is_a?(Membership) ? "member" : "system",
+      actor_kind: log_actor_kind(actor),
       metadata: {
         email: email,
         role: role,

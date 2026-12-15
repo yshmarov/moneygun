@@ -5,6 +5,9 @@ class OrganizationsController < ApplicationController
   include OrganizationAgreements
   include OrganizationTwoFactor
 
+  allow_api_access :create, scope: "organizations:create", via: :post
+  before_action :require_api_creation_access, only: :create, if: -> { Current.access_token.present? }
+
   layout "centered", only: %i[new create]
 
   before_action :set_organization, only: %i[show edit update destroy]
@@ -35,6 +38,8 @@ class OrganizationsController < ApplicationController
   def create
     @organization = Organization.new(organization_params)
     @organization.owner = current_user
+
+    return create_through_api if Current.access_token
 
     if @organization.save
       session[:organization_onboarding_id] = @organization.id
@@ -76,7 +81,31 @@ class OrganizationsController < ApplicationController
     redirect_to default_authenticated_path, alert: t("shared.errors.not_authorized")
   end
 
+  def create_through_api
+    saved = @organization.transaction do
+      @organization.save.tap do |persisted|
+        next unless persisted
+
+        Current.organization = @organization
+        Current.membership = @organization.membership_for(current_user)
+        Integrations.audit!("integration.organization_created", **Current.access_token.audit_reference)
+      end
+    end
+    return api_validation_failed(@organization) unless saved
+
+    render json: { id: @organization.to_param, name: @organization.name, membership_id: Current.membership.to_param, **api_organization_links(@organization) },
+           status: :created, location: organization_url(@organization)
+  end
+
+  def require_api_creation_access
+    return api_error("not_found", :not_found) unless Integrations.available_to?(current_user)
+
+    api_error("rate_limited", :too_many_requests) unless api_rate_limit("organization-create:user:#{current_user.id}", 10)
+  end
+
   def organization_params
+    return api_body("organization", { "name" => [String] }) if Current.access_token
+
     uploads_only(params.expect(organization: %i[name logo privacy_setting website]), @organization, :logo)
   end
 

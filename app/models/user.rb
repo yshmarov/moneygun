@@ -13,10 +13,9 @@ class User < ApplicationRecord
 
   MAX_AVATAR_SIZE = 3.megabytes.freeze
 
-  generates_token_for(:api, expires_in: 30.days) { email }
-
   has_referrals
   has_many :notifications, as: :recipient, class_name: "Noticed::Notification", dependent: :destroy
+  has_many :access_tokens, class_name: "User::AccessToken", dependent: :delete_all
 
   has_one_attached :avatar do |attachable|
     attachable.variant :thumb, resize_to_fit: [256, 256], saver: { keep: :none, quality: 80 }, format: :webp

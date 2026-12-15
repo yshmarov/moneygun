@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_100100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -114,6 +114,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120100) do
     t.datetime "updated_at", null: false
     t.datetime "effective_at"
     t.index ["agreement_key", "version"], name: "index_agreements_versions_on_agreement_key_and_version", unique: true
+  end
+
+  create_table "api_idempotency_keys", force: :cascade do |t|
+    t.string "credential", null: false
+    t.string "key", limit: 255, null: false
+    t.string "request_digest", null: false
+    t.integer "response_status"
+    t.text "response_body"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_api_idempotency_keys_on_created_at"
+    t.index ["credential", "key"], name: "index_api_idempotency_keys_on_credential_and_key", unique: true
   end
 
   create_table "audit_logs", force: :cascade do |t|
@@ -360,6 +372,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120100) do
     t.index ["recipient_type", "recipient_id"], name: "index_noticed_notifications_on_recipient"
   end
 
+  create_table "organization_access_tokens", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.string "name", limit: 100, null: false
+    t.string "scopes", default: [], null: false, array: true
+    t.string "token_digest", null: false
+    t.string "token_last_four", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "last_used_at"
+    t.datetime "last_successful_at"
+    t.datetime "last_refused_at"
+    t.string "last_refusal_code"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id"], name: "index_organization_access_tokens_on_organization_id"
+    t.index ["token_digest"], name: "index_organization_access_tokens_on_token_digest", unique: true
+  end
+
   create_table "organizations", force: :cascade do |t|
     t.string "name", null: false
     t.datetime "created_at", null: false
@@ -525,7 +555,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120100) do
     t.string "secret_token"
     t.decimal "price", precision: 10, scale: 2
     t.decimal "cost", precision: 10, scale: 2
-    t.bigint "membership_id", null: false
+    t.bigint "membership_id"
     t.index ["membership_id"], name: "index_projects_on_membership_id"
     t.index ["name", "organization_id"], name: "index_projects_on_name_and_organization_id", unique: true
     t.index ["organization_id"], name: "index_projects_on_organization_id"
@@ -776,6 +806,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120100) do
     t.index ["sso_connection_id"], name: "index_sso_domains_on_sso_connection_id"
   end
 
+  create_table "user_access_tokens", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", limit: 100, null: false
+    t.string "scopes", default: [], null: false, array: true
+    t.string "token_digest", null: false
+    t.string "token_last_four", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "last_used_at"
+    t.datetime "last_successful_at"
+    t.datetime "last_refused_at"
+    t.string "last_refusal_code"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_user_access_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_user_access_tokens_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.datetime "created_at", null: false
@@ -812,6 +860,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120100) do
   add_foreign_key "magic_links", "users"
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
+  add_foreign_key "organization_access_tokens", "organizations"
   add_foreign_key "organizations", "users", column: "owner_id"
   add_foreign_key "pay_charges", "pay_customers", column: "customer_id"
   add_foreign_key "pay_charges", "pay_subscriptions", column: "subscription_id"
@@ -831,6 +880,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120100) do
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "sso_connections", "organizations", on_delete: :cascade
   add_foreign_key "sso_domains", "sso_connections", on_delete: :cascade
+  add_foreign_key "user_access_tokens", "users"
 
   create_function :audit_logs_block_update, sql_definition: <<-'SQL'
       CREATE OR REPLACE FUNCTION public.audit_logs_block_update()

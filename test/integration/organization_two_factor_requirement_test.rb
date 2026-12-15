@@ -66,12 +66,25 @@ class OrganizationTwoFactorRequirementTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "a bearer token of a member without two-factor is refused" do
-    token = @member.generate_token_for(:api)
+  test "a personal token of a member without two-factor gets two_factor_required, an organization token does not" do
+    token = @member.access_tokens.create!(name: "Member", scopes: %w[projects:read members:read])
+    headers = { "Authorization" => "Bearer #{token.token}" }
 
-    get organization_dashboard_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{token}" }
+    get organization_memberships_path(@organization, format: :json), headers: headers
 
     assert_response :forbidden
+    assert_equal "two_factor_required", response.parsed_body.dig("error", "code")
+    assert_equal "two_factor_required", token.reload.last_refusal_code
+
+    enable_two_factor(@member)
+    get organization_memberships_path(@organization, format: :json), headers: headers
+
+    assert_response :success
+
+    org_token = @organization.access_tokens.create!(name: "Automation", scopes: %w[members:read])
+    get organization_memberships_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{org_token.token}" }
+
+    assert_response :success
   end
 
   test "a member cannot turn off two-factor while the organization requires it" do

@@ -1,11 +1,18 @@
 # frozen_string_literal: true
 
 class Project < ApplicationRecord
+  STATUSES = %w[planning in_progress on_hold completed].freeze
+  PRIORITIES = %w[low medium high urgent].freeze
+
   belongs_to :organization
-  belongs_to :membership
+  # Who created it. Nil when an organization token did: the audit log names the token.
+  belongs_to :membership, optional: true
 
   validates :membership, same_organization: true
   validates :name, presence: true, uniqueness: { scope: :organization_id }
+  validates :status, inclusion: { in: STATUSES }, allow_nil: true
+  validates :priority, inclusion: { in: PRIORITIES }, allow_nil: true
+  validates :completion_percentage, numericality: { only_integer: true, in: 0..100 }, allow_nil: true
 
   def self.ransackable_attributes(_auth_object = nil)
     %w[id name status category priority is_active]

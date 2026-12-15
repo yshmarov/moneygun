@@ -1,0 +1,17 @@
+<%# Safari offers saved verification codes to a lone text field whose form names mention "token". %>
+<%= simple_form_for token, as: :api_credential, url: url, html: { class: "flex flex-col gap-4" } do |f| %>
+  <%= render "shared/errors", object: f.object %>
+  <%= f.input :name, label: t("integrations.name"), input_html: { autocomplete: "off" } %>
+  <div role="group" aria-labelledby="token-scopes-heading" data-controller="checkbox-select-all">
+    <p id="token-scopes-heading" class="font-medium"><%= t("integrations.tokens.scopes") %></p>
+    <label class="flex items-center gap-2 border-b border-base-300 py-1 font-medium">
+      <input type="checkbox" class="checkbox" data-checkbox-select-all-target="all" data-action="checkbox-select-all#toggleAll">
+      <%= t("integrations.tokens.select_all") %>
+    </label>
+    <%= f.collection_check_boxes :scopes, token.class::SCOPES.map { [it, api_scope_label(it)] }, :first, :last do |b| %>
+      <div class="flex items-center gap-2 py-1"><%= b.check_box(class: "checkbox", data: { checkbox_select_all_target: "checkbox", action: "checkbox-select-all#refresh" }) %><%= b.label %></div>
+    <% end %>
+  </div>
+  <p><%= t("integrations.tokens.lifetime") %></p>
+  <%= f.button :button, t("integrations.tokens.create"), class: "btn btn-primary self-start" %>
+<% end %>

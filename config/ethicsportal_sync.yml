@@ -19,8 +19,28 @@ compare:
   - app/models/concerns/organization/billing.rb
   - app/models/membership.rb
   - app/models/user.rb
+  - app/controllers/concerns/api_access.rb
+  - app/models/concerns/api_credential.rb
+  - app/models/concerns/api_activity.rb
+  - app/models/user/access_token.rb
+  - app/models/organization/access_token.rb
+  - app/models/integrations.rb
+  - app/jobs/integrations/upkeep_job.rb
+  - app/controllers/identities_controller.rb
+  - test/integration/openapi_contract_test.rb
 
 adapt:
+  - app/models/integrations
+  - app/controllers/users/access_tokens_controller.rb
+  - app/controllers/organizations/access_tokens_controller.rb
+  - app/controllers/organizations/profiles_controller.rb
+  - app/helpers/integrations_helper.rb
+  - app/views/integrations
+  - app/views/users/access_tokens
+  - app/views/organizations/access_tokens
+  - app/avo/resources/user_access_token.rb
+  - app/avo/resources/organization_access_token.rb
+  - docs/api.md
   - app/jobs/concerns/cron_check_in.rb
   - app/controllers/concerns/upload_params.rb
   - bin/backup-restore-test

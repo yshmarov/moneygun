@@ -5,6 +5,8 @@
 
   <%= render "two_factor_requirement", organization: @organization %>
 
+  <%= render "api_tokens", organization: @organization %>
+
   <%= render "shared/danger_zone", label: t("shared.danger_zone.label") do %>
     <% if @organization.owner?(current_user) %>
       <% transfer_reasons = @organization.non_transferable_reasons %>
