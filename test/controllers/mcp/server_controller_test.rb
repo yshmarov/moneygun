@@ -283,6 +283,27 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
     assert_not @organization.projects.exists?(name: "Not allowed")
   end
 
+  test "an assistant manages webhooks, and its changes reach them" do
+    connect(scopes: %w[webhooks:read webhooks:write projects:write])
+    call_tool "create_webhook", { organization_id: @organization.to_param,
+                                  webhook: { name: "Receiver", url: "https://receiver.example/events", events: %w[project.created] } }
+
+    assert_not result["isError"], response.body
+    endpoint = @organization.webhook_endpoints.sole
+
+    assert_equal [endpoint.to_param, endpoint.secret], result["structuredContent"].values_at("id", "secret")
+    assert_equal ["mcp"], @organization.audit_logs.where(subject: endpoint).pluck(:actor_kind).uniq
+    call_tool "list_webhooks", { organization_id: @organization.to_param }
+
+    assert_not_includes response.body, endpoint.secret
+    call_tool "create_project", { organization_id: @organization.to_param, project: { name: "Announced" } }
+
+    assert_equal "Announced", @organization.integration_events.where(event_type: "project.created").sole.data.dig("project", "name")
+    call_tool "delete_webhook", { organization_id: @organization.to_param, webhook_id: endpoint.to_param }
+
+    assert_not WebhookEndpoint.exists?(endpoint.id)
+  end
+
   test "a tool without content answers plainly" do
     connect(scopes: %w[members:write])
     invitation = @organization.invitations.create!(email: "leaving@example.test", role: "member", invited_by: @user)
@@ -299,7 +320,7 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
     destructive = result["tools"].select { it.dig("annotations", "destructiveHint") }.pluck("name")
 
     assert_equal Mcp::Catalog::TOOLS.select(&:destructive?).map(&:name).sort, destructive.sort
-    assert_includes destructive, "delete_project"
+    assert_empty %w[delete_project revoke_invitation delete_webhook rotate_webhook_secret] - destructive
   end
 
   test "a tool outside the connection's scopes is challenged before anything runs, for its scope and the ones already held" do

@@ -7,7 +7,7 @@ class Mcp::Server
   # Moneygun speaks in its own name.
   INSTRUCTIONS = <<~TEXT.squish.freeze
     %<name>s is a multi-tenant application. These tools read and manage the projects, members, invitations,
-    audit trail and billing of the organizations the person connected. Start with get_identity. It lists the
+    webhooks, audit trail and billing of the organizations the person connected. Start with get_identity. It lists the
     organizations you can reach, and organization-scoped tools need an organization_id from that list. If the
     list is empty, ask whether the person needs a new organization or wants to reconnect an existing one.
     Create a new organization with create_organization only when requested. The owner of a new organization

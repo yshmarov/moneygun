@@ -12,7 +12,7 @@ class Mcp::Tool
   # Codex refuses a destructive tool outright under approval_policy "never", so
   # only an operation that loses something it cannot restore is marked; the
   # verb says nothing about that. The OpenAPI document marks them.
-  DESTRUCTIVE = "x-destructive"
+  DESTRUCTIVE = "x-mcp-destructive"
   # Headers an assistant may set, by argument name. A tool result has no 304, so If-None-Match is not one.
   HEADERS = { "Idempotency-Key" => "idempotency_key" }.freeze
   # Path arguments are record IDs; anything else could name another endpoint. The

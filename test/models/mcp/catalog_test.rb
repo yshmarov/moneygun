@@ -49,7 +49,7 @@ class Mcp::CatalogTest < ActiveSupport::TestCase
     destructive = Mcp::Catalog::TOOLS.select { it.definition.to_h.dig(:annotations, :destructiveHint) }.map(&:name)
 
     assert_equal Mcp::Catalog::TOOLS.select(&:destructive?).map(&:name).sort, destructive.sort
-    assert Mcp::Catalog::TOOLS.select { it.verb == "delete" }.all?(&:destructive?), "A DELETE operation needs x-destructive in the document."
+    assert Mcp::Catalog::TOOLS.select { it.verb == "delete" }.all?(&:destructive?), "A DELETE operation needs x-mcp-destructive in the document."
   end
 
   test "the operations left out for joining an organization need the scope no connection can hold" do
