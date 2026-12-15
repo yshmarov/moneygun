@@ -3,7 +3,9 @@
 module Authentication
   extend ActiveSupport::Concern
 
-  class SsoAccessWithdrawn < StandardError; end
+  # Raised when access is gone by the time the session would be minted: a ban,
+  # or the connection or membership an SSO assertion vouched for.
+  class AccessWithdrawn < StandardError; end
 
   included do
     before_action :require_authentication
@@ -68,6 +70,11 @@ module Authentication
 
   def establish_authenticated_session(user, authentication:)
     session_record = Session.transaction do
+      # Locked so a ban landing mid-sign-in either sees this session and deletes
+      # it, or is seen here.
+      user.lock!
+      raise AccessWithdrawn unless user.can_authenticate?
+
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip, authentication: authentication).tap do
         record_successful_authentication!(user, authentication)
       end
@@ -78,7 +85,7 @@ module Authentication
     start_sudo!(user)
     remember_email(user)
     true
-  rescue SsoAccessWithdrawn
+  rescue AccessWithdrawn
     false
   end
 
@@ -112,7 +119,15 @@ module Authentication
     elsif establish_authenticated_session(user, authentication: authentication)
       redirect_after_sign_in
     else
+      redirect_after_withdrawn_access(authentication)
+    end
+  end
+
+  def redirect_after_withdrawn_access(authentication)
+    if authentication&.fetch("method", nil) == "sso"
       redirect_to new_sso_path, alert: t("sessions.sso.denied")
+    else
+      redirect_to new_session_path, alert: t("sessions.magic_links.something_went_wrong")
     end
   end
 
@@ -135,7 +150,7 @@ module Authentication
       id: authentication.fetch("membership_id"),
       organization: connection.organization
     )
-    raise SsoAccessWithdrawn unless membership
+    raise AccessWithdrawn unless membership
 
     connection.update_column(:last_login_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
     AuditLog.log!(

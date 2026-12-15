@@ -29,7 +29,7 @@ class Session < ApplicationRecord
     session = for_cookie(cookie_value)
     return unless session
 
-    if session.expired?
+    unless session.live?
       session.destroy
       cookies&.delete(:session_token)
       return
@@ -53,6 +53,10 @@ class Session < ApplicationRecord
     return if last_seen_at && last_seen_at > TOUCH_LAST_SEEN_INTERVAL.ago
 
     update_column(:last_seen_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  def live?
+    !expired? && user.can_authenticate?
   end
 
   def expired?

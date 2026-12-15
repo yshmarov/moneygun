@@ -165,6 +165,9 @@ fr:
   search:
     index:
       title: Rechercher...
+  sessions:
+    magic_links:
+      something_went_wrong: Une erreur s'est produite. Veuillez vous reconnecter.
   shared:
     actions:
       confirm: Êtes-vous sûr?

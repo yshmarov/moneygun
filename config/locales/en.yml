@@ -528,6 +528,7 @@ en:
         submit: Verify
         title: Check your email
         try_again: Start over
+      something_went_wrong: Something went wrong. Please sign in again.
     new:
       email_placeholder: name@company.com
       magic_link_explanation: Enter your email to continue. No password required.

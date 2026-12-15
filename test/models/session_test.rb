@@ -30,6 +30,14 @@ class SessionTest < ActiveSupport::TestCase
     assert_not Session.exists?(session.id)
   end
 
+  test "does not resume the session of an account banned or redacted since" do
+    session = users(:one).sessions.create!
+    users(:one).update!(banned_at: Time.current)
+
+    assert_nil Session.resume_from_cookie(session.token)
+    assert_not Session.exists?(session.id)
+  end
+
   test "ends a session at the maximum lifetime however recently it was used" do
     session = users(:one).sessions.create!(last_seen_at: 1.hour.ago)
     session.update_column(:created_at, (Session::MAX_LIFETIME + 1.day).ago) # rubocop:disable Rails/SkipsModelValidations

@@ -23,6 +23,16 @@ class Sessions::TwoFactorControllerTest < ActionDispatch::IntegrationTest
     assert_predicate cookies[:session_token], :present?
   end
 
+  test "an account banned while the code was being entered is refused a session" do
+    @user.ban!
+
+    assert_no_difference "Session.count" do
+      post session_two_factor_path, params: { two_factor: { code: ROTP::TOTP.new(@secret).now } }
+    end
+
+    assert_redirected_to new_session_path
+  end
+
   test "invalid code does not create a session" do
     assert_no_difference "Session.count" do
       post session_two_factor_path, params: { two_factor: { code: "000000" } }

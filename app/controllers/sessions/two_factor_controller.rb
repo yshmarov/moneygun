@@ -16,7 +16,7 @@ class Sessions::TwoFactorController < ApplicationController
     if @user.verify_otp(params.dig(:two_factor, :code))
       established = establish_authenticated_session(@user, authentication: authentication_pending_two_factor)
       clear_pending_two_factor_token
-      established ? redirect_after_sign_in : redirect_to(new_sso_path, alert: t("sessions.sso.denied"))
+      established ? redirect_after_sign_in : redirect_after_withdrawn_access(authentication_pending_two_factor)
     else
       AuditLog.log_for_memberships!(@user.memberships, action: "user.two_factor_failed", actor_kind: "system")
       redirect_to new_session_two_factor_path, alert: t("sessions.two_factor.invalid_code")
@@ -27,6 +27,6 @@ class Sessions::TwoFactorController < ApplicationController
 
   def ensure_pending_two_factor
     @user = user_pending_two_factor
-    redirect_to new_session_path unless @user
+    redirect_to new_session_path unless @user&.can_authenticate?
   end
 end
