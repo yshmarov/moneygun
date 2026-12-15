@@ -3,6 +3,22 @@
 require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
+  test "an account whose domain joins the disposable list can still be saved and banned" do
+    user = users(:two)
+    Nondisposable::DisposableDomain.stubs(:disposable?).returns(true)
+
+    user.ban!
+
+    assert_predicate user.reload, :banned?
+    assert_not User.new(email: "new@superails.com").valid?
+  end
+
+  test "a changed address is checked against the disposable list" do
+    Nondisposable::DisposableDomain.stubs(:disposable?).returns(true)
+
+    assert_not users(:two).update(email: "moved@superails.com")
+  end
+
   test "platform admin access requires two-factor authentication" do
     user = users(:one)
 

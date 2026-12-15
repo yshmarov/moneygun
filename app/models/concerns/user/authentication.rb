@@ -9,7 +9,9 @@ module User::Authentication
     has_many :sessions, dependent: :delete_all
     has_many :magic_links, dependent: :delete_all
     validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }
-    validates :email, nondisposable: true
+    # Only a new or changing address: the upstream list grows monthly, and an
+    # account whose domain joins it must still sign in and still be bannable.
+    validates :email, nondisposable: true, if: :will_save_change_to_email?
     validate :reject_blocked_email_tlds
 
     normalizes :email, with: ->(value) { value.strip.downcase.presence }
