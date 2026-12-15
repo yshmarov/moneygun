@@ -430,6 +430,7 @@ en:
     sso_domains:
       verify:
         not_found: The verification TXT record was not found yet.
+        taken: Another organization has already verified this domain. If it belongs to you, contact support.
     subscriptions:
       features:
         title: Features

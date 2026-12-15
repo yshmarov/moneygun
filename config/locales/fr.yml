@@ -120,6 +120,9 @@ fr:
         success: Projet mis à jour
     show:
       title: Paramètres
+    sso_domains:
+      verify:
+        taken: Une autre organisation a déjà vérifié ce domaine. S'il vous appartient, contactez l'assistance.
     subscriptions:
       features:
         title: Fonctionnalités

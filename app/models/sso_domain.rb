@@ -19,11 +19,19 @@ class SsoDomain < ApplicationRecord
   def verified? = verified_at.present?
   def txt_record = "#{TXT_PREFIX}=#{verification_token}"
 
+  #
+  # Returns whether the domain came out verified. When it did not, no errors
+  # means the TXT record is not published yet; a :taken error means another
+  # organization already holds the domain. Validating before the lookup spares
+  # the lookup when the domain could never be verified anyway.
   def verify!
     return true if verified?
-    return false unless published_in_dns?
 
-    update(verified_at: Time.current)
+    self.verified_at = Time.current
+    return true if valid? && published_in_dns? && save
+
+    self.verified_at = nil
+    false
   end
 
   private

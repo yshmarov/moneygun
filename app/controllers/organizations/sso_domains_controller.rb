@@ -17,7 +17,7 @@ class Organizations::SsoDomainsController < Organizations::BaseController
     return if require_sudo(:manage_identity)
 
     domain = @connection.sso_domains.find(params.expect(:id))
-    flash[:alert] = t(".not_found") unless domain.verify!
+    flash[:alert] = domain.errors.added?(:domain, :taken) ? t(".taken") : t(".not_found") unless domain.verify!
     redirect_to organization_sso_connection_path(@organization)
   end
 
