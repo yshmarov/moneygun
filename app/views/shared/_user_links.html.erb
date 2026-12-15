@@ -22,4 +22,6 @@
 
 <%= nav_link t("integrations.tokens.title"), user_access_tokens_path, icon: "svg/link.svg", chevron: true if Integrations.tokens_visible_to?(current_user) %>
 
+<%= nav_link t("users.connected_apps.index.title"), user_connected_apps_path, icon: "svg/link.svg", chevron: true if Mcp.connections_visible_to?(current_user) %>
+
 <%= nav_link t("shared.navigation.logout"), session_path, icon: "👋", data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") } %>

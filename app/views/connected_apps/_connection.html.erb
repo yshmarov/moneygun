@@ -1,0 +1,27 @@
+<%# locals: (connection:, reach:, end_label:, end_name:, end_path:, end_confirm:) %>
+<li class="list-row flex flex-wrap items-start gap-3">
+  <div class="min-w-0 grow wrap-break-word">
+    <p class="font-medium"><%= connection.application.name %></p>
+    <p><%= t("connected_apps.address", hosts: connection.application.redirect_hosts) %></p>
+    <% if reach %>
+      <p><%= reach %></p>
+    <% end %>
+    <p>
+      <%= t("connected_apps.connected_html", date: local_time_tag(connection.authorized_at)) %>
+      · <%= t("connected_apps.ends_html", date: local_time_tag(connection.expires_at)) %>
+    </p>
+    <%= render "integrations/activity", token: connection %>
+    <p class="mt-1"><%= t("integrations.tokens.scopes") %>:</p>
+    <ul class="list-disc ps-5">
+      <% connection.scopes.each do |scope| %>
+        <li><%= api_scope_label(scope) %></li>
+      <% end %>
+    </ul>
+  </div>
+  <%= button_to end_label, end_path,
+                method: :delete,
+                class: "btn btn-error btn-outline",
+                form_class: "shrink-0",
+                aria: { label: end_name },
+                data: { turbo_confirm: end_confirm } %>
+</li>

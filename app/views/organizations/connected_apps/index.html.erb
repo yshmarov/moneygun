@@ -1,0 +1,20 @@
+<% content_for :title, t(".title") %>
+<%= render SectionComponent.new do |component| %>
+  <% component.with_page_title t(".title"), back_to: organization_path(@organization) %>
+  <p><%= t(".intro") %></p>
+  <%= render "assistant_access", organization: @organization %>
+  <%= render "connected_apps/address" if Mcp.enabled?(@organization) %>
+  <ul class="list bg-base-200 rounded-box">
+    <% @connections.each do |connection| %>
+      <% person = connection_person(connection, @memberships) %>
+      <%= render "connected_apps/connection",
+                 connection:,
+                 reach: t(".connected_by", person: connection_person_with_email(connection, @memberships)),
+                 end_label: t(".remove"),
+                 end_name: t(".remove_name", app: connection.application.name, person:),
+                 end_path: organization_connected_app_path(@organization, connection),
+                 end_confirm: t(".remove_confirm", app: connection.application.name, person:, organization: @organization.name) %>
+    <% end %>
+  </ul>
+  <%= empty_state icon: "svg/link.svg", title: t(".empty_title"), subtitle: t(".empty_subtitle") if Mcp.enabled?(@organization) %>
+<% end %>

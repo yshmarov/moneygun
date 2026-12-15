@@ -1,0 +1,10 @@
+<%# locals: (organization:) %>
+<% if policy(Oauth::Connection).index? %>
+  <section class="flex flex-col gap-2 px-5 py-4 bg-base-200 rounded-box">
+    <div class="flex items-center justify-between gap-4">
+      <h2 class="font-semibold"><%= t("organizations.connected_apps.index.title") %></h2>
+      <%= link_to t("integrations.tokens.manage"), organization_connected_apps_path(organization), class: "btn btn-soft btn-sm" %>
+    </div>
+    <p class="text-sm text-base-content/70"><%= t("organizations.connected_apps.hint") %></p>
+  </section>
+<% end %>
