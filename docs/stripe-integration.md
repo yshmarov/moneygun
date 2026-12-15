@@ -96,7 +96,7 @@ stripe listen --forward-to localhost:3000/pay/webhooks/stripe
 Protect routes that require an active subscription:
 
 ```ruby
-class Organizations::ProjectsController < Organizations::BaseController
+class Organizations::ProjectManagement::ProjectsController < Organizations::ProjectManagement::BaseController
   before_action :require_subscription
 
   # ...

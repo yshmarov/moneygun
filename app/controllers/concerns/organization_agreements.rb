@@ -10,7 +10,8 @@ module OrganizationAgreements
     redirected = require_agreement(
       "organization_dpa",
       subject: Current.organization,
-      location: organization_dpa_agreement_path(Current.organization)
+      location: organization_dpa_agreement_path(Current.organization),
+      version: :any
     )
     skip_authorization if redirected && respond_to?(:skip_authorization, true)
   end

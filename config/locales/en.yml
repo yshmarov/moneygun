@@ -35,33 +35,8 @@ en:
       organization/access_token:
         name: Name
         scopes: Permissions
-      project:
-        attachments: Attachments
-        body: Body
-        budget: Budget
-        category: Category
-        color: Color
-        completion_percentage: Completion
-        contact_email: Contact email
-        cost: Cost
-        cover_image: Cover image
-        description: Description
-        document: Document
-        due_date: Due date
-        gallery: Gallery
-        is_active: Active
-        name: Name
-        phone_number: Phone number
-        price: Price
-        priority: Priority
-        scheduled_at: Scheduled at
-        search_keywords: Search keywords
-        secret_token: Secret token
-        start_date: Start date
-        start_time: Start time
-        status: Status
-        tags: Tags
-        website_url: Website URL
+      user:
+        campaign_attribution: Campaign
       user/access_token:
         name: Name
         scopes: Permissions
@@ -88,7 +63,6 @@ en:
     models:
       membership: Member
       organization: Organization
-      project: Project
   agreements:
     acceptances:
       accept_and_continue: Accept and continue
@@ -555,21 +529,6 @@ en:
       team:
         subtitle: Invite the people who will work with you. You can always do this later.
         title: Add your team
-    projects:
-      create:
-        success: Project created
-      destroy:
-        success: Project destroyed
-      edit:
-        title: Edit project
-      index:
-        title: Projects
-      new:
-        title: New project
-      show:
-        title: Project
-      update:
-        success: Project updated
     scim_connections:
       show:
         base_url: Base URL
@@ -833,6 +792,13 @@ en:
       org_navigation: Organization navigation
       search: Search... ⌘K
     skip_to_content: Skip to main content
+    terms_update_banner:
+      cta: Review and accept
+      organization_member: The owner of this organization needs to accept the new version. Your work is not affected.
+      organization_owner: As the owner, review and accept the new version for this organization. Until you do, the version you accepted before still applies.
+      organization_title: Updated Data Processing Agreement
+      title: Updated Terms of Service
+      user: Review and accept the new version for your account. Until you do, the version you accepted before still applies.
     time:
       ago: "%{time_ago} ago"
   simple_form:
@@ -864,6 +830,10 @@ en:
       body: Two-factor authentication was turned off for your Moneygun account. Signing in no longer asks for a code from your authenticator app.
       not_you: If you did not make this change, reply to this email immediately so we can secure your account.
       subject: Two-factor authentication was turned off for your Moneygun account
+    welcome:
+      body: You created a Moneygun account with %{email}. Next, create your organization and invite the people you work with.
+      open_app: Open Moneygun
+      subject: Your Moneygun account is ready
   users:
     closed_account_name: Closed account
     connected_apps:

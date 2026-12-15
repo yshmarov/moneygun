@@ -24,6 +24,15 @@ class Avo::UsersTest < ActionDispatch::IntegrationTest
     assert_includes response.body, %(url="#{user_url}")
   end
 
+  test "an administrator sees the campaign a user came from" do
+    users(:two).update!(campaign_attribution: { utm_source: "newsletter", utm_campaign: "launch" })
+
+    get "/admin/avo/resources/users/#{users(:two).to_param}"
+
+    assert_response :success
+    assert_includes response.body, "source: newsletter · campaign: launch"
+  end
+
   test "search ignores case and surrounding spaces" do
     target = users(:two)
 

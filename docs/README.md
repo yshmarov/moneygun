@@ -18,7 +18,7 @@
 ### 3. Build Features
 
 - **[Development](development.md)** - Adding resources, testing, coding conventions
-- **[Mini-app pattern](mini-app-pattern.md)** - Extracting the example Project module into your product
+- **[Mini-app pattern](mini-app-pattern.md)** - How a product feature is built as a removable module, and how to remove the example
 - **[Stripe Integration](stripe-integration.md)** - Payments, subscriptions, and paywalls
 
 ### 4. Ship It
