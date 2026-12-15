@@ -54,7 +54,7 @@ module Authentication
       httponly: true,
       same_site: :lax,
       secure: Rails.env.production?,
-      expires: Session::IDLE_TIMEOUT.from_now
+      expires: session_record.cookie_expires_at
     }
   end
 

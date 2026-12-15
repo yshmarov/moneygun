@@ -30,6 +30,25 @@ class SessionTest < ActiveSupport::TestCase
     assert_not Session.exists?(session.id)
   end
 
+  test "ends a session at the maximum lifetime however recently it was used" do
+    session = users(:one).sessions.create!(last_seen_at: 1.hour.ago)
+    session.update_column(:created_at, (Session::MAX_LIFETIME + 1.day).ago) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_includes Session.expired, session
+    assert_nil Session.resume_from_cookie(session.token)
+    assert_not Session.exists?(session.id)
+  end
+
+  test "the cookie never outlives the maximum lifetime" do
+    session = users(:one).sessions.create!
+
+    assert_in_delta Session::IDLE_TIMEOUT.from_now.to_f, session.cookie_expires_at.to_f, 1
+
+    travel Session::MAX_LIFETIME - 1.day do
+      assert_in_delta (session.created_at + Session::MAX_LIFETIME).to_f, session.cookie_expires_at.to_f, 1
+    end
+  end
+
   test "does not resume a session from a recycled database id" do
     session = users(:one).sessions.create!
 
