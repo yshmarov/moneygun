@@ -50,3 +50,6 @@ coverage
 # Ignore key files for decrypting credentials and more.
 /config/credentials/*.key
 
+
+# Personal git hook settings
+/lefthook-local.yml

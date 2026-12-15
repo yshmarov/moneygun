@@ -21,6 +21,16 @@ It runs:
 
 Configuration lives in `.rubocop.yml`, `.prettierrc`, `.prettierignore`, and `config/i18n-tasks.yml`. Prettier is pinned in `bin/lint`; an unpinned `npx prettier` may produce different output as new releases appear.
 
+## Before each commit
+
+`bin/setup` installs a [Lefthook](https://lefthook.dev) pre-commit hook. It runs RuboCop on the staged Ruby files and Herb when an ERB file is staged, and stops the commit if either finds a problem. It changes no files. It is a quick first check; `bin/lint` and hosted CI still run everything.
+
+- If you already have a checkout, run `bundle exec lefthook install` once. Git worktrees share the hook of their main checkout.
+- To commit without it, use `git commit --no-verify` or set `LEFTHOOK=0`.
+- To change it for yourself only, add a `lefthook-local.yml`. Git ignores that file.
+
+The hook is defined in `lefthook.yml`.
+
 ## Full verification
 
 Run the same application gate used by maintainers before proposing a change:

@@ -4,7 +4,7 @@ module User::Onboarding
   extend ActiveSupport::Concern
 
   def terms_accepted?
-    Agreements.pending_version("user_terms", subject: self).nil?
+    agreement_satisfied?("user_terms")
   end
 
   def onboarding_completed?

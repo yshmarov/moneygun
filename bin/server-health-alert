@@ -1,0 +1,389 @@
+#!/usr/bin/env bash
+# Checks the production host itself: disk, memory, swap, load, containers,
+# backups, out-of-memory kills and native crashes. The application cannot
+# report these, because it may be what died.
+#
+# bin/server-health-install puts it on the host and runs it from cron every five
+# minutes. It is silent while the host is healthy. A failure goes to the system
+# log, and to a webhook, or by email when the webhook is unset or fails, with the
+# settings in /etc/moneygun/server-health.env.
+
+set -euo pipefail
+
+CONFIG_FILE="${SERVER_HEALTH_ENV:-/etc/moneygun/server-health.env}"
+
+if [ -f "$CONFIG_FILE" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  . "$CONFIG_FILE"
+  set +a
+fi
+
+# `service` in config/deploy.yml. Kamal names the containers after it.
+APP_SERVICE="${APP_SERVICE:-moneygun}"
+STATE_DIR="${SERVER_HEALTH_STATE_DIR:-/var/lib/$APP_SERVICE}"
+STATE_FILE="${SERVER_HEALTH_STATE_FILE:-$STATE_DIR/server-health-alert.state}"
+HOST_LABEL="${HOST_LABEL:-$(hostname -f 2>/dev/null || hostname)}"
+DISK_USAGE_MAX_PCT="${DISK_USAGE_MAX_PCT:-80}"
+MEM_AVAILABLE_MIN_MB="${MEM_AVAILABLE_MIN_MB:-500}"
+SWAP_USED_MAX_MB="${SWAP_USED_MAX_MB:-500}"
+# One per CPU: above that, work is waiting for a turn.
+LOAD_AVERAGE_MAX="${LOAD_AVERAGE_MAX:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}"
+OOM_LOOKBACK_MINUTES="${OOM_LOOKBACK_MINUTES:-10}"
+CRASH_LOOKBACK_MINUTES="${CRASH_LOOKBACK_MINUTES:-10}"
+ALERT_COOLDOWN_SECONDS="${ALERT_COOLDOWN_SECONDS:-3600}"
+APP_ROLES="${APP_ROLES:-web job}"
+ACCESSORY_CONTAINERS="${ACCESSORY_CONTAINERS:-$APP_SERVICE-db $APP_SERVICE-db_backup}"
+CHECK_BACKUPS="${CHECK_BACKUPS:-1}"
+BACKUP_CONTAINER="${BACKUP_CONTAINER:-$APP_SERVICE-db_backup}"
+BACKUP_MAX_AGE_HOURS="${BACKUP_MAX_AGE_HOURS:-36}"
+
+failures=()
+
+add_failure() {
+  failures+=("$1")
+}
+
+number_gt() {
+  awk -v value="$1" -v max="$2" 'BEGIN { exit !(value > max) }'
+}
+
+checksum() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum | awk '{print $1}'
+  else
+    shasum -a 256 | awk '{print $1}'
+  fi
+}
+
+check_disk() {
+  local usage
+  usage="$(df -P / | awk 'NR == 2 { gsub("%", "", $5); print $5 }')"
+  [ -n "$usage" ] || {
+    add_failure "disk: unable to read root filesystem usage"
+    return
+  }
+
+  if [ "$usage" -gt "$DISK_USAGE_MAX_PCT" ]; then
+    add_failure "disk: / is ${usage}% full; threshold is ${DISK_USAGE_MAX_PCT}%"
+  fi
+}
+
+check_memory() {
+  local available_kb available_mb
+  available_kb="$(awk '/^MemAvailable:/ { print $2 }' /proc/meminfo)"
+  [ -n "$available_kb" ] || {
+    add_failure "memory: unable to read MemAvailable"
+    return
+  }
+
+  available_mb="$((available_kb / 1024))"
+  if [ "$available_mb" -lt "$MEM_AVAILABLE_MIN_MB" ]; then
+    add_failure "memory: ${available_mb} MB available; threshold is ${MEM_AVAILABLE_MIN_MB} MB"
+  fi
+}
+
+check_swap() {
+  local total_kb free_kb used_mb
+  total_kb="$(awk '/^SwapTotal:/ { print $2 }' /proc/meminfo)"
+  free_kb="$(awk '/^SwapFree:/ { print $2 }' /proc/meminfo)"
+  [ -n "$total_kb" ] && [ -n "$free_kb" ] || {
+    add_failure "swap: unable to read swap usage"
+    return
+  }
+
+  used_mb="$(((total_kb - free_kb) / 1024))"
+  if [ "$used_mb" -gt "$SWAP_USED_MAX_MB" ]; then
+    add_failure "swap: ${used_mb} MB used; threshold is ${SWAP_USED_MAX_MB} MB"
+  fi
+}
+
+check_load() {
+  local load
+  # The 1-minute average jumps whenever cron and job wakeups coincide.
+  load="$(awk '{ print $2 }' /proc/loadavg)"
+  [ -n "$load" ] || {
+    add_failure "load: unable to read load average"
+    return
+  }
+
+  if number_gt "$load" "$LOAD_AVERAGE_MAX"; then
+    add_failure "load: 5-minute average is ${load}; threshold is ${LOAD_AVERAGE_MAX}"
+  fi
+}
+
+check_container_health() {
+  local container="$1"
+  local health
+
+  health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$container" 2>/dev/null || true)"
+  if [ "$health" = "unhealthy" ]; then
+    add_failure "containers: $container health status is unhealthy"
+  fi
+}
+
+check_accessory_containers() {
+  local container running
+
+  for container in $ACCESSORY_CONTAINERS; do
+    if ! docker inspect "$container" >/dev/null 2>&1; then
+      add_failure "containers: $container is missing"
+      continue
+    fi
+
+    running="$(docker inspect --format '{{.State.Running}}' "$container" 2>/dev/null || true)"
+    if [ "$running" != "true" ]; then
+      add_failure "containers: $container is not running"
+      continue
+    fi
+
+    check_container_health "$container"
+  done
+}
+
+check_app_role_containers() {
+  local role containers container status
+
+  if ! command -v docker >/dev/null 2>&1; then
+    add_failure "containers: docker command not found"
+    return
+  fi
+
+  for role in $APP_ROLES; do
+    containers="$(
+      docker ps \
+        --filter "label=service=$APP_SERVICE" \
+        --filter "label=role=$role" \
+        --format '{{.Names}}' 2>/dev/null || true
+    )"
+
+    if [ -z "$containers" ]; then
+      add_failure "containers: no running Kamal app container found for service=$APP_SERVICE role=$role"
+      continue
+    fi
+
+    for container in $containers; do
+      status="$(docker inspect --format '{{.State.Status}}' "$container" 2>/dev/null || true)"
+      if [ "$status" = "restarting" ]; then
+        add_failure "containers: $container is restarting"
+      fi
+
+      check_container_health "$container"
+    done
+  done
+}
+
+check_containers() {
+  if ! command -v docker >/dev/null 2>&1; then
+    add_failure "containers: docker command not found"
+    return
+  fi
+
+  check_app_role_containers
+  check_accessory_containers
+}
+
+list_backup_dumps() {
+  docker exec "$BACKUP_CONTAINER" sh -c 'AWS_ACCESS_KEY_ID="$S3_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$S3_SECRET_ACCESS_KEY" AWS_EC2_METADATA_DISABLED=true aws s3 ls "s3://$S3_BUCKET/$S3_PREFIX/" --endpoint-url "$S3_ENDPOINT" --region "$S3_REGION"'
+}
+
+check_backup_freshness() {
+  local listing attempt latest stamp key latest_epoch now_epoch age_hours
+
+  [ "$CHECK_BACKUPS" = "1" ] || return 0
+
+  if ! command -v docker >/dev/null 2>&1; then
+    add_failure "backup: docker command not found"
+    return
+  fi
+
+  if ! docker ps --format '{{.Names}}' | grep -qx "$BACKUP_CONTAINER"; then
+    add_failure "backup: container $BACKUP_CONTAINER is not running"
+    return
+  fi
+
+  # Object storage fails a listing now and then, so one failure is retried. aws
+  # exits 1 with no output for an empty prefix, so only a failure that prints an
+  # error counts as unable to list.
+  for attempt in 1 2 3; do
+    if listing="$(list_backup_dumps 2>&1)" || [ -z "$listing" ]; then
+      break
+    fi
+
+    if [ "$attempt" -eq 3 ]; then
+      add_failure "backup: unable to list Postgres dumps from object storage: $(printf '%s\n' "$listing" | tail -1)"
+      return
+    fi
+
+    sleep 15
+  done
+
+  latest="$(printf '%s\n' "$listing" | awk '/\.dump(\.gpg)?$/ {print $1" "$2" "$4}' | sort | tail -1)"
+
+  if [ -z "$latest" ]; then
+    add_failure "backup: no Postgres backup dumps found"
+    return
+  fi
+
+  stamp="$(printf '%s\n' "$latest" | awk '{print $1" "$2}')"
+  key="$(printf '%s\n' "$latest" | awk '{print $3}')"
+  if ! latest_epoch="$(date -u -d "$stamp UTC" +%s 2>/dev/null)"; then
+    add_failure "backup: unable to parse latest backup timestamp for $key"
+    return
+  fi
+
+  now_epoch="$(date -u +%s)"
+  age_hours="$(((now_epoch - latest_epoch) / 3600))"
+
+  if [ "$age_hours" -gt "$BACKUP_MAX_AGE_HOURS" ]; then
+    add_failure "backup: latest Postgres backup $key is ${age_hours}h old; threshold is ${BACKUP_MAX_AGE_HOURS}h"
+  fi
+}
+
+check_oom() {
+  local oom_event
+
+  command -v journalctl >/dev/null 2>&1 || return 0
+
+  oom_event="$(
+    journalctl -k --since "${OOM_LOOKBACK_MINUTES} minutes ago" --no-pager 2>/dev/null |
+      grep -Ei 'out of memory|oom-kill|killed process' |
+      tail -1 || true
+  )"
+
+  if [ -n "$oom_event" ]; then
+    add_failure "oom: recent kernel OOM event detected: $oom_event"
+  fi
+}
+
+# Puma replaces a crashed worker without logging why and the container stays
+# healthy, so only Ruby's own crash report shows that native code (libvips on
+# an uploaded file, say) died. Memory corruption is how exploits first surface.
+# The alert names the container, never the log line, so no request data leaves.
+check_native_crashes() {
+  local role container kernel_event
+
+  command -v docker >/dev/null 2>&1 || return 0
+
+  for role in $APP_ROLES; do
+    for container in $(docker ps --filter "label=service=$APP_SERVICE" --filter "label=role=$role" --format '{{.Names}}' 2>/dev/null || true); do
+      if docker logs --since "${CRASH_LOOKBACK_MINUTES}m" "$container" 2>&1 | grep -qE '\[BUG\] |Segmentation fault|<jemalloc>: '; then
+        add_failure "crash: $container logged a Ruby or native crash in the last ${CRASH_LOOKBACK_MINUTES} minutes; see docker logs for [BUG]"
+      fi
+    done
+  done
+
+  command -v journalctl >/dev/null 2>&1 || return 0
+
+  kernel_event="$(
+    journalctl -k --since "${CRASH_LOOKBACK_MINUTES} minutes ago" --no-pager 2>/dev/null |
+      grep -E 'segfault at|general protection' |
+      tail -1 || true
+  )"
+
+  if [ -n "$kernel_event" ]; then
+    add_failure "crash: kernel reported a segfault: $kernel_event"
+  fi
+}
+
+should_notify() {
+  local fingerprint="$1"
+  local now last_fingerprint last_sent
+
+  now="$(date -u +%s)"
+  last_fingerprint=""
+  last_sent="0"
+
+  if [ -f "$STATE_FILE" ]; then
+    read -r last_fingerprint last_sent < "$STATE_FILE" || true
+  fi
+
+  case "$last_sent" in
+    ''|*[!0-9]*) last_sent="0" ;;
+  esac
+
+  [ "$fingerprint" != "$last_fingerprint" ] || [ "$((now - last_sent))" -ge "$ALERT_COOLDOWN_SECONDS" ]
+}
+
+record_notification() {
+  local fingerprint="$1"
+
+  install -d -m 700 "$STATE_DIR"
+  printf '%s %s\n' "$fingerprint" "$(date -u +%s)" > "$STATE_FILE"
+}
+
+# The URL is itself a credential, so it goes through a config file, not argv,
+# where ps would show it. Slack, Mattermost and Discord's /slack endpoint all
+# accept {"text": "..."}.
+send_webhook() {
+  [ -n "${ALERT_WEBHOOK_URL:-}" ] || return 1
+
+  printf '{"text":"%s"}' "$(json_escape "$1")" |
+    curl --fail --silent --show-error --max-time 20 \
+      --header 'Content-Type: application/json' --data-binary @- \
+      --config <(printf 'url = "%s"\n' "$ALERT_WEBHOOK_URL") >/dev/null
+}
+
+json_escape() {
+  printf '%s' "$1" | tr -d '\000-\010\013-\037' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/	/\\t/g' | awk 'NR > 1 { printf "\\n" } { printf "%s", $0 }'
+}
+
+send_email() {
+  [ -n "${SMTP_URL:-}" ] && [ -n "${ALERT_EMAIL_TO:-}" ] && [ -n "${ALERT_EMAIL_FROM:-}" ] || return 1
+
+  printf 'From: %s\nTo: %s\nSubject: Host health alert on %s\nDate: %s\n\n%s\n' \
+    "$ALERT_EMAIL_FROM" "$ALERT_EMAIL_TO" "$HOST_LABEL" "$(date -R)" "$1" |
+    curl --fail --silent --show-error --max-time 30 --ssl-reqd --crlf \
+      --config <(printf 'user = "%s:%s"\n' "${SMTP_USERNAME:-}" "${SMTP_PASSWORD:-}") \
+      --url "$SMTP_URL" \
+      --mail-from "$ALERT_EMAIL_FROM" --mail-rcpt "$ALERT_EMAIL_TO" \
+      --upload-file -
+}
+
+send_alert() {
+  send_webhook "$1" || send_email "$1"
+}
+
+if [ "${1:-}" = "--test" ]; then
+  if send_alert "Test alert from $HOST_LABEL. Host health alerts will arrive here."; then
+    echo "Test alert sent."
+    exit 0
+  fi
+  echo "The test alert could not be sent: set ALERT_WEBHOOK_URL or SMTP_URL in $CONFIG_FILE" >&2
+  exit 1
+fi
+
+check_disk
+check_memory
+check_swap
+check_load
+check_containers
+check_backup_freshness
+check_oom
+check_native_crashes
+
+if [ "${#failures[@]}" -eq 0 ]; then
+  rm -f "$STATE_FILE"
+  exit 0
+fi
+
+alert_text="$(
+  printf '%s host health alert on %s\n\n' "$APP_SERVICE" "$HOST_LABEL"
+  printf '%s\n' "${failures[@]}" | sed 's/^/- /'
+)"
+# Without the digits: a load of 3.1 and then 3.2 is one problem, not two alerts.
+fingerprint="$(printf '%s\n' "${failures[@]}" | tr -d '0-9.' | checksum)"
+
+logger -p user.err -t server-health-alert "$alert_text"
+printf '%s\n' "$alert_text" >&2
+
+if should_notify "$fingerprint"; then
+  # Only a delivered alert counts: an unsent one is tried again next time.
+  if send_alert "$alert_text"; then
+    record_notification "$fingerprint"
+  else
+    logger -p user.err -t server-health-alert "The alert could not be sent: set ALERT_WEBHOOK_URL or SMTP_URL in $CONFIG_FILE"
+  fi
+fi
+
+exit 1

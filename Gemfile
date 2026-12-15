@@ -73,6 +73,7 @@ group :development do
   gem "letter_opener_web"
   gem "herb", require: false
   gem "bundler-audit", "~> 0.9", require: false
+  gem "lefthook", "~> 2.2", require: false # git hooks, see lefthook.yml
 end
 
 group :test do
@@ -120,6 +121,7 @@ gem "simple_form", "~> 5.4"
 gem "allgood", "~> 0.3.0"
 gem "avo", "~> 4.4"
 gem "pghero"
+gem "solid_errors", "~> 0.9.1" # errors in our own database: config/initializers/solid_errors.rb
 # feature flags
 gem "flipper-active_record"
 gem "flipper-ui"

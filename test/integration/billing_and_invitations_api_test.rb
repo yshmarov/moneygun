@@ -87,6 +87,26 @@ class BillingAndInvitationsApiTest < ActionDispatch::IntegrationTest
     assert_equal "already_subscribed", response.parsed_body.dig("error", "code")
   end
 
+  test "checkout adds tax and asks for a tax ID only when the application collects tax" do
+    tax = { automatic_tax: { enabled: true }, tax_id_collection: { enabled: true }, billing_address_collection: "required" }
+
+    assert_equal tax, checkout_options(collect_tax: true).slice(*tax.keys)
+    assert_empty checkout_options(collect_tax: false).slice(*tax.keys)
+  end
+
+  test "the pricing page says that prices exclude tax only when tax is collected" do
+    StripePrice.stubs(:all).returns([])
+    StripePrice.stubs(:configured?).returns(true)
+    sign_in @user
+
+    { true => 1, false => 0 }.each do |collected, count|
+      StripePrice.stubs(:collect_tax?).returns(collected)
+      get organization_onboarding_subscription_path(@organization)
+
+      assert_select "p", text: I18n.t("organizations.subscriptions.pricing.excluding_tax"), count: count
+    end
+  end
+
   test "billing links are unavailable when payments are not configured, and a portal needs a customer" do
     StripePrice.stubs(:configured?).returns(false)
     post organization_subscriptions_billing_portal_path(@organization, format: :json), headers: @headers
@@ -111,5 +131,22 @@ class BillingAndInvitationsApiTest < ActionDispatch::IntegrationTest
     post organization_subscriptions_billing_portal_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{personal.token}" }
 
     assert_response :forbidden
+  end
+
+  private
+
+  # What Stripe Checkout is asked for.
+  def checkout_options(collect_tax:)
+    options = nil
+    processor = stub(processor_id: "cus_1", subscription: nil)
+    processor.stubs(:checkout).with { |**given| options = given }.returns(stub(url: "https://checkout.stripe.com/c/pay/cs_test", expires_at: nil))
+    StripePrice.stubs(configured?: true, collect_tax?: collect_tax)
+    StripePrice.stubs(:all).returns([StripePrice.new(id: "price_month", unit_amount: 6000, currency: "eur", interval: "month", product_id: "prod_1", active: true, nickname: nil)])
+    Integrations::CheckoutLink.stubs(:find).returns(nil)
+    Organization.any_instance.stubs(set_payment_processor: nil, payment_processor: processor, subscribed?: false, trial_eligible?: false)
+    post organization_subscriptions_checkout_path(@organization, format: :json), params: { subscription: { price_id: "price_month" } }, headers: @headers, as: :json
+
+    assert_response :created
+    options
   end
 end

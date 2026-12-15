@@ -22,7 +22,7 @@ class WebhookMailerTest < ActionMailer::TestCase
     body = mail.body.decoded
 
     assert_includes body, Rails.application.routes.url_helpers.organization_webhook_path(@organization, @endpoint)
-    [@endpoint.name, @endpoint.url, @endpoint.secret, projects(:one).name].each do |private_value|
+    [@endpoint.name, @endpoint.url, @endpoint.secret, project_management_projects(:one).name].each do |private_value|
       assert_not_includes body, private_value
     end
   end

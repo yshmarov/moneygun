@@ -37,9 +37,9 @@ module Integrations
     enabled?(organization) && agreement_accepted?(organization)
   end
 
-  # Same rule as the browser: an organization must have accepted the current DPA.
+  # Same rule as the browser: an organization must have accepted a version of the DPA.
   def self.agreement_accepted?(organization)
-    Agreements.pending_version("organization_dpa", subject: organization).nil?
+    organization.agreement_satisfied?("organization_dpa")
   end
 
   # May this person create a personal token? Enforced single sign-on governs how

@@ -57,6 +57,8 @@
     <% end %>
   </div>
 
+  <% if StripePrice.collect_tax? %><p class="text-center text-base-content/70 text-sm"><%= t(".excluding_tax") %></p><% end %>
+
   <div class="text-center text-base-content/50 font-medium text-sm">
     <%= t(".cancel_security") %>
   </div>

@@ -58,6 +58,7 @@ class UserLifecycleTest < ActiveSupport::TestCase
       name: "Retained User",
       locale: "en",
       metadata: { "preference" => "value" },
+      campaign_attribution: { "utm_source" => "newsletter" },
       marketing_consent: true
     )
     membership = organizations(:one).memberships.create!(user: user, role: "member")
@@ -77,6 +78,7 @@ class UserLifecycleTest < ActiveSupport::TestCase
     assert_nil user.display_email
     assert_nil user.locale
     assert_empty user.metadata
+    assert_empty user.campaign_attribution
     assert_not user.marketing_consent?
     assert_not user.two_factor_enabled?
     assert_empty user.sessions

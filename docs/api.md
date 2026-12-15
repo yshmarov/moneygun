@@ -58,7 +58,7 @@ Start with `GET /identity.json`: it returns the token's scopes and expiry and th
 | Discover organizations                   | `GET /identity.json`                                                                                                         | none                            |
 | Create an organization                   | `POST /organizations.json`                                                                                                   | `organizations:create`          |
 | Rename an organization                   | `PATCH /organizations/:id/profile.json`                                                                                      | `organizations:write`           |
-| List, read projects                      | `GET /organizations/:id/projects.json`, `.../projects/:id.json`                                                              | `projects:read`                 |
+| List, read projects                      | `GET /organizations/:id/project_management/projects.json`, `.../projects/:id.json`                                           | `projects:read`                 |
 | Create, update, delete a project         | `POST`, `PATCH`, `DELETE` on the same paths                                                                                  | `projects:write`                |
 | List members                             | `GET /organizations/:id/members.json`                                                                                        | `members:read`                  |
 | List, create, revoke, resend invitations | `GET`, `POST /organizations/:id/invitations.json`, `DELETE .../invitations/:id.json`, `POST .../invitations/:id/resend.json` | `members:read`, `members:write` |
@@ -126,6 +126,8 @@ Two Flipper flags let an operator stop the API without a deploy.
 
 A third flag, `mcp_paused` (global), stops only AI assistant connections (see [MCP](mcp.md)); the API itself keeps working.
 
+A mini-app has a flag of its own (`project_management_disabled`), which closes its endpoints along with its pages: see [Mini-app pattern](mini-app-pattern.md#the-switch).
+
 Enable them from the Flipper UI at `/feature_flags` (admin only).
 
 ## Audit trail
@@ -186,7 +188,7 @@ Creating, changing, rotating and testing a webhook are limited to 20 a minute pe
 ### Adding your own event type
 
 1. Add the name to `WebhookEndpoint::EVENTS` in `app/models/webhook_endpoint.rb`, and to the event lists in `config/openapi.json` (the `ProjectEvent`-style payload schema, `Webhook`, `WebhookCreateInput`, `WebhookUpdateInput` and `Delivery`). The contract test compares the lists.
-2. Record it where the change happens, in the same transaction, so every way of making the change reports it and a rollback reports nothing. `app/models/concerns/project_integrations.rb` is the pattern:
+2. Record it where the change happens, in the same transaction, so every way of making the change reports it and a rollback reports nothing. `app/models/project_management/project/events.rb` is the pattern:
 
    ```ruby
    organization.integration_events.create!(owner: organization, event_type: "invoice.paid", data: snapshot)

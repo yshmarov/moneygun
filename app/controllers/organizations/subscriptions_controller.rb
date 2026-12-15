@@ -52,14 +52,13 @@ class Organizations::SubscriptionsController < Organizations::BaseController
         quantity: 1
       }],
       # allow_promotion_codes: true,
-      # automatic_tax: { enabled: true },
-      # tax_id_collection: { enabled: true },
       # consent_collection: { terms_of_service: :required },
       customer_update: { address: :auto, name: :auto },
       success_url: organization_subscriptions_success_url(@organization),
       cancel_url: organization_subscriptions_url(@organization)
     }
     checkout_options[:subscription_data] = { trial_period_days: @organization.trial_days } if !is_one_time && @organization.trial_eligible?
+    checkout_options.merge!(tax_options) if StripePrice.collect_tax?
     @checkout_session = @organization.payment_processor.checkout(**checkout_options)
     return render_billing_link("integration.billing_checkout_created", @checkout_session) if Current.access_token
 
@@ -84,6 +83,12 @@ class Organizations::SubscriptionsController < Organizations::BaseController
   end
 
   private
+
+  # Stripe works out the tax from the billing address. A business that enters a
+  # valid tax ID is charged none where the reverse charge applies.
+  def tax_options
+    { automatic_tax: { enabled: true }, tax_id_collection: { enabled: true }, billing_address_collection: "required" }
+  end
 
   # A billing portal link lets whoever holds it manage the subscription until it
   # expires, so creating one is audited like any other access.

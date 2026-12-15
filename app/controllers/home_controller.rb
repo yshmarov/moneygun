@@ -7,7 +7,7 @@ class HomeController < ApplicationController
     if authenticated?
       redirect_to default_authenticated_path, allow_other_host: false
     else
-      redirect_to new_session_path
+      redirect_to new_session_path(CampaignAttribution.from(params))
     end
   end
 end

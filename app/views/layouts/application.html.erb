@@ -16,6 +16,7 @@
         <div class="<%= content_card_classes %>">
           <main id="main-content" tabindex="-1" class="focus:outline-none grow p-4 lg:px-6 min-w-0 overflow-x-hidden">
             <%= render "shared/past_due_banner" if Current.organization %>
+            <%= render "shared/terms_update_banner" %>
             <%= yield %>
           </main>
         </div>

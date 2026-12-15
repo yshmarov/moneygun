@@ -8,8 +8,8 @@ ActiveSupport::Notifications.subscribe("deliver.webhooks") do |event|
 end
 
 # Receiver URLs can carry credentials, so delivery work runs in its own namespace.
-# AppSignal ignores it (config/appsignal.rb); an error reporter you add can read the
-# same namespace from Rails.error context and do likewise.
+# AppSignal (config/appsignal.rb) and the error store (config/initializers/solid_errors.rb)
+# ignore it. An error reporter you add should read the same namespace and do likewise.
 Rails.application.config.to_prepare do
   Integrations::DeliveryJob.before_perform do
     Appsignal.set_namespace("integration_delivery") if defined?(Appsignal)

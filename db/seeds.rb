@@ -32,19 +32,3 @@ organization = Organization.find_or_create_by!(name: "Buzzsprout") do |org|
   org.privacy_setting = :private
 end
 organization.logo.attach(io: Rails.root.join("test/fixtures/files/buzzsprout-logo.png").open, filename: "buzzsprout.png") unless organization.logo.attached?
-
-# if Rails.application.credentials.dig(:stripe, :private_key).present?
-#   product = Stripe::Product.create(name: "Pro plan")
-#   Stripe::Price.create(
-#     product: product.id,
-#     unit_amount: 9900,
-#     currency: "usd",
-#     recurring: { interval: "month" },
-#   )
-#   Stripe::Price.create(
-#     product: product.id,
-#     unit_amount: 99000,
-#     currency: "usd",
-#     recurring: { interval: "year" },
-#   )
-# end
