@@ -124,11 +124,13 @@ Two Flipper flags let an operator stop the API without a deploy.
 - `integrations_paused` (global): every API request answers `503 temporarily_unavailable` with a `Retry-After`. Use it during an incident.
 - `integrations_blocked` (per organization): that organization's API answers `404`, as if it did not exist, and it cannot hold or create tokens. Use it to cut off one organization.
 
+A third flag, `mcp_paused` (global), stops only AI assistant connections (see [MCP](mcp.md)); the API itself keeps working.
+
 Enable them from the Flipper UI at `/feature_flags` (admin only).
 
 ## Audit trail
 
-Calls through a token are audited like any other action. Entries made by a token have the actor kind `api`; for a personal token the actor is the user's membership and for an organization token it is the token itself. Reading metadata, creating a checkout or portal link, creating an organization and token creation or revocation each write an `integration.*` entry. Organization tokens (name, scopes, last four characters, dates, never a secret) are included in an organization's data export.
+Calls through a token are audited like any other action. Entries made by a token have the actor kind `api`, and entries made by an AI assistant connection have `mcp` (see [MCP](mcp.md)); for a personal token the actor is the user's membership and for an organization token it is the token itself. Reading metadata, creating a checkout or portal link, creating an organization and token creation or revocation each write an `integration.*` entry. Organization tokens (name, scopes, last four characters, dates, never a secret) are included in an organization's data export.
 
 ## Adding an endpoint
 
