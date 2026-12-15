@@ -31,6 +31,7 @@ concurrency:
 permissions:
   contents: read
   pull-requests: read
+  actions: read
 
 jobs:
   test:
@@ -57,10 +58,23 @@ jobs:
           # db/schema.rb at the base revision; both need full history.
           fetch-depth: 0
 
+      # A merged pull request already passed this job on the same tree, and
+      # re-running it on main only bills minutes. Any lookup failure leaves
+      # tested unset, so the suite runs; the run still ends green for Deploy.
+      - name: Look for an earlier pass of this exact tree
+        id: gate
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "tested=$(.github/scripts/already-tested "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+
       - name: Install packages
+        if: steps.gate.outputs.tested != 'true'
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips libimage-exiftool-perl qpdf
 
       - name: Set up Ruby
+        if: steps.gate.outputs.tested != 'true'
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: .ruby-version
@@ -71,16 +85,18 @@ jobs:
       # A manual run has no commit range, so the action would scan all history
       # and fail on long-reviewed findings.
       - name: Scan for leaked secrets
-        if: github.event_name != 'workflow_dispatch'
+        if: steps.gate.outputs.tested != 'true' && github.event_name != 'workflow_dispatch'
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Shared with bin/ci. Add or change checks in bin/lint.
       - name: Lint and audit
+        if: steps.gate.outputs.tested != 'true'
         run: bin/lint
 
       - name: Prepare and inspect database
+        if: steps.gate.outputs.tested != 'true'
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
@@ -89,6 +105,7 @@ jobs:
       # The suite loads db/schema.rb and never migrates, so only a replay shows
       # whether Strong Migrations will let production run the new migrations.
       - name: Replay new migrations
+        if: steps.gate.outputs.tested != 'true'
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
@@ -96,12 +113,14 @@ jobs:
         run: bin/rails db:check_new_migrations
 
       - name: Check Zeitwerk eager loading
+        if: steps.gate.outputs.tested != 'true'
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
         run: bin/rails zeitwerk:check
 
       - name: Run unit tests
+        if: steps.gate.outputs.tested != 'true'
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
@@ -110,6 +129,7 @@ jobs:
         run: bin/rails test
 
       - name: Run system tests
+        if: steps.gate.outputs.tested != 'true'
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
@@ -124,6 +144,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Check seeds
+        if: steps.gate.outputs.tested != 'true'
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432

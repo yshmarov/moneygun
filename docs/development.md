@@ -129,4 +129,6 @@ GitHub Actions runs on every push and pull request that changes more than docume
 - Brakeman and dependency audits
 - Test suite
 
+A push to `main` skips the suite when the merged pull request already passed it on the same tree (`.github/scripts/already-tested`); the run still ends green so Deploy proceeds. Any failed lookup runs the full suite.
+
 All checks must pass before merging.
