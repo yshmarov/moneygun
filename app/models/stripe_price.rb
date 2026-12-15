@@ -31,8 +31,11 @@ class StripePrice
   end
 
   class << self
+    # Ask Pay, not the credentials: Pay charges with its own lookup (an
+    # environment override, then the environment's block, then the top level),
+    # so a separate read can report a key that Pay will not use.
     def configured?
-      Rails.application.credentials.dig(:stripe, :private_key).present?
+      Pay::Stripe.private_key.present?
     end
 
     def all

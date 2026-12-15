@@ -51,7 +51,11 @@ export AWS_SECRET_ACCESS_KEY=...
 
 When `RAILS_MASTER_KEY` is not exported, local deploys fall back to `config/master.key`. Never commit that file. Keep the master key and database password in a password manager; losing either can make production data unrecoverable.
 
-AppSignal reads `appsignal` from Rails credentials. `APPSIGNAL_PUSH_API_KEY` can override it in environments where credentials are not used, and `APPSIGNAL_ACTIVE=false` disables reporting for production-mode diagnostics.
+AppSignal reports only from containers that receive `APPSIGNAL_PUSH_API_KEY`: `.kamal/secrets` reads it from `.env` or the exporting shell and `config/deploy.yml` passes it as a container secret. The key is deliberately not read from Rails credentials, which anyone holding the master key can decrypt; with that fallback every local `RAILS_ENV=production` boot filed its errors against the production app. Existing deployments that kept the key in credentials must move it to `.env` or CI secrets before the next deploy, or the Allgood AppSignal check will fail. `APPSIGNAL_ACTIVE=false` still disables reporting for production-mode diagnostics. Health probes of `/up` are ignored so they do not use up the plan's request quota.
+
+Production database sessions cancel any query that runs longer than 15 seconds (`DB_STATEMENT_TIMEOUT`), so a runaway query cannot hold a Puma thread and a connection indefinitely. Migrations set their own limits through Strong Migrations; for a long one-off task run it with the limit lifted: `bin/kamal app exec --roles=web -p "env DB_STATEMENT_TIMEOUT=0 bin/rails some:task"`. The connection pool (`DB_POOL`, default 50) is a ceiling, not a match for the thread count: connections open on demand, and GoodJob and Solid Cable hold some beyond the request threads. Prepared statements stay on because the app talks to its own PostgreSQL accessory with no pooler in between; if you put PgBouncer in transaction mode in front of it, set `prepared_statements: false` in `config/database.yml`.
+
+Production never emails reserved test domains (`example.com`, `.test`, `.invalid`, `.localhost`, and the other RFC 2606 / 6761 names): `ReservedDomainInterceptor` drops those recipients before the SMTP provider sees them, so seeded or demo users cannot bounce mail and hurt the sending domain's reputation. Development and test are unaffected.
 
 Production boot validates `HOST` and `DATABASE_URL`, plus the S3 credentials and bucket when `ACTIVE_STORAGE_SERVICE=s3`. A missing value stops the process immediately instead of surfacing as a delayed runtime error.
 
@@ -143,7 +147,23 @@ bin/kamal dbc
 bin/kamal accessory logs db
 ```
 
-The admin gate exposes GoodJob at `/jobs`, PgHero at `/pghero`, feature flags at `/feature_flags`, and Allgood at `/healthcheck`. After deployment, run the non-mutating HTTP smoke test:
+`console`, `shell` and `dbc` start a temporary container with the web role's own resource limits instead of reusing the serving container. A Rails process booted inside the live web container shares its memory limit with Puma and can get a worker OOM-killed, so never run consoles, runners or rake tasks with `--reuse` or `docker exec` there. Pin one-off commands to the running release (`--version "$(bin/kamal app version --roles=web --primary --quiet)"`; without it a new container uses the latest image) and run one production diagnostic at a time. Lightweight inspection that does not boot Rails (logs, process lists, cgroup counters) is fine.
+
+The web container's default limit is 1536 MB (`WEB_MEMORY`): each Puma worker can creep to about 550 MB over a day, and a 1 GB cap killed workers whenever a container outlived roughly 15 hours. `MALLOC_CONF` trims jemalloc arenas to slow that creep, and `VIPS_CONCURRENCY=1` keeps libvips to one thread, because it sizes its pool from the host's cores and ignores Docker's CPU quota. Check the sum of the role limits against the host's RAM before raising either.
+
+Container logs go to the host's systemd journal (`logging.driver: journald`), so they outlive a container that Kamal prunes; json-file logs lived only as long as their container, which on a busy day is a few hours. Cap the journal on the host so it keeps 30 days and cannot fill the disk, then deploy:
+
+```ini
+# /etc/systemd/journald.conf.d/50-moneygun.conf
+[Journal]
+Storage=persistent
+SystemMaxUse=4G
+MaxRetentionSec=30day
+```
+
+Run `systemctl restart systemd-journald` after writing it. The cap covers host logs too. Accessories adopt the new driver only when rebooted (`bin/kamal accessory reboot <name>`). `bin/kamal logs` and `docker logs` keep working; for a container that is gone use `bin/kamal server exec --primary "journalctl -o cat CONTAINER_NAME=<name> --since '<time>'"`. State the 30-day ceiling in your privacy notice if you retain request logs. kamal-proxy keeps its own short json-file log, because it holds client IP addresses.
+
+The admin gate exposes GoodJob at `/jobs`, PgHero at `/pghero`, feature flags at `/feature_flags`, and Allgood at `/healthcheck`. Allgood bounds every probe with a timeout and logs a failing check's reason (`Health check failed: <name>: <message>`) to the server log. It measures memory against the web container's cgroup limit, not the host's RAM, and gives the storage probe no `run:` rate limit, because Allgood caches a failure for the whole rate-limit window and one slow response would otherwise read as an hour-long outage. After deployment, run the non-mutating HTTP smoke test:
 
 ```bash
 bin/smoke https://app.example.com

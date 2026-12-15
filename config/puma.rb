@@ -24,9 +24,9 @@
 # The default is set to 3 threads as it's deemed a decent compromise between
 # throughput and latency for the average Rails application.
 #
-# Any libraries that use a connection pool or another resource pool should
-# be configured to provide at least as many connections as the number of
-# threads. This includes Active Record's `pool` parameter in `database.yml`.
+# Active Record's `max_connections` in `database.yml` is a ceiling well above
+# the thread count, not a match for it: GoodJob and Solid Cable hold
+# connections beyond the request threads.
 threads_count = ENV.fetch("RAILS_MAX_THREADS", 3)
 threads threads_count, threads_count
 
@@ -42,3 +42,27 @@ plugin :appsignal
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
+
+unless Rails.env.local?
+  # WEB_CONCURRENCY is a worker count, or "auto" for one per physical core as
+  # Puma itself allows. Unset, one worker: a core count read inside a container
+  # is the host's, and that many workers would not fit its memory limit.
+  concurrency = ENV.fetch("WEB_CONCURRENCY", "1")
+  workers(concurrency == "auto" ? Concurrent.physical_processor_count : Integer(concurrency))
+
+  # Compact the heap before forking so workers share as much memory as possible
+  # (copy-on-write), which is what keeps each worker's RSS low.
+  before_fork do
+    Process.warmup
+  end
+
+  # Skip full-mark GC while a request is running; out_of_band runs it between
+  # requests instead, when it costs no latency.
+  before_worker_boot do
+    GC.config(rgengc_allow_full_mark: false)
+  end
+
+  out_of_band do
+    GC.start if GC.latest_gc_info(:need_major_by)
+  end
+end
