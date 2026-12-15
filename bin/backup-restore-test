@@ -83,7 +83,11 @@ live_tables=$(docker exec "$database_container" psql -U "$database_user" -d "$da
 restored_tables=$(docker exec "$scratch_name" psql -U "$database_user" -d "$database_name" -At -c "$query")
 [ "$live_tables" = "$restored_tables" ] || { echo "Restored table set differs from production" >&2; exit 1; }
 
-pruned_tables=" good_jobs good_job_executions "
+# These shrink on a schedule, so live can legitimately hold fewer rows than a
+# dump taken hours earlier: GoodJob deletes finished jobs every 10 minutes, and
+# MaintenanceJob expires sessions, magic links and SAML requests. Business
+# tables stay strict.
+pruned_tables=" good_jobs good_job_executions sessions magic_links saml_auth_requests "
 while IFS= read -r table; do
   [ -n "$table" ] || continue
   live=$(docker exec "$database_container" psql -U "$database_user" -d "$database_name" -At -c "SELECT count(*) FROM \"$table\"")
