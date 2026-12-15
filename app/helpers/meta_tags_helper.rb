@@ -36,7 +36,8 @@ module MetaTagsHelper
     parts = [content_for(:title).presence]
     parts << Current.organization&.name if defined?(Current.organization) && Current.organization&.name.present?
     parts << site_name
-    parts.compact.join(" - ")
+    # content_for already escaped the title; a plain join would escape it again.
+    safe_join(parts.compact_blank.uniq, " - ")
   end
 
   def build_og_image(default_image)
