@@ -1,6 +1,13 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# Single source of truth for the environment-agnostic checks, shared by bin/ci
+# and hosted CI. Check mode by default; --fix autocorrects.
+#
+# Secret scanning stays out: it needs git history, which this file-oriented
+# script has no business knowing about. bin/gitleaks-audit covers it.
+# Boot/DB checks and tests need a database and run separately.
+
 fix = ARGV.include?("--fix")
 
 checks = {
@@ -16,9 +23,25 @@ checks = {
   "importmap-audit" => "bin/importmap audit"
 }
 
-failed = checks.reject { |_name, command| system(command) }.keys
+# Check mode runs the checks concurrently, so lint takes as long as the slowest
+# one. Fix mode stays serial: prettier and i18n-tasks both rewrite locale files.
+failed =
+  if fix
+    checks.reject { |_name, command| system(command) }.keys
+  else
+    require "open3"
+    $stdout.sync = true
+
+    runs = checks.map { |name, command| [name, Thread.new { Open3.capture2e(command) }] }
+    runs.filter_map do |name, thread|
+      output, status = thread.value
+      puts "\n\e[1m#{name}\e[0m", output
+      name unless status.success?
+    end
+  end
 
 if failed.any?
+  # Loud banner: a failure scrolls far above the summary in a long run.
   warn "\n\e[1;37;41m LINT FAILED: #{failed.join(', ')} \e[0m\n"
   exit(1)
 end

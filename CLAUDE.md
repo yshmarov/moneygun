@@ -111,6 +111,7 @@ Use `before_action :require_subscription` for paywalled features.
 - **Never commit directly to main/master** - always create a feature branch
 - **Always create a PR** for changes
 - **Do not merge PRs yourself** - wait for the user to review and merge
+- **Ship by merging the PR on GitHub.** Production deploys from `main` through the Deploy workflow. A manual `kamal deploy` runs only from a clean checkout of pushed `origin/main`, never from a working tree with unpushed or uncommitted changes
 
 ## AI Learnings
 

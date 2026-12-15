@@ -20,7 +20,10 @@ done < <(git ls-files -z --cached --others --exclude-standard)
 
 rsync -a --files-from="$file_list" --from0 --relative ./ "$scan_dir"/
 
-if ! gitleaks dir "$scan_dir" --config .gitleaks.toml --redact=50 --report-format json --report-path "$report_path"; then
+# Scan from inside the copy: findings then carry repo-relative paths, which the
+# ^-anchored allowlists in .gitleaks.toml need to match.
+if ! (cd "$scan_dir" && gitleaks dir . --config "$OLDPWD/.gitleaks.toml" --redact=50 \
+  --report-format json --report-path "$OLDPWD/$report_path"); then
   echo "gitleaks found potential secrets in the working tree. See $report_path" >&2
   exit 1
 fi
