@@ -10,7 +10,7 @@
         <%= render "shared/unauthenticated_navbar" %>
       </header>
 
-      <main id="main-content" class="flex-grow p-4 lg:p-10 bg-base-100"><%= yield %></main>
+      <main id="main-content" tabindex="-1" class="focus:outline-none flex-grow p-4 lg:p-10 bg-base-100"><%= yield %></main>
 
       <%= render "shared/footer" %>
     </div>

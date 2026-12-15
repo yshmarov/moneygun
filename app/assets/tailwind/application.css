@@ -58,7 +58,8 @@
   --color-warning: oklch(75% 0.15 75);
   --color-warning-content: oklch(25% 0.05 75);
 
-  --color-error: oklch(60% 0.2 25);
+  /* 4.5:1 for error text on white (WCAG 1.4.3); 60% measured 4.37:1. */
+  --color-error: oklch(56% 0.2 25);
   --color-error-content: oklch(100% 0 0);
 
   /* Design tokens - polished, flat aesthetic */

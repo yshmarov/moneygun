@@ -14,7 +14,7 @@
         <div class="lg:hidden"><%= render "shared/navbar" unless hotwire_native_app? %></div>
 
         <div class="<%= content_card_classes %>">
-          <main id="main-content" class="flex-grow p-4 lg:px-6 min-w-0 overflow-x-hidden"><%= yield %></main>
+          <main id="main-content" tabindex="-1" class="focus:outline-none flex-grow p-4 lg:px-6 min-w-0 overflow-x-hidden"><%= yield %></main>
         </div>
 
         <div
