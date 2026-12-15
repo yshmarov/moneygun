@@ -56,4 +56,6 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
   # CUSTOM
   routes.default_url_options = {host: "example.com"}
+
+  config.x.csp.trusted_types_sample_rate = 1
 end
