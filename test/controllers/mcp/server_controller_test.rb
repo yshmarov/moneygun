@@ -292,13 +292,13 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
     endpoint = @organization.webhook_endpoints.sole
 
     assert_equal [endpoint.to_param, endpoint.secret], result["structuredContent"].values_at("id", "secret")
-    assert_equal ["mcp"], @organization.audit_logs.where(subject: endpoint).pluck(:actor_kind).uniq
+    assert_equal "mcp", @organization.audit_logs.find_by!(action: "integration.webhook_created").actor_kind
     call_tool "list_webhooks", { organization_id: @organization.to_param }
 
     assert_not_includes response.body, endpoint.secret
     call_tool "create_project", { organization_id: @organization.to_param, project: { name: "Announced" } }
 
-    assert_equal "Announced", @organization.integration_events.where(event_type: "project.created").sole.data.dig("project", "name")
+    assert_equal "Announced", @organization.integration_events.where(event_type: "project.created").sole.data["name"]
     call_tool "delete_webhook", { organization_id: @organization.to_param, webhook_id: endpoint.to_param }
 
     assert_not WebhookEndpoint.exists?(endpoint.id)

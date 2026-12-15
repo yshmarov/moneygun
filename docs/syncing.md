@@ -42,7 +42,7 @@ The December 2026 review covered EthicsPortal through `7dd577c24`, one pull requ
 
 That review declined EthicsPortal's change that lets a verified domain's IdP sign in any existing account at that domain: it contradicts the rule that a tenant IdP never silently adopts a pre-existing global user.
 
-The integrations were ported afterwards from the same revision, in three pull requests: personal and organization API tokens with a JSON API ([api.md](api.md)), outgoing webhooks ([webhooks.md](webhooks.md)), and an OAuth and MCP server for AI assistants ([mcp.md](mcp.md)). Moneygun differs from EthicsPortal on purpose in two places: organization tokens may create and edit projects, and personal tokens and assistant connections keep working for people whose organization enforces SSO. Interactive MCP App cards, assistant prompts and skills, and the ChatGPT-specific rules about checkout were not ported.
+The integrations were ported afterwards from the same revision, in three pull requests: personal and organization API tokens with a JSON API ([api.md](api.md)), outgoing webhooks ([api.md](api.md#webhooks)), and an OAuth and MCP server for AI assistants ([mcp.md](mcp.md)). Moneygun differs from EthicsPortal on purpose in two places: organization tokens may create and edit projects, and personal tokens and assistant connections keep working for people whose organization enforces SSO. Interactive MCP App cards, assistant prompts and skills, and the ChatGPT-specific rules about checkout were not ported.
 
 These were left open, because each needs a new dependency or a product decision:
 
