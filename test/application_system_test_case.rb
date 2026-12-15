@@ -34,10 +34,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.driver.browser.manage.add_cookie(name: "session_token", value: session_record.token, path: "/")
   end
 
-  def assert_axe_clean(**options)
+  def assert_axe_clean(excluding: nil, **options)
     assert_no_selector "html[aria-busy='true']"
 
     matcher = Axe::Matchers.send(:be_axe_clean)
+    matcher = matcher.excluding(*excluding) if excluding
     matcher = matcher.with_options(options) if options.present?
     Axe::DSL.send(:expect, page).to(matcher)
   rescue RuntimeError => e

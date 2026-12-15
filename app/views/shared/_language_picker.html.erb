@@ -1,7 +1,7 @@
 <% if I18n.available_locales.count > 1 %>
   <%= form_with url: locale_picker_path, method: :get, data: { controller: "auto-submit" } do |f| %>
     <%= locale_picker_hidden_fields %>
-    <%= f.label :locale, t("shared.language_picker.label"), class: "sr-only" %>
+    <%= f.label :locale, t("shared.language_picker.label"), for: "language-picker", class: "sr-only" %>
     <%= f.select :locale,
                  I18n.available_locales.map { |locale| ["#{locale_to_flag(locale)} #{locale_to_name(locale)}", locale] },
                  { selected: I18n.locale },

@@ -25,6 +25,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[method='get'] input[type='hidden'][name='ref'][value='campaign']"
     assert_select "form[method='get'] input[type='hidden'][name='locale']", count: 0
     assert_select "form[method='get'] select#language-picker option[selected][value='fr']"
+    assert_select "label[for='language-picker']"
   end
 
   test "update cannot attach a blob merely by knowing its signed id" do

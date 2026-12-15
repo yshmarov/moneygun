@@ -7,7 +7,7 @@
     <%= render "shared/skip_link" %>
 
     <div class="drawer lg:drawer-open">
-      <input id="main-drawer" type="checkbox" class="drawer-toggle">
+      <input id="main-drawer" type="checkbox" class="drawer-toggle" aria-label="<%= t("shared.sidebar.navigation") %>">
 
       <div class="drawer-content flex flex-col min-w-0 min-h-dvh lg:h-dvh lg:overflow-y-auto bg-base-100 lg:bg-base-200">
         <%# Navbar only on mobile - desktop uses sidebar for navigation %>
