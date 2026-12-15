@@ -43,6 +43,8 @@ class Users::TwoFactorController < ApplicationController
   def destroy
     if current_user.two_factor_enabled? && current_user.verify_otp(params.dig(:two_factor, :code))
       current_user.disable_two_factor!
+      # Like an email change, the inbox is the owner's alarm if a hijacked session did this.
+      UserMailer.two_factor_disabled(current_user).deliver_later
       redirect_to user_path
     else
       AuditLog.log_for_memberships!(current_user.memberships.active, action: "user.two_factor_failed")
