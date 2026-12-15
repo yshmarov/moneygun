@@ -10,6 +10,9 @@ class Membership < ApplicationRecord
 
   belongs_to :organization
   belongs_to :user
+  # Projects, audit entries and access hang off the membership, so moving it
+  # would carry them into another tenant or person.
+  attr_readonly :organization_id, :user_id
 
   has_many :projects, dependent: :restrict_with_error
   has_many :data_exports, dependent: :destroy
@@ -18,6 +21,7 @@ class Membership < ApplicationRecord
 
   scope :active, -> { where(deactivated_at: nil) }
   scope :deactivated, -> { where.not(deactivated_at: nil) }
+  scope :in_kept_organizations, -> { joins(:organization).merge(Organization.kept) }
 
   validates :user_id, uniqueness: { scope: :organization_id }
   validates :role, presence: true

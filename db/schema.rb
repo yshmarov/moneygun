@@ -370,6 +370,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120100) do
     t.boolean "admin_granted_access", default: false, null: false
     t.jsonb "metadata", default: {}, null: false
     t.datetime "deleted_at"
+    t.boolean "require_two_factor", default: false, null: false
     t.index ["deleted_at"], name: "index_organizations_on_deleted_at", where: "(deleted_at IS NOT NULL)"
     t.index ["name"], name: "index_organizations_on_name", where: "(deleted_at IS NULL)"
     t.index ["owner_id"], name: "index_organizations_on_owner_id", where: "(deleted_at IS NULL)"

@@ -1,0 +1,7 @@
+<%# locals: (email:) %>
+<% if (provider = email_provider(email)) %>
+  <%= link_to provider[:url], target: "_blank", rel: "noopener noreferrer", class: "btn btn-outline w-full" do %>
+    <%= t("shared.open_email", provider: provider[:name]) %>
+    <%= icon_tag "arrow-top-right-on-square", class: "size-4" %>
+  <% end %>
+<% end %>

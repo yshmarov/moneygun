@@ -13,6 +13,20 @@ class Users::EmailChangesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_sudo_path
   end
 
+  test "the confirmation page renders its code field" do
+    magic_link = @user.send_magic_link(for: :email_change, new_email: "newemail@example.com")
+    verifier = Rails.application.message_verifier(:pending_email_change)
+    cookies[:pending_email_change_token] = encrypt_cookie_value(
+      :pending_email_change_token,
+      verifier.generate(magic_link.new_email, expires_at: magic_link.expires_at)
+    )
+
+    get user_email_change_path
+
+    assert_response :success
+    assert_select "input[name=code][autocomplete=one-time-code][inputmode=numeric][maxlength='6']"
+  end
+
   test "valid new email sends a scoped code" do
     authenticate_sudo(@user)
 
@@ -76,6 +90,43 @@ class Users::EmailChangesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to user_email_change_path
     assert MagicLink.exists?(sign_in_link.id)
     assert_not_equal "newemail@example.com", @user.reload.email
+  end
+
+  test "guesses at the email-change code are rate limited per account" do
+    magic_link = @user.send_magic_link(for: :email_change, new_email: "newemail@example.com")
+    verifier = Rails.application.message_verifier(:pending_email_change)
+    cookies[:pending_email_change_token] = encrypt_cookie_value(
+      :pending_email_change_token,
+      verifier.generate(magic_link.new_email, expires_at: magic_link.expires_at)
+    )
+    Users::EmailChangesController.cache_store.stubs(:increment).returns(*1.upto(12).flat_map { |count| [count, count] })
+
+    10.times { patch user_email_change_path, params: { code: "000000" } }
+    patch user_email_change_path, params: { code: magic_link.code }
+
+    assert_redirected_to user_email_change_path
+    assert_equal I18n.t("users.email_changes.rate_limited"), flash[:alert]
+    assert_equal users(:one).email, @user.reload.email
+    assert MagicLink.exists?(magic_link.id)
+  end
+
+  test "an address taken since the code was sent leaves the code unspent and the account unchanged" do
+    magic_link = @user.send_magic_link(for: :email_change, new_email: "contested@example.com")
+    verifier = Rails.application.message_verifier(:pending_email_change)
+    cookies[:pending_email_change_token] = encrypt_cookie_value(
+      :pending_email_change_token,
+      verifier.generate(magic_link.new_email, expires_at: magic_link.expires_at)
+    )
+    other_session = @user.sessions.create!(user_agent: "other", ip_address: "10.0.0.1")
+    User.create!(email: "contested@example.com")
+
+    patch user_email_change_path, params: { code: magic_link.code }
+
+    assert_redirected_to edit_user_path
+    assert_equal I18n.t("users.email_changes.email_taken"), flash[:alert]
+    assert_equal users(:one).email, @user.reload.email
+    assert MagicLink.exists?(magic_link.id)
+    assert Session.exists?(other_session.id)
   end
 
   test "a member of an enforced SSO domain cannot move their address out of it" do

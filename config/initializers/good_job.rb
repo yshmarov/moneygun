@@ -16,6 +16,7 @@ Rails.application.configure do
   config.good_job.cron_graceful_restart_period = ENV.fetch("GOOD_JOB_CRON_GRACEFUL_RESTART_PERIOD", 60).to_i
 
   config.good_job.cron = {
+    update_disposable_email_domains: { cron: "0 3 1 * *", class: "DisposableEmailDomainListUpdateJob" },
     cleanup_magic_links: { cron: "0 * * * *", class: "MagicLink::CleanupJob" },
     cleanup_saml_requests: { cron: "20 * * * *", class: "SamlAuthRequest::CleanupJob" },
     cleanup_sessions: { cron: "30 3 * * *", class: "Session::CleanupJob" },

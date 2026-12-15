@@ -70,8 +70,8 @@ module ActiveSupport
     end
 
     def authenticate_sudo(user)
-      magic_link = user.magic_links.create!(purpose: :sudo)
-      post sudo_path, params: { code: magic_link.code }
+      code = user.two_factor_enabled? ? ROTP::TOTP.new(user.otp_secret).now : user.magic_links.create!(purpose: :sudo).code
+      post sudo_path, params: { code: code }
     end
 
     def encrypt_cookie_value(name, value)

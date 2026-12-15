@@ -41,9 +41,14 @@ class Invitation < ApplicationRecord
   end
 
   def deliver
-    MembershipMailer.invitation(self).deliver_later
+    MembershipMailer.with(recipient: self).invitation(self).deliver_later
     recipient = User.find_by(email: email)
     Membership::InvitationNotifier.with(organization: organization, invitation: self).deliver_later(recipient) if recipient
+  end
+
+  # The invitee may have no account yet, so the invitation stands in for them.
+  def mail_locale(requested_in: nil)
+    User.find_by(email: email)&.mail_locale(requested_in: requested_in) || MailLocale.resolve(requested_in: requested_in)
   end
 
   def resend!

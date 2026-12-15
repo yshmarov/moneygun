@@ -31,6 +31,38 @@ class Agreements::AcceptancesControllerTest < ActionDispatch::IntegrationTest
     assert_equal @user_terms.acceptance_statement, acceptance.acceptance_statement
   end
 
+  test "updated terms keep the marketing choice made earlier" do
+    @user.update!(marketing_consent: true)
+    consented_at = @user.reload.marketing_consent_at
+    newer = Agreements::Version.create!(agreement_key: "user_terms", version: "newer", acceptance_statement: "Newer",
+                                        documents: @user_terms.documents, created_at: 1.minute.from_now)
+
+    travel_to 2.minutes.from_now do
+      get user_terms_agreement_url
+      assert_response :success
+      assert_select "input[type=checkbox][name='acceptance[marketing_consent]']", count: 0
+    end
+
+    travel_to 2.minutes.from_now do
+      post accept_user_terms_agreement_url, params: acceptance_params(newer)
+    end
+
+    assert_predicate @user.reload, :marketing_consent?
+    assert_equal consented_at, @user.marketing_consent_at
+  end
+
+  test "the first acceptance offers the marketing checkbox and records its answer" do
+    remove_acceptance(@user_terms, @user)
+
+    get user_terms_agreement_url
+    assert_response :success
+    assert_select "input[type=checkbox][name='acceptance[marketing_consent]']"
+
+    post accept_user_terms_agreement_url, params: { acceptance: { agreement_version_id: @user_terms.id, confirmed: "1", marketing_consent: "1" } }
+
+    assert_predicate @user.reload, :marketing_consent?
+  end
+
   test "a stale version records nothing" do
     remove_acceptance(@user_terms, @user)
     stale = Agreements::Version.create!(agreement_key: "user_terms", version: "old", acceptance_statement: "Old", documents: @user_terms.documents, created_at: 1.year.ago)

@@ -1,14 +1,17 @@
-<%# locals: (checked:, label:) %>
+<%# locals: (checked:, label:, disabled: false) %>
 <%= tag.input(
       type: "checkbox",
       checked: checked,
+      disabled: disabled,
       class: "toggle pointer-events-none",
       tabindex: "-1",
       aria: { hidden: true }
     ) %>
-<%= tag.button(
-      type: "submit",
-      class: "absolute inset-0 cursor-pointer rounded-full",
-      role: "switch",
-      aria: { checked: checked, label: label }
-    ) %>
+<% unless disabled %>
+  <%= tag.button(
+        type: "submit",
+        class: "absolute inset-0 cursor-pointer rounded-full",
+        role: "switch",
+        aria: { checked: checked, label: label }
+      ) %>
+<% end %>

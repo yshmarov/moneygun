@@ -22,6 +22,8 @@
     <%= t("sessions.magic_links.show.expires_in", time: distance_of_time_in_words(MagicLink::EXPIRATION_TIME)) %>
   </p>
 
+  <%= render "shared/open_email", email: email_address_pending_authentication %>
+
   <%= link_to t("sessions.magic_links.show.try_again"), new_session_path, class: "link link-hover text-sm" %>
 
   <% if Rails.env.development? && flash[:magic_link_code].present? %>

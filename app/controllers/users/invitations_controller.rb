@@ -14,9 +14,16 @@ class Users::InvitationsController < ApplicationController
   def show
     return redirect_to_sign_in_with_prefill unless authenticated?
 
-    @invitation = current_user.received_invitations.pending.find_by!(token: params.expect(:id))
-    authorize @invitation
-    @organization = @invitation.organization
+    @invitation = current_user.received_invitations.pending.find_by(token: params.expect(:id))
+
+    if @invitation
+      authorize @invitation
+      @organization = @invitation.organization
+    else
+      # An admin who revoked and resent an invitation leaves the first link in
+      # the inbox; the valid one is among the person's pending invitations.
+      redirect_to path_after_invitation, alert: t(".unavailable")
+    end
   end
 
   def accept
