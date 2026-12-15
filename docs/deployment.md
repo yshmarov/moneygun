@@ -47,6 +47,7 @@ export RAILS_MASTER_KEY=...
 export POSTGRES_PASSWORD=...
 export AWS_ACCESS_KEY_ID=...
 export AWS_SECRET_ACCESS_KEY=...
+export UPTIME_MONITOR_TOKEN=... # optional, see Watching production
 ```
 
 When `RAILS_MASTER_KEY` is not exported, local deploys fall back to `config/master.key`. Never commit that file. Keep the master key and database password in a password manager; losing either can make production data unrecoverable.
@@ -112,6 +113,7 @@ Repository or environment variables:
 Optional workflow secrets:
 
 - `APPSIGNAL_PUSH_API_KEY` records a release marker after a successful Kamal deploy.
+- `UPTIME_MONITOR_TOKEN` turns on `/health` for an uptime monitor (see [Watching production](#watching-production)).
 - `DEPLOY_FAILURE_WEBHOOK_URL` receives a small JSON notification when deployment fails.
 - `GHCR_PRUNE_TOKEN` is required only when registry pruning is enabled; use a narrowly scoped package token owned by the same account as the package.
 
@@ -163,13 +165,56 @@ MaxRetentionSec=30day
 
 Run `systemctl restart systemd-journald` after writing it. The cap covers host logs too. Accessories adopt the new driver only when rebooted (`bin/kamal accessory reboot <name>`). `bin/kamal logs` and `docker logs` keep working; for a container that is gone use `bin/kamal server exec --primary "journalctl -o cat CONTAINER_NAME=<name> --since '<time>'"`. State the 30-day ceiling in your privacy notice if you retain request logs. kamal-proxy keeps its own short json-file log, because it holds client IP addresses.
 
-The admin gate exposes GoodJob at `/jobs`, PgHero at `/pghero`, feature flags at `/feature_flags`, and Allgood at `/healthcheck`. Allgood bounds every probe with a timeout and logs a failing check's reason (`Health check failed: <name>: <message>`) to the server log. It measures memory against the web container's cgroup limit, not the host's RAM, and gives the storage probe no `run:` rate limit, because Allgood caches a failure for the whole rate-limit window and one slow response would otherwise read as an hour-long outage. After deployment, run the non-mutating HTTP smoke test:
+The admin gate exposes GoodJob at `/jobs`, PgHero at `/pghero`, feature flags at `/feature_flags`, recorded errors at `/errors`, and Allgood at `/healthcheck`. Allgood bounds every probe with a timeout and logs a failing check's reason (`Health check failed: <name>: <message>`) to the server log. It measures memory against the web container's cgroup limit, not the host's RAM, and gives the storage probe no `run:` rate limit, because Allgood caches a failure for the whole rate-limit window and one slow response would otherwise read as an hour-long outage. After deployment, run the non-mutating HTTP smoke test:
 
 ```bash
 bin/smoke https://app.example.com
 ```
 
 The container entrypoint runs `db:prepare` before the web process starts, so normal deployments do not need a separate migration command.
+
+## Watching production
+
+Four things tell you when production is unwell. Each covers what the others cannot see. The first two email `site.operator_email` in `config/settings.yml`, or `site.email` while that is blank.
+
+| Watches                                        | Tells you through                | Needs                                 |
+| ---------------------------------------------- | -------------------------------- | ------------------------------------- |
+| Errors in requests and jobs                    | Email, and the list at `/errors` | Nothing                               |
+| Whether the uptime monitor still runs          | Email                            | An uptime monitor calling `/health`   |
+| Whether the application answers and is healthy | Your uptime monitor              | `UPTIME_MONITOR_TOKEN` and a monitor  |
+| The host under the containers                  | Webhook or email from the host   | `bin/server-health-install`, run once |
+
+### Errors
+
+Every error that reaches `Rails.error` is stored in the application's own database and listed at `/errors` for administrators. A new error, or one that returns after you resolved it, sends an email with its class and a link. The email leaves out the message, because messages can quote customer data, and at most 20 are sent an hour. Emails go out in production only.
+
+Errors are deleted after 30 days. Messages and backtraces are stored as they are, so treat `/errors` like any other page with personal data. Errors from webhook delivery are not stored, because receiver URLs can hold credentials. An error caused by the database being down cannot be stored either: the uptime monitor covers that.
+
+AppSignal runs alongside. If the error list is all you need, remove the `appsignal` gem, its check in `config/allgood.rb`, and the code that calls it (`grep -rn Appsignal app config`).
+
+### Uptime
+
+`GET /health` runs every check in `config/allgood.rb` and answers `200` or `503` with the names of the failing checks, never their details. Set `UPTIME_MONITOR_TOKEN` to a long random value (`openssl rand -hex 32`) and have a monitor outside this host call it at least every 5 minutes with the header `Authorization: Bearer <token>`. Without the token the endpoint does not exist. `/up` stays the cheap check that Kamal's proxy uses.
+
+The checks assume everything Moneygun ships with. Remove those for services you do not use, such as AppSignal, or `/health` will never be healthy.
+
+A monitor that stops calling looks exactly like a monitor with nothing to report. So the application watches it: after 15 minutes without a call it emails once, and once more when the calls return. It stays quiet until the first call.
+
+### Host
+
+`bin/server-health-alert` runs on the host from cron, every 5 minutes. It reports a disk over 80% full, low memory, swap in use, load above the number of CPUs, a missing or unhealthy container, no database backup for 36 hours, processes killed for lack of memory, and crashes of Ruby or native code. A crashed Puma worker is replaced without a trace in the application, so this is the only place it shows.
+
+```bash
+bin/server-health-install
+```
+
+It installs to `root@KAMAL_HOST`; pass `user@host` for a user that can sudo without a password. Then add a webhook URL (anything that accepts `{"text": "..."}`, such as Slack) or SMTP settings to `/etc/moneygun/server-health.env` on the host, and send a test:
+
+```bash
+ssh root@HOST 'SERVER_HEALTH_ENV=/etc/moneygun/server-health.env server-health-alert --test'
+```
+
+The thresholds are in the same file. A continuing problem is announced once an hour. Run the installer again after changing the script; it keeps your settings. Without a webhook or SMTP, alerts only reach the host's system log.
 
 ## Backups and recovery
 
@@ -201,7 +246,7 @@ Object-storage versioning, encryption, and access boundaries are provider respon
 - `prune-registry.yml` is disabled until `GHCR_PRUNE_ENABLED=true`. Scheduled runs preserve the newest 20 tagged application releases and all child manifests they reference. Manual runs default to dry-run. Configure `GHCR_PACKAGE_NAME` and `GHCR_CACHE_PACKAGE_NAME` when package names differ from repository defaults.
 - `dependabot-auto-merge.yml` enables auto-merge only for eligible Dependabot patch and minor updates after required checks succeed.
 
-These workflows are operational controls, not substitutes for watching AppSignal, GitHub Actions, backup age, disk consumption, and the actual provider dashboards.
+These workflows are operational controls, not substitutes for watching the error list, AppSignal, GitHub Actions, backup age, disk consumption, and the actual provider dashboards.
 
 ## Production checklist
 
@@ -213,4 +258,5 @@ These workflows are operational controls, not substitutes for watching AppSignal
 6. Object storage permits the application credentials to read, write, and delete only the intended bucket.
 7. Database and object-storage restore drills have succeeded, and `bin/backup-lifecycle check` reports no drift.
 8. `website/bin/smoke https://example.com`, `bin/smoke https://app.example.com`, the web role, the job role, ClamAV freshness, and a real email sign-in are healthy after deployment.
-9. AppSignal has received a deploy and a test error from the production environment.
+9. AppSignal has received a deploy and a test error from the production environment, and the error appears at `/errors` and in the operator's inbox.
+10. An uptime monitor calls `/health`, and `server-health-alert --test` on the host delivers.

@@ -5,6 +5,8 @@ shared:
     name_html: '<span class="font-bold">Moneygun</span>'
     description: Multi-tenant SaaS boilerplate for Rails
     email: hello@superails.com
+    # Alerts about the application itself. Blank sends them to `email`.
+    operator_email:
     address: Warsaw, Poland, 02-691
     og_image: logo.png
     website_url: 'https://example.com'

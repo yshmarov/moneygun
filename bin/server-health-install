@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Puts bin/server-health-alert on the production host and runs it from cron
+# every five minutes. Run it again to update the script; the settings file on
+# the host is written once and then left alone.
+#
+#   bin/server-health-install                # root at KAMAL_HOST
+#   bin/server-health-install deploy@host    # a user that can sudo without a password
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+target="${1:-}"
+if [ -z "$target" ]; then
+  host="$(.kamal/dotenv KAMAL_HOST || true)"
+  [ -n "$host" ] || {
+    echo "Usage: bin/server-health-install [user@]host, or set KAMAL_HOST" >&2
+    exit 64
+  }
+  target="root@$host"
+fi
+
+service="$(awk '$1 == "service:" { print $2; exit }' config/deploy.yml)"
+[[ "$service" =~ ^[a-z0-9_-]+$ ]] || {
+  echo "No usable service name in config/deploy.yml" >&2
+  exit 65
+}
+
+shell="sudo -n bash"
+[[ "$target" != root@* ]] || shell="bash"
+
+echo "Installing the host health check for $service on $target"
+
+{
+  printf 'script_base64=%s\n' "$(base64 <bin/server-health-alert | tr -d '\n')"
+  cat <<'REMOTE'
+set -euo pipefail
+service="$1"
+root="${DESTDIR:-}"
+config="/etc/$service/server-health.env"
+
+command -v curl >/dev/null || { echo "curl is missing on the host" >&2; exit 69; }
+install -d -m 700 "$root/etc/$service" "$root/var/lib/$service"
+install -d -m 755 "$root/etc/cron.d" "$root/usr/local/bin"
+
+printf '%s' "$script_base64" | base64 -d >"$root/usr/local/bin/server-health-alert.new"
+chmod 755 "$root/usr/local/bin/server-health-alert.new"
+mv "$root/usr/local/bin/server-health-alert.new" "$root/usr/local/bin/server-health-alert"
+
+if [ ! -f "$root$config" ]; then
+  (umask 077 && cat >"$root$config") <<SETTINGS
+# Read by /usr/local/bin/server-health-alert. Everything here is optional, but
+# without a webhook or SMTP an alert only reaches the system log.
+
+# Receives {"text": "..."}.
+# ALERT_WEBHOOK_URL=
+
+# Used when the webhook is unset or fails.
+# SMTP_URL=smtp://smtp.example.com:587
+# SMTP_USERNAME=
+# SMTP_PASSWORD=
+# ALERT_EMAIL_FROM=
+# ALERT_EMAIL_TO=
+
+APP_SERVICE=$service
+# DISK_USAGE_MAX_PCT=80
+# MEM_AVAILABLE_MIN_MB=500
+# SWAP_USED_MAX_MB=500
+# LOAD_AVERAGE_MAX=2
+# BACKUP_MAX_AGE_HOURS=36
+# CHECK_BACKUPS=1
+SETTINGS
+  echo "Wrote $config. Add a webhook or SMTP settings there."
+fi
+
+cat >"$root/etc/cron.d/$service-server-health-alert" <<CRON
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * root SERVER_HEALTH_ENV=$config /usr/local/bin/server-health-alert >/dev/null 2>&1
+CRON
+chmod 644 "$root/etc/cron.d/$service-server-health-alert"
+
+echo "Installed. Send a test alert with: SERVER_HEALTH_ENV=$config server-health-alert --test"
+REMOTE
+} | {
+  # shellcheck disable=SC2029 # both values are meant to expand here
+  ssh "$target" "$shell -s -- $service"
+}
