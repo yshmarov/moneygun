@@ -53,18 +53,24 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 2
 
-      - name: Confirm latest main revision and Rails changes
+      # A newer main commit that changes only ignored files starts no CI run of
+      # its own, so skipping for it would ship nothing. Keep the pattern in step
+      # with paths-ignore in ci.yml.
+      - name: Confirm latest main revision and deployed changes
         id: latest
         env:
           GH_TOKEN: ${{ github.token }}
+          IGNORED: '^(website/|docs/|\.claude/|\.agents/|[^/]+\.md$|\.gitignore$)'
         run: |
           git -c credential.helper='!gh auth git-credential' fetch --depth=1 origin main
-          if [ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]; then
+          newer=$(git diff --name-only HEAD FETCH_HEAD | grep -vE "$IGNORED" || true)
+          if [ -n "$newer" ]; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping deploy because a newer main commit exists."
-          elif [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && git diff --quiet HEAD^ HEAD -- . ':(exclude)website/**' ':(exclude)docs/**' ':(exclude)README.md'; then
+            echo "Skipping deploy: a newer main commit changes deployed files, and its own run ships them:"
+            echo "$newer"
+          elif [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && ! git diff --name-only HEAD^ HEAD | grep -qvE "$IGNORED"; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping the Rails deploy because only website or documentation files changed."
+            echo "Skipping the Rails deploy because only website, documentation or agent files changed."
           else
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
