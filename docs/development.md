@@ -119,6 +119,9 @@ end
 - **File access is explicit** - Implement `active_storage_accessible_to?`
 - **Audit actions are namespaced** - For example, `invoice.sent`
 - **Submit buttons are `<button>`s** - `form.button "Save"` in `form_with`, `f.button :button, "Save"` in `simple_form_for`; never `f.submit` or `f.button :submit`, which render an `<input>`. While a Turbo form submits, Turbo disables the clicked button and `application.css` shows a spinner in it, which an `<input>` can't hold. `test/conventions_test.rb` enforces this
+- **Forms follow one shape** - Label, then hint, then field, then error, wired together with `aria-describedby` (`lib/components/aria_describedby_component.rb`). Radio and checkbox groups are a fieldset with a legend, on/off toggles are `role="switch"`, and an invalid field is outlined in red. Field borders are 50% of the text colour (3:1). Use daisyUI 5 classes (no `form-control`, `label-text`, `*-bordered`)
+- **Stacks use `flex flex-col gap-*`**, not `space-y-*`, so hidden or empty children add no margin
+- **Empty states** - `empty_state icon: "svg/bell.svg"` (icon required); **avatars** - `avatar_tag`; pickers and dates follow the page language
 
 ## CI/CD
 
