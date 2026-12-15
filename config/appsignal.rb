@@ -16,5 +16,8 @@ Appsignal.configure do |config|
   # the plan's quota and say nothing.
   config.ignore_actions << "Rails::HealthController#show"
 
+  # Webhook receiver URLs can carry credentials: keep delivery jobs out of AppSignal.
+  config.ignore_namespaces << "integration_delivery"
+
   config.ignore_errors << "ActionDispatch::Http::MimeNegotiation::InvalidType"
 end

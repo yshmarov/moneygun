@@ -21,6 +21,8 @@ Rails.application.configure do
     cleanup_saml_requests: { cron: "20 * * * *", class: "SamlAuthRequest::CleanupJob" },
     cleanup_sessions: { cron: "30 3 * * *", class: "Session::CleanupJob" },
     purge_invitations: { cron: "45 2 * * *", class: "Invitation::PurgeJob" },
+    # Retries are scheduled for their due time; this only recovers lost jobs.
+    dispatch_integrations: { cron: "*/10 * * * *", class: "Integrations::SweepJob" },
     integration_upkeep: { cron: "*/10 * * * *", class: "Integrations::UpkeepJob" },
     purge_data_exports: { cron: "15 3 * * *", class: "DataExport::PurgeJob" },
     purge_unattached_blobs: { cron: "45 3 * * *", class: "ActiveStorage::PurgeUnattachedBlobsJob" },

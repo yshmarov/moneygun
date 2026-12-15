@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Project < ApplicationRecord
+  include ProjectIntegrations
+
   STATUSES = %w[planning in_progress on_hold completed].freeze
   PRIORITIES = %w[low medium high urgent].freeze
 

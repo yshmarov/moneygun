@@ -27,6 +27,11 @@ module Integrations
     organization.present? && !organization.deleted? && !paused? && !blocked?(organization)
   end
 
+  # Events are only worth recording while something will receive them.
+  def self.delivering?(organization)
+    enabled?(organization) && organization.webhook_endpoints.exists?(enabled: true)
+  end
+
   # Enabled, and the organization has accepted the agreement that covers API access.
   def self.ready?(organization)
     enabled?(organization) && agreement_accepted?(organization)
@@ -54,7 +59,8 @@ module Integrations
   def self.organization_settings_visible_to?(membership)
     return false unless membership&.admin?
 
-    enabled?(membership.organization) || membership.organization.access_tokens.exists?
+    organization = membership.organization
+    enabled?(organization) || organization.access_tokens.exists? || organization.webhook_endpoints.exists?
   end
 
   def self.audit!(action, organization: Current.organization, actor: Current.audit_actor || Current.user, **metadata)

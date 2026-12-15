@@ -9,6 +9,15 @@ resources :organizations, path: I18n.t("routes.organizations") do
     resource :logo, only: :destroy
     resource :profile, only: :update
     resources :access_tokens, only: %i[index new create destroy]
+    resources :webhooks do
+      member do
+        post :rotate
+        post :test
+      end
+      resources :deliveries, only: :index, module: :webhooks do
+        post :retry, on: :member
+      end
+    end
     namespace :onboarding do
       resource :profile, only: %i[show update]
       resource :team, only: :show
