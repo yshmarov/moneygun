@@ -17,7 +17,7 @@
     <% if policy(@organization).destroy? %>
       <li>
         <% if @organization.undeletable_reasons.empty? %>
-          <%= link_to t("organizations.edit.delete_organization"), @organization, data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") }, class: "text-error" %>
+          <%= link_to t("organizations.edit.delete_organization"), organization_deletion_path(@organization), class: "text-error" %>
         <% else %>
           <span class="text-base-content/50"><%= t("organizations.edit.destroy_disabled.has_active_subscription") %></span>
         <% end %>

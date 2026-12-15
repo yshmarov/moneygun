@@ -119,6 +119,12 @@ fr:
         title: Tableau de bord
       paywalled_page:
         title: Page payante
+    deletions:
+      show:
+        consequences_html: "<p>Vous êtes sur le point de supprimer <strong>%{name}</strong>.</p><p>Chaque membre perd immédiatement l'accès, les invitations en attente sont annulées et toute connexion d'authentification unique ou SCIM est supprimée. L'organisation et ses données sont conservées %{days} jours, puis supprimées définitivement.</p>"
+        export: Exporter d'abord les données de l'organisation
+        submit: Supprimer cette organisation
+        title: Supprimer cette organisation
     destroy:
       error: Impossible de supprimer l'organisation
       success: Organisation détruite
@@ -261,6 +267,13 @@ fr:
       not_you: Si vous n'êtes pas à l'origine de cette modification, répondez immédiatement à cet e-mail afin que nous puissions sécuriser votre compte.
       subject: L'authentification à deux facteurs a été désactivée pour votre compte Moneygun
   users:
+    deletions:
+      show:
+        consequences_html: "<p>Vous êtes sur le point de fermer le compte de <strong>%{email}</strong>. Vous êtes déconnecté partout, et le compte ainsi que ses données sont supprimés définitivement.</p>"
+        consequences_with_history_html: "<p>Vous êtes sur le point de fermer le compte de <strong>%{email}</strong>. Vous êtes déconnecté partout et votre adresse e-mail, votre nom et vos autres données personnelles sont supprimés. Votre activité reste consignée, attribuée à un compte fermé.</p>"
+        organizations: 'Vous quitterez : %{organizations}.'
+        submit: Supprimer mon compte
+        title: Supprimer mon compte
     identities:
       destroy:
         success: Compte déconnecté avec succès.

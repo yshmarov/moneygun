@@ -15,6 +15,8 @@ Responses do not reveal whether an address already exists. Session cookies are H
 
 `require_sudo(:reason)` requires authentication within the last 30 minutes. Users with TOTP confirm using their authenticator; other users receive a purpose-scoped email code. Organization deletion, ownership transfer, email changes, MFA setup, and enterprise identity settings use this boundary.
 
+A dangerous action that is a button on a page must ask for the code before the page opens, not after the click: a code asked after the click sends the person back where they started with nothing done. Deleting an account or an organization therefore goes through a confirmation page (`Users::DeletionsController`, `Organizations::DeletionsController`, and the same shape for requiring two-factor) that calls `require_sudo` on `show`, and its button then submits with sudo already active.
+
 ## Two-factor authentication
 
 `User::TwoFactor` supports standard six-digit TOTP plus ten one-time backup codes. Secrets and backup codes use Active Record Encryption with purpose-separated keys derived from the application's secret key base. A backup code is atomically removed when used. Turning two-factor authentication off emails the account's address.

@@ -274,6 +274,12 @@ en:
         title: Data export
       show:
         unavailable: This export is not available.
+    deletions:
+      show:
+        consequences_html: "<p>You are about to delete <strong>%{name}</strong>.</p><p>Every member loses access immediately, pending invitations are cancelled, and any single sign-on or SCIM connection is removed. The organization and its data are kept for %{days} days and then permanently deleted.</p>"
+        export: Export the organization's data first
+        submit: Delete this organization
+        title: Delete this organization
     destroy:
       error: Organization could not be destroyed
       has_active_subscription: Cancel the active subscription before deleting this organization.
@@ -671,6 +677,13 @@ en:
       subject: Two-factor authentication was turned off for your Moneygun account
   users:
     closed_account_name: Closed account
+    deletions:
+      show:
+        consequences_html: "<p>You are about to close the account for <strong>%{email}</strong>. You are signed out everywhere, and the account and its data are permanently deleted.</p>"
+        consequences_with_history_html: "<p>You are about to close the account for <strong>%{email}</strong>. You are signed out everywhere and your email address, name and other personal details are removed. Activity you took part in stays on record, attributed to a closed account.</p>"
+        organizations: 'You will leave: %{organizations}.'
+        submit: Delete my account
+        title: Delete my account
     edit:
       remove_avatar: Remove avatar
       remove_avatar_confirm: Remove the avatar?
@@ -765,7 +778,6 @@ en:
         title: Affiliate Program
     security:
       delete_account: Delete my account
-      delete_account_confirm: This permanently closes your account and cannot be undone.
       delete_account_disabled:
         owns_organizations: Delete or transfer your organizations first
         sole_admin: Assign another admin in %{organizations} first
