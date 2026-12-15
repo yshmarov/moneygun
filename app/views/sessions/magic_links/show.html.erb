@@ -22,7 +22,7 @@
     <%= t("sessions.magic_links.show.expires_in", time: distance_of_time_in_words(MagicLink::EXPIRATION_TIME)) %>
   </p>
 
-  <%= link_to t("sessions.magic_links.show.try_again"), new_session_path, class: "link link-hover text-sm" %>
+  <%= link_to t("sessions.magic_links.show.try_again"), new_session_path, class: "py-2 link link-hover text-sm" %>
 
   <% if Rails.env.development? && flash[:magic_link_code].present? %>
     <div class="alert alert-info mt-4" data-controller="clipboard">

@@ -11,7 +11,7 @@
   <%= link_to t("organizations.invitations.new.title"), new_organization_invitation_path(@organization), data: { turbo_frame: :modal }, class: "btn btn-outline btn-block" %>
   <%= link_to t("organizations.onboarding.continue"), organization_onboarding_subscription_path(@organization), class: "btn btn-primary btn-block" %>
   <div class="flex justify-between">
-    <%= link_to t("shared.navigation.back"), organization_onboarding_profile_path(@organization), class: "link link-hover text-sm text-base-content/60" %>
-    <%= link_to t("organizations.onboarding.skip"), organization_onboarding_subscription_path(@organization), class: "link link-hover text-sm text-base-content/60" %>
+    <%= link_to t("shared.navigation.back"), organization_onboarding_profile_path(@organization), class: "py-2 link link-hover text-sm text-base-content/60" %>
+    <%= link_to t("organizations.onboarding.skip"), organization_onboarding_subscription_path(@organization), class: "py-2 link link-hover text-sm text-base-content/60" %>
   </div>
 </div>

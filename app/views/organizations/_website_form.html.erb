@@ -3,7 +3,7 @@
   <%= f.text_field :website, placeholder: "https://example.com", class: "input w-full", autofocus: true, autocomplete: "url" %>
 
   <div class="flex justify-between items-center">
-    <%= link_to t("shared.actions.skip"), new_organization_path(skip: true), class: "link link-hover text-sm" %>
+    <%= link_to t("shared.actions.skip"), new_organization_path(skip: true), class: "py-2 link link-hover text-sm" %>
     <%= f.button t("shared.actions.continue"), name: nil, class: "btn btn-primary" %>
   </div>
 <% end %>

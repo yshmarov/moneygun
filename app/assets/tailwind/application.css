@@ -153,6 +153,19 @@
     display: contents;
   }
 
+  /* Touch targets: 44px, except in the explicitly compact sizes. */
+  .btn:not(.btn-sm, .btn-xs) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  @media (any-pointer: coarse) {
+    .btn {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+  }
+
   /* Sidebar distinction */
   .sidebar,
   [data-sidebar] {
