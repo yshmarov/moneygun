@@ -9,3 +9,10 @@ Rails.application.configure do
     options
   end
 end
+
+# lograge logs a redirect's target as `location`, which custom_options never
+# sees, and invitation links and file redirects carry a secret token.
+Rails.application.config.filter_redirect += [
+  %r{/invitations/[^/?]+},
+  "/rails/active_storage/"
+]
