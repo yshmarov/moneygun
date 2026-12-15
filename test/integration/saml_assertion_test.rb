@@ -144,6 +144,16 @@ class SamlAssertionTest < ActionDispatch::IntegrationTest
     assert_rejected_by_validation
   end
 
+  test "a signed assertion that names no AuthnRequest is refused, even inside an envelope that names ours" do
+    # IdP-initiated assertions carry no InResponseTo. Rewrapped in an unsigned
+    # Response naming a request we minted, one would otherwise sign in.
+    assert_no_difference -> { Session.count } do
+      post_assertion(subject_in_response_to: nil)
+    end
+
+    assert_rejected_by_validation
+  end
+
   test "an assertion addressed to a different destination is refused" do
     assert_no_difference -> { Session.count } do
       post_assertion(destination: "https://evil.example/auth/saml/callback")

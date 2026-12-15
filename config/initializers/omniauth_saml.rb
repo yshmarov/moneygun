@@ -26,6 +26,25 @@ class SamlRequestTracking < OmniAuth::Strategies::SAML
     options[:matches_request_id] = request_id
     super
   end
+
+  # ruby-saml checks our request ID against the Response envelope, which is
+  # unsigned, and against the signed assertion only when it names a request.
+  # An IdP-initiated assertion names none, so rewrapped it would pass. SAML's
+  # Web SSO profile requires a signed answer to name its request; insist on it.
+  def handle_response(raw_response, opts, settings)
+    super do
+      raise ValidationError, "The signed assertion does not answer our AuthnRequest" unless signed_assertion_answers?(options[:matches_request_id])
+
+      yield
+    end
+  end
+
+  private
+
+  def signed_assertion_answers?(request_id)
+    @response_object.send(:xpath_from_signed_assertion, "/a:Subject/a:SubjectConfirmation/a:SubjectConfirmationData")
+                    .any? { it.attributes["InResponseTo"] == request_id }
+  end
 end
 
 SAML_SETUP = lambda do |env|
