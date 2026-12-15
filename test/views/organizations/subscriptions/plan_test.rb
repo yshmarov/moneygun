@@ -27,6 +27,7 @@ class SubscriptionsPlanTest < ActionView::TestCase
   test "active subscription renders its lifecycle state" do
     billing_date = 1.month.from_now
     subscription = stub(
+      past_due?: false,
       on_trial?: false,
       on_grace_period?: false,
       current_period_end: billing_date,
@@ -34,7 +35,7 @@ class SubscriptionsPlanTest < ActionView::TestCase
     )
     Current.organization.stubs(:has_access?).returns(true)
     Current.organization.stubs(:payment_processor).returns(nil)
-    StripePrice.stubs(:find).with("price_test").returns(nil)
+    StripePrice.stubs(:lookup).with("price_test").returns(nil)
 
     render partial: "organizations/subscriptions/plan", locals: { subscription: subscription }
 

@@ -24,7 +24,7 @@
 <% elsif subscription %>
   <% labels = subscription_plan_labels(subscription) %>
   <% current_plan = plan_for(subscription) %>
-  <% grace_period = subscription.on_grace_period? %>
+  <% grace_period = subscription.on_grace_period? || subscription.past_due? %>
 
   <%= render SectionComponent.new(full_width: false) do |component| %>
     <% component.with_page_title t(".title"), back_to: organization_path(Current.organization) %>

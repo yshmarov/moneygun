@@ -128,12 +128,15 @@ fr:
       plan:
         active: Actif
         cancelled: Annulé
-        manage_billing: Gérer la facturation
+        manage_billing: Factures et paiements
         next_billing_date: Date de prochaine facturation
+        past_due: Échec du paiement
+        past_due_access: Nous n'avons pas pu débiter votre moyen de paiement. Mettez-le à jour avant la fin des nouvelles tentatives pour conserver votre accès.
         price: Tarif
         resume_subscription: Reprendre l'abonnement
         status: Statut de l'abonnement
         title: Gérer l'abonnement
+        update_payment_method: Mettre à jour le moyen de paiement
         you_will_lose_access_in: Vous perdrez l'accès dans %{distance_of_time_in_words}
       pricing:
         cancel_security: "🛡️ Annulez à tout moment. Sécurisé par Stripe."
@@ -188,6 +191,9 @@ fr:
       logout: Se déconnecter
       organizations: Organisations
       register: Commencer
+    past_due_banner:
+      description: Vous gardez votre accès pendant que nous réessayons le paiement. Mettez à jour votre moyen de paiement pour ne pas le perdre.
+      title: Votre dernier paiement a échoué
   static:
     index:
       title: Bienvenue dans l'application !
