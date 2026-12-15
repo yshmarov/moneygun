@@ -11,7 +11,7 @@ namespace :saml do
     domains = ENV.fetch("DOMAIN", nil).presence&.split(",") || organization.users.pluck(:email).filter_map { |email| SsoConnection.domain_for(email) }.uniq
     abort "No email domain to route. Pass DOMAIN=acme.test." if domains.empty?
 
-    idp = Saml::MockIdp.new(entity_id: Dev::SamlIdpController::ENTITY_ID, sso_url: Rails.application.routes.url_helpers.dev_saml_sso_url)
+    idp = MockSamlIdp::IdentityProvider.new(entity_id: Dev::SamlIdpController::ENTITY_ID, sso_url: Rails.application.routes.url_helpers.dev_saml_sso_url)
     connection = organization.sso_connection || organization.build_sso_connection
     connection.assign_attributes(
       idp_entity_id: idp.entity_id,

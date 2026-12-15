@@ -11,7 +11,7 @@ class Dev::SamlIdpControllerTest < ActionDispatch::IntegrationTest
     # scoped to whatever host set it — so the IdP has to live on that host too,
     # or the callback arrives without it.
     @idp_sso_url = dev_saml_sso_url(host: "www.example.com")
-    @idp = Saml::MockIdp.new(entity_id: Dev::SamlIdpController::ENTITY_ID, sso_url: @idp_sso_url)
+    @idp = MockSamlIdp::IdentityProvider.new(entity_id: Dev::SamlIdpController::ENTITY_ID, sso_url: @idp_sso_url)
     @organization = organizations(:one)
     create_sso_connection(@organization,
                           enabled: true,
