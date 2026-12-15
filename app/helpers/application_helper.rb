@@ -63,7 +63,7 @@ module ApplicationHelper
   end
 
   def content_card_classes(overflow: nil)
-    classes = ["flex-grow flex flex-col min-w-0 bg-base-100 lg:my-2 lg:mr-2"]
+    classes = ["grow flex flex-col min-w-0 bg-base-100 lg:my-2 lg:mr-2"]
     classes << overflow if overflow
     classes << if Current.organization
                  "lg:rounded-r-2xl lg:border-y lg:border-r lg:border-base-content/10"

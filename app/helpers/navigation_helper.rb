@@ -16,7 +16,7 @@ module NavigationHelper
     link_content = active_link_to(path, class_active: "menu-active", class: "flex justify-between items-center whitespace-nowrap justify-start min-w-0", title: label, "aria-current": ("page" if current_page?(path)), **options) do
       safe_join([
         resolved_icon,
-        content_tag(:span, label, class: "[[data-expanded=false]_&]:hidden truncate min-w-0"),
+        content_tag(:span, label, class: "in-data-[expanded=false]:hidden truncate min-w-0"),
         badge_span,
         todo_dot_span,
         chevron_span

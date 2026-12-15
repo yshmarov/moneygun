@@ -81,7 +81,7 @@
 
 /* hide mobile label on desktop */
 .table-responsive td[data-label]:not([data-label=''])::before {
-  @apply @xl:hidden flex-shrink-0;
+  @apply @xl:hidden shrink-0;
 }
 
 /* First td in a card (mobile view) should not have a top border as the card 'tr' has its own border */

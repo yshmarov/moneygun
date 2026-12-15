@@ -7,7 +7,7 @@
     <% end %>
 
     <div
-      class="bg-base-200 flex flex-col overflow-hidden [[data-expanded=true]_&]:w-72 <% if Current.organization %> h-dvh lg:h-[calc(100dvh-1rem)] lg:my-2 lg:rounded-l-2xl lg:border-y lg:border-x lg:border-base-content/10 lg:bg-base-100 <% else %> h-dvh <% end %>"
+      class="bg-base-200 flex flex-col overflow-hidden in-data-[expanded=true]:w-72 <% if Current.organization %> h-dvh lg:h-[calc(100dvh-1rem)] lg:my-2 lg:rounded-l-2xl lg:border-y lg:border-x lg:border-base-content/10 lg:bg-base-100 <% else %> h-dvh <% end %>"
     >
       <% if Current.organization %>
         <%= render "shared/sidebar_organization" %>

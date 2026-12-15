@@ -7,7 +7,7 @@
 
   <body class="flex flex-col min-h-screen">
     <%= render "shared/skip_link" %>
-    <div class="flex-grow flex flex-col bg-base-300">
+    <div class="grow flex flex-col bg-base-300">
       <header class="sticky z-20 top-0">
         <nav class="relative flex justify-center px-6 py-4 bg-base-100" aria-label="<%= t("shared.navigation.home") %>">
           <%= link_to (user_signed_in? ? root_path : Rails.application.config_for(:settings).dig(:site, :website_url)), class: "no-underline" do %>
@@ -16,7 +16,7 @@
         </nav>
       </header>
 
-      <main id="main-content" tabindex="-1" class="focus:outline-none flex-grow flex flex-col items-center pt-12 lg:pt-20 px-4 lg:px-10 bg-base-100">
+      <main id="main-content" tabindex="-1" class="focus:outline-none grow flex flex-col items-center pt-12 lg:pt-20 px-4 lg:px-10 bg-base-100">
         <div class="w-full max-w-lg"><%= yield %></div>
       </main>
     </div>

@@ -3,8 +3,8 @@
 
 <div class="mx-auto w-full max-w-md min-w-0 text-center flex flex-col gap-6">
   <div class="flex flex-col gap-2 min-w-0">
-    <h1 class="text-2xl sm:text-3xl leading-tight font-black break-words"><%= t("users.email_changes.show.title") %></h1>
-    <p class="text-base-content/60 break-words"><%= t("users.email_changes.show.instructions") %></p>
+    <h1 class="text-2xl sm:text-3xl leading-tight font-black wrap-break-word"><%= t("users.email_changes.show.title") %></h1>
+    <p class="text-base-content/60 wrap-break-word"><%= t("users.email_changes.show.instructions") %></p>
   </div>
 
   <%= simple_form_for :email_change, url: user_email_change_path, method: :patch, html: { class: "flex flex-col gap-4 min-w-0" } do |f| %>
@@ -13,7 +13,7 @@
     <%= f.button :button, t("users.email_changes.show.submit"), class: "btn btn-primary w-full" %>
   <% end %>
 
-  <p class="text-sm text-base-content/70 break-words">
+  <p class="text-sm text-base-content/70 wrap-break-word">
     <%= t("users.email_changes.show.sent_to_html", email: tag.strong(pending_email_change, class: "break-all")) %>
     <%= t("users.email_changes.show.expires_in", time: distance_of_time_in_words(MagicLink::EXPIRATION_TIME)) %>
   </p>
