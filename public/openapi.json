@@ -1,0 +1,4282 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Moneygun API",
+    "version": "1.0.0",
+    "description": "Projects, members, invitations, audit trail and billing for organizations. Each token carries the scopes chosen at issuance; write scopes are opt-in. Files, secrets, payment details and the contents of audit changes are never returned. Operations are reached with a bearer token; see docs/api.md for credentials, pagination, idempotency, rate limits and stop flags. When the API is paused, every call answers 503 temporarily_unavailable with a Retry-After header."
+  },
+  "servers": [
+    {
+      "url": "https://app.example.com",
+      "description": "Application. Replace with your deployment's address."
+    }
+  ],
+  "security": [
+    {
+      "personalToken": []
+    },
+    {
+      "organizationToken": []
+    }
+  ],
+  "paths": {
+    "/identity.json": {
+      "get": {
+        "operationId": "getIdentity",
+        "summary": "Discover organizations",
+        "description": "Return the organizations that an access token can read, with the token's scopes and expiry date. Use it to find organization IDs.",
+        "security": [
+          {
+            "personalToken": []
+          },
+          {
+            "organizationToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token details and the organizations it can reach.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identity"
+                },
+                "example": {
+                  "type": "personal",
+                  "name": "Dashboard",
+                  "last_four": "x7Qa",
+                  "scopes": [
+                    "projects:read",
+                    "members:read"
+                  ],
+                  "expires_at": "2027-02-05T10:00:00Z",
+                  "last_used_at": "2026-11-09T16:42:00Z",
+                  "organizations": [
+                    {
+                      "id": "gHiJkl",
+                      "name": "Example organization",
+                      "projects_url": "https://app.example.com/organizations/gHiJkl/projects.json",
+                      "members_url": "https://app.example.com/organizations/gHiJkl/members.json",
+                      "invitations_url": "https://app.example.com/organizations/gHiJkl/invitations.json",
+                      "audit_trail_url": "https://app.example.com/organizations/gHiJkl/audit_logs.json",
+                      "billing_url": "https://app.example.com/organizations/gHiJkl/subscriptions.json"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified since the ETag sent in If-None-Match. No body."
+          }
+        }
+      }
+    },
+    "/organizations.json": {
+      "post": {
+        "operationId": "createOrganization",
+        "summary": "Create an organization",
+        "description": "Create an organization with the token's user as its owner and administrator. Personal tokens only; up to 10 per minute per user.",
+        "security": [
+          {
+            "personalToken": [
+              "organizations:create"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationInput"
+              },
+              "example": {
+                "organization": {
+                  "name": "Example organization"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Organization created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedOrganization"
+                },
+                "example": {
+                  "id": "gHiJkl",
+                  "name": "Example organization",
+                  "membership_id": "nOpQrs",
+                  "projects_url": "https://app.example.com/organizations/gHiJkl/projects.json",
+                  "members_url": "https://app.example.com/organizations/gHiJkl/members.json",
+                  "invitations_url": "https://app.example.com/organizations/gHiJkl/invitations.json",
+                  "audit_trail_url": "https://app.example.com/organizations/gHiJkl/audit_logs.json",
+                  "billing_url": "https://app.example.com/organizations/gHiJkl/subscriptions.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; fields are named, values are not echoed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "error": {
+                    "code": "validation_failed",
+                    "fields": [
+                      "name"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This Idempotency-Key was already used with a different request, or its first request is still running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "idempotency_key_reused"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/profile.json": {
+      "patch": {
+        "operationId": "updateOrganization",
+        "summary": "Rename the organization",
+        "description": "Change the organization's name. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": [
+              "organizations:write"
+            ]
+          },
+          {
+            "organizationToken": [
+              "organizations:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationUpdateInput"
+              },
+              "example": {
+                "organization": {
+                  "name": "Renamed organization"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Organization"
+                },
+                "example": {
+                  "id": "gHiJkl",
+                  "name": "Renamed organization"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; fields are named, values are not echoed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "error": {
+                    "code": "validation_failed",
+                    "fields": [
+                      "name"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/projects.json": {
+      "get": {
+        "operationId": "listProjects",
+        "summary": "List projects",
+        "description": "The organization's projects, newest first. Scalar fields only: files, budgets, contact details and secrets are never included.",
+        "security": [
+          {
+            "personalToken": [
+              "projects:read"
+            ]
+          },
+          {
+            "organizationToken": [
+              "projects:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "pQrStu",
+                      "organization_id": "gHiJkl",
+                      "name": "Website relaunch",
+                      "description": "Move the marketing site to the new stack.",
+                      "status": "in_progress",
+                      "priority": "high",
+                      "category": "Marketing",
+                      "is_active": true,
+                      "start_date": "2026-11-02",
+                      "due_date": "2027-01-29",
+                      "completion_percentage": 40,
+                      "tags": [
+                        "site",
+                        "launch"
+                      ],
+                      "created_at": "2026-11-01T09:00:00Z",
+                      "updated_at": "2026-11-09T16:42:00Z",
+                      "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
+                      "web_url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified since the ETag sent in If-None-Match. No body."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createProject",
+        "summary": "Create a project",
+        "description": "Create a project in the organization. Personal tokens only, because a project belongs to the membership that created it. The user must be allowed to create projects.",
+        "security": [
+          {
+            "personalToken": [
+              "projects:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectInput"
+              },
+              "example": {
+                "project": {
+                  "name": "Website relaunch",
+                  "status": "planning",
+                  "priority": "high"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Project created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                },
+                "example": {
+                  "id": "pQrStu",
+                  "organization_id": "gHiJkl",
+                  "name": "Website relaunch",
+                  "description": "Move the marketing site to the new stack.",
+                  "status": "in_progress",
+                  "priority": "high",
+                  "category": "Marketing",
+                  "is_active": true,
+                  "start_date": "2026-11-02",
+                  "due_date": "2027-01-29",
+                  "completion_percentage": 40,
+                  "tags": [
+                    "site",
+                    "launch"
+                  ],
+                  "created_at": "2026-11-01T09:00:00Z",
+                  "updated_at": "2026-11-09T16:42:00Z",
+                  "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
+                  "web_url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; fields are named, values are not echoed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "error": {
+                    "code": "validation_failed",
+                    "fields": [
+                      "name"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This Idempotency-Key was already used with a different request, or its first request is still running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "idempotency_key_reused"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/projects/{id}.json": {
+      "get": {
+        "operationId": "getProject",
+        "summary": "Get a project",
+        "description": "One project.",
+        "security": [
+          {
+            "personalToken": [
+              "projects:read"
+            ]
+          },
+          {
+            "organizationToken": [
+              "projects:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                },
+                "example": {
+                  "id": "pQrStu",
+                  "organization_id": "gHiJkl",
+                  "name": "Website relaunch",
+                  "description": "Move the marketing site to the new stack.",
+                  "status": "in_progress",
+                  "priority": "high",
+                  "category": "Marketing",
+                  "is_active": true,
+                  "start_date": "2026-11-02",
+                  "due_date": "2027-01-29",
+                  "completion_percentage": 40,
+                  "tags": [
+                    "site",
+                    "launch"
+                  ],
+                  "created_at": "2026-11-01T09:00:00Z",
+                  "updated_at": "2026-11-09T16:42:00Z",
+                  "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
+                  "web_url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified since the ETag sent in If-None-Match. No body."
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateProject",
+        "summary": "Update a project",
+        "description": "Change any of the writable scalar fields. Fields not sent keep their value.",
+        "security": [
+          {
+            "personalToken": [
+              "projects:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectInput"
+              },
+              "example": {
+                "project": {
+                  "completion_percentage": 40
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                },
+                "example": {
+                  "id": "pQrStu",
+                  "organization_id": "gHiJkl",
+                  "name": "Website relaunch",
+                  "description": "Move the marketing site to the new stack.",
+                  "status": "in_progress",
+                  "priority": "high",
+                  "category": "Marketing",
+                  "is_active": true,
+                  "start_date": "2026-11-02",
+                  "due_date": "2027-01-29",
+                  "completion_percentage": 40,
+                  "tags": [
+                    "site",
+                    "launch"
+                  ],
+                  "created_at": "2026-11-01T09:00:00Z",
+                  "updated_at": "2026-11-09T16:42:00Z",
+                  "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
+                  "web_url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; fields are named, values are not echoed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "error": {
+                    "code": "validation_failed",
+                    "fields": [
+                      "name"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteProject",
+        "summary": "Delete a project",
+        "description": "Delete a project permanently.",
+        "security": [
+          {
+            "personalToken": [
+              "projects:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          }
+        ],
+        "x-destructive": true,
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/members.json": {
+      "get": {
+        "operationId": "listMembers",
+        "summary": "List members",
+        "description": "The organization's members. Every member can list active members; administrators and organization tokens also see deactivated ones.",
+        "security": [
+          {
+            "personalToken": [
+              "members:read"
+            ]
+          },
+          {
+            "organizationToken": [
+              "members:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Members.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "nOpQrs",
+                      "name": "Anna Novak",
+                      "email": "anna.novak@example.com",
+                      "role": "admin",
+                      "owner": true,
+                      "active": true,
+                      "created_at": "2026-10-01T09:00:00Z",
+                      "deactivated_at": null
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified since the ETag sent in If-None-Match. No body."
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/invitations.json": {
+      "get": {
+        "operationId": "listInvitations",
+        "summary": "List pending invitations",
+        "description": "Invitations not yet accepted, declined or expired. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": [
+              "members:read"
+            ]
+          },
+          {
+            "organizationToken": [
+              "members:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pending invitations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "tUvWxy",
+                      "email": "new.teammate@example.com",
+                      "role": "member",
+                      "expires_at": "2026-11-23T10:00:00Z",
+                      "last_sent_at": "2026-11-09T10:00:00Z",
+                      "created_at": "2026-11-09T10:00:00Z"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified since the ETag sent in If-None-Match. No body."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createInvitation",
+        "summary": "Invite a member",
+        "description": "Email an invitation. The invitee accepts it in the application; the API never returns the acceptance link. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": [
+              "members:write"
+            ]
+          },
+          {
+            "organizationToken": [
+              "members:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationInput"
+              },
+              "example": {
+                "invitation": {
+                  "email": "new.teammate@example.com",
+                  "role": "member"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Invitation sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invitation"
+                },
+                "example": {
+                  "id": "tUvWxy",
+                  "email": "new.teammate@example.com",
+                  "role": "member",
+                  "expires_at": "2026-11-23T10:00:00Z",
+                  "last_sent_at": "2026-11-09T10:00:00Z",
+                  "created_at": "2026-11-09T10:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; fields are named, values are not echoed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "error": {
+                    "code": "validation_failed",
+                    "fields": [
+                      "email"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This Idempotency-Key was already used with a different request, or its first request is still running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "idempotency_key_reused"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/invitations/{id}.json": {
+      "delete": {
+        "operationId": "revokeInvitation",
+        "summary": "Revoke an invitation",
+        "description": "Revoke a pending invitation. A personal token also needs its user to be a current administrator of the organization.",
+        "security": [
+          {
+            "personalToken": [
+              "members:write"
+            ]
+          },
+          {
+            "organizationToken": [
+              "members:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/InvitationId"
+          }
+        ],
+        "x-destructive": true,
+        "responses": {
+          "204": {
+            "description": "Revoked."
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/invitations/{id}/resend.json": {
+      "post": {
+        "operationId": "resendInvitation",
+        "summary": "Resend an invitation",
+        "description": "Email the invitation again. Allowed once every few minutes per invitation.",
+        "security": [
+          {
+            "personalToken": [
+              "members:write"
+            ]
+          },
+          {
+            "organizationToken": [
+              "members:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/InvitationId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The invitation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invitation"
+                },
+                "example": {
+                  "id": "tUvWxy",
+                  "email": "new.teammate@example.com",
+                  "role": "member",
+                  "expires_at": "2026-11-23T10:00:00Z",
+                  "last_sent_at": "2026-11-09T10:00:00Z",
+                  "created_at": "2026-11-09T10:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "409": {
+            "description": "This Idempotency-Key was already used with a different request, or its first request is still running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "idempotency_key_reused"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/audit_logs.json": {
+      "get": {
+        "operationId": "listAuditTrail",
+        "summary": "List the audit trail",
+        "description": "Who did what and when, oldest first within a page. Change details are never included. Entries appear about a minute after they happen. Reading it is itself audited.",
+        "security": [
+          {
+            "personalToken": [
+              "audit_log:read"
+            ]
+          },
+          {
+            "organizationToken": [
+              "audit_log:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/CreatedAfter"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audit entries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "aBcDeF",
+                      "action": "project.updated",
+                      "actor": {
+                        "kind": "member",
+                        "name": "Anna Novak",
+                        "membership_id": "nOpQrs"
+                      },
+                      "subject": {
+                        "type": "project",
+                        "id": "pQrStu"
+                      },
+                      "created_at": "2026-11-09T16:42:00Z"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified since the ETag sent in If-None-Match. No body."
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/subscriptions.json": {
+      "get": {
+        "operationId": "getBillingStatus",
+        "summary": "Read billing status",
+        "description": "Whether the organization has access and a summary of its subscription, read from synced records without calling the payment provider.",
+        "security": [
+          {
+            "personalToken": [
+              "billing:read"
+            ]
+          },
+          {
+            "organizationToken": [
+              "billing:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Billing status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingStatus"
+                },
+                "example": {
+                  "access": true,
+                  "complimentary": false,
+                  "subscription": {
+                    "status": "active",
+                    "interval": "year",
+                    "current_period_end": "2027-11-01T00:00:00Z",
+                    "ends_at": null,
+                    "trial_ends_at": null
+                  }
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified since the ETag sent in If-None-Match. No body."
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/subscriptions/checkout.json": {
+      "post": {
+        "operationId": "createCheckoutLink",
+        "summary": "Create a checkout link",
+        "description": "Return an existing open, unexpired checkout link for this organization and price when available; otherwise create one. A person opens it and pays. Access starts only when the payment is confirmed. A personal token also needs its user to be a current administrator.",
+        "security": [
+          {
+            "personalToken": [
+              "billing:write"
+            ]
+          },
+          {
+            "organizationToken": [
+              "billing:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutInput"
+              },
+              "example": {
+                "subscription": {
+                  "price_id": "price_1Example"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Checkout link created or recovered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingLink"
+                },
+                "example": {
+                  "url": "https://checkout.stripe.com/c/pay/cs_live_example",
+                  "expires_at": "2026-11-10T10:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "409": {
+            "description": "The organization already has a subscription (use the billing portal link), or an Idempotency-Key conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "already_subscribed"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The price is not one the application offers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "error": {
+                    "code": "validation_failed",
+                    "fields": [
+                      "price_id"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/subscriptions/billing_portal.json": {
+      "post": {
+        "operationId": "createBillingPortalLink",
+        "summary": "Create a billing portal link",
+        "description": "Return a short-lived link to the hosted page where the subscription is managed. A personal token also needs its user to be a current administrator.",
+        "security": [
+          {
+            "personalToken": [
+              "billing:write"
+            ]
+          },
+          {
+            "organizationToken": [
+              "billing:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Portal link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingLink"
+                },
+                "example": {
+                  "url": "https://billing.stripe.com/p/session/example",
+                  "expires_at": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "409": {
+            "description": "The organization has no subscription yet (use a checkout link), or an Idempotency-Key conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "no_subscription"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/invitations.json": {
+      "get": {
+        "operationId": "listMyInvitations",
+        "summary": "List invitations sent to you",
+        "description": "Pending invitations addressed to the token's user. Personal tokens only.",
+        "security": [
+          {
+            "personalToken": [
+              "invitations:respond"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invitations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedInvitationList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "tUvWxy",
+                      "organization": {
+                        "id": "gHiJkl",
+                        "name": "Example organization"
+                      },
+                      "role": "member",
+                      "expires_at": "2026-11-23T10:00:00Z",
+                      "created_at": "2026-11-09T10:00:00Z",
+                      "accept_url": "https://app.example.com/me/invitations/tUvWxy/accept.json",
+                      "decline_url": "https://app.example.com/me/invitations/tUvWxy/decline.json"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified since the ETag sent in If-None-Match. No body."
+          }
+        }
+      }
+    },
+    "/me/invitations/{id}/accept.json": {
+      "patch": {
+        "operationId": "acceptInvitation",
+        "summary": "Accept an invitation",
+        "description": "Join the organization with the invited role. Personal tokens only.",
+        "security": [
+          {
+            "personalToken": [
+              "invitations:respond"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/InvitationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The new membership.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                },
+                "example": {
+                  "id": "nOpQrs",
+                  "name": "Anna Novak",
+                  "email": "anna.novak@example.com",
+                  "role": "member",
+                  "owner": false,
+                  "active": true,
+                  "created_at": "2026-10-01T09:00:00Z",
+                  "deactivated_at": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "409": {
+            "description": "The invitation is no longer valid: it expired, or you are already an active member (an answered invitation is simply not found)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invitation_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/invitations/{id}/decline.json": {
+      "patch": {
+        "operationId": "declineInvitation",
+        "summary": "Decline an invitation",
+        "description": "Turn the invitation down. Personal tokens only.",
+        "security": [
+          {
+            "personalToken": [
+              "invitations:respond"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/InvitationId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Declined."
+          },
+          "400": {
+            "description": "Invalid query, body or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown, expired or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_token"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Bearer realm=\"Moneygun\""
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the required scope (WWW-Authenticate names it), the user's role does not allow the action, the organization requires two-factor authentication for personal tokens, or an agreement must be accepted in the web application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "insufficient_scope"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization or resource missing or inaccessible, or API access suspended for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the Retry-After interval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "rate_limited"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "60 seconds"
+              }
+            }
+          },
+          "409": {
+            "description": "The invitation is no longer valid: it expired, or you are already an active member (an answered invitation is simply not found)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invitation_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {},
+  "components": {
+    "securitySchemes": {
+      "personalToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Personal token, prefixed mg_pat_. It belongs to a user and acts with that user's current role in every organization they belong to, so some operations also need a role. Only personal tokens can create organizations, write projects and answer the user's own invitations. Send it as a bearer token. It expires after 90 days and carries fixed scopes chosen at issuance; each operation lists the scope it requires."
+      },
+      "organizationToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Organization token, prefixed mg_oat_. It belongs to one organization, is managed by its administrators and keeps working when staff change. It has no role: its scopes alone decide what it can do. Send it as a bearer token. It expires after 90 days and carries fixed scopes chosen at issuance; each operation lists the scope it requires."
+      }
+    },
+    "parameters": {
+      "OrganizationId": {
+        "name": "organization_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Obfuscated organization ID returned by identity."
+      },
+      "ProjectId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Obfuscated project ID."
+      },
+      "InvitationId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Obfuscated invitation ID, as returned in the id field of an invitation."
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        }
+      },
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Follow the Link response header unchanged. A signed cursor expires after one hour."
+      },
+      "CreatedAfter": {
+        "name": "created_after",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "description": "Only entries recorded after this time. Entries appear about a minute after they happen."
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[\\x21-\\x7e]+$"
+        },
+        "description": "Recommended on every POST. Retrying with the same key and the same request within 24 hours returns the first response (with Idempotent-Replayed: true) instead of acting twice. Only successful responses and validation errors are stored; any other outcome releases the key. Reusing a key with a different request returns 409 idempotency_key_reused; a retry while the first request is still running returns 409 idempotency_key_in_progress. Keys are scoped to the token."
+      },
+      "IfNoneMatch": {
+        "name": "If-None-Match",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The ETag of a response you already hold. If nothing changed, the response is 304 Not Modified with no body. It still counts toward rate limits and, where reads are audited, the audit trail."
+      }
+    },
+    "headers": {
+      "ETag": {
+        "description": "Weak validator of this response body. Send it back as If-None-Match.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "invalid_token",
+                  "forbidden",
+                  "insufficient_scope",
+                  "not_found",
+                  "invalid_request",
+                  "agreement_required",
+                  "two_factor_required",
+                  "rate_limited",
+                  "temporarily_unavailable",
+                  "idempotency_key_reused",
+                  "idempotency_key_in_progress",
+                  "invitation_unavailable",
+                  "already_subscribed",
+                  "no_subscription"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "fields"
+            ],
+            "properties": {
+              "code": {
+                "const": "validation_failed"
+              },
+              "fields": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Identity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "name",
+          "last_four",
+          "scopes",
+          "expires_at",
+          "last_used_at",
+          "organizations",
+          "next_cursor"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "organization"
+            ],
+            "description": "personal: acts as its user, with that user's current role, in each of their organizations. organization: belongs to one organization and ignores roles; its scopes alone apply."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The name given to the token when it was created, as shown on the token list."
+          },
+          "last_four": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 4,
+            "description": "The token's last four characters, as shown on the token list."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "projects:read",
+                "projects:write",
+                "members:read",
+                "members:write",
+                "audit_log:read",
+                "billing:read",
+                "billing:write",
+                "organizations:write",
+                "organizations:create",
+                "invitations:respond"
+              ]
+            },
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the token was last used before this request, recorded to the minute; null if this is its first use."
+          },
+          "organizations": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "projects_url",
+                "members_url",
+                "invitations_url",
+                "audit_trail_url",
+                "billing_url"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "projects_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "members_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "invitations_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "audit_trail_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "billing_url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as the cursor parameter for the next page; null on the last page. The Link header carries the same next page."
+          }
+        }
+      },
+      "Project": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "organization_id",
+          "name",
+          "description",
+          "status",
+          "priority",
+          "category",
+          "is_active",
+          "start_date",
+          "due_date",
+          "completion_percentage",
+          "tags",
+          "created_at",
+          "updated_at",
+          "url",
+          "web_url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "organization_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "planning",
+              "in_progress",
+              "on_hold",
+              "completed",
+              null
+            ]
+          },
+          "priority": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "urgent",
+              null
+            ]
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "start_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "due_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "completion_percentage": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "web_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "ProjectList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as the cursor parameter for the next page; null on the last page. The Link header carries the same next page."
+          }
+        }
+      },
+      "ProjectInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "project"
+        ],
+        "properties": {
+          "project": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "planning",
+                  "in_progress",
+                  "on_hold",
+                  "completed"
+                ]
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "urgent"
+                ]
+              },
+              "category": {
+                "type": "string"
+              },
+              "is_active": {
+                "type": "boolean"
+              },
+              "start_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "due_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "completion_percentage": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "OrganizationInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "organization"
+        ],
+        "properties": {
+          "organization": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            }
+          }
+        }
+      },
+      "CreatedOrganization": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "membership_id",
+          "projects_url",
+          "members_url",
+          "invitations_url",
+          "audit_trail_url",
+          "billing_url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "membership_id": {
+            "type": "string",
+            "description": "The creating user's administrator membership, as an obfuscated ID."
+          },
+          "projects_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "members_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "invitations_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "audit_trail_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "billing_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "OrganizationUpdateInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "organization"
+        ],
+        "properties": {
+          "organization": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      },
+      "Organization": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Member": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role",
+          "owner",
+          "active",
+          "created_at",
+          "deactivated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Membership ID."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null for an erased account."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member",
+              "viewer"
+            ]
+          },
+          "owner": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deactivated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "MemberList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as the cursor parameter for the next page; null on the last page. The Link header carries the same next page."
+          }
+        }
+      },
+      "Invitation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "email",
+          "role",
+          "expires_at",
+          "last_sent_at",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member",
+              "viewer"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "InvitationList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Invitation"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as the cursor parameter for the next page; null on the last page. The Link header carries the same next page."
+          }
+        }
+      },
+      "InvitationInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "invitation"
+        ],
+        "properties": {
+          "invitation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "email",
+              "role"
+            ],
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email"
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "member",
+                  "viewer"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "ReceivedInvitation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "organization",
+          "role",
+          "expires_at",
+          "created_at",
+          "accept_url",
+          "decline_url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member",
+              "viewer"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accept_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "decline_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "ReceivedInvitationList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivedInvitation"
+            }
+          },
+          "next_cursor": {
+            "type": "null"
+          }
+        }
+      },
+      "AuditLogEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "action",
+          "actor",
+          "subject",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "description": "Stable action name, such as project.updated or invitation.created."
+          },
+          "actor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "name",
+              "membership_id"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "member",
+                  "system",
+                  "scim",
+                  "sso",
+                  "api",
+                  "admin"
+                ],
+                "description": "Who acted. Further kinds can be added, so treat unknown values as other."
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "membership_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "subject": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "project",
+                  "organization",
+                  "membership",
+                  "invitation",
+                  "organization_token",
+                  "personal_token",
+                  "data_export",
+                  "other"
+                ]
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AuditLogList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/AuditLogEntry"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as the cursor parameter for the next page; null on the last page. The Link header carries the same next page."
+          }
+        }
+      },
+      "BillingStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "access",
+          "complimentary",
+          "subscription"
+        ],
+        "properties": {
+          "access": {
+            "type": "boolean",
+            "description": "Whether the organization currently has paid or granted access."
+          },
+          "complimentary": {
+            "type": "boolean",
+            "description": "Access granted without a subscription."
+          },
+          "subscription": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "interval",
+              "current_period_end",
+              "ends_at",
+              "trial_ends_at"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "description": "Subscription status, such as active, trialing, past_due or canceled."
+              },
+              "interval": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The billing interval, such as month or year."
+              },
+              "current_period_end": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "ends_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "Set when the subscription has been cancelled and access ends at this time."
+              },
+              "trial_ends_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      },
+      "BillingLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Hosted billing page. Give it to the person who pays or manages billing; it works for whoever holds it until it expires."
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the link stops working. Null for billing portal links, which expire shortly after creation; create one just before use."
+          }
+        }
+      },
+      "CheckoutInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subscription"
+        ],
+        "properties": {
+          "subscription": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "price_id"
+            ],
+            "properties": {
+              "price_id": {
+                "type": "string",
+                "description": "One of the plan prices the application offers."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
