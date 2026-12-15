@@ -39,4 +39,4 @@ Every email is written in its reader's language, never the language of the reque
 
 ## SSO enforcement
 
-When an enabled SAML connection enforces a verified email domain, email-code sign-in for that domain is refused and the visitor is sent through SSO discovery. See [Enterprise identity](enterprise-identity.md).
+When an enabled SAML connection enforces a verified email domain, email-code sign-in for that domain is refused, every existing emailed-code session for it ends on its next request, and the visitor is sent through SSO discovery. See [Enterprise identity](enterprise-identity.md).

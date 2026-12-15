@@ -17,6 +17,7 @@ class SsoConnection < ApplicationRecord
   validate :idp_cert_must_parse, if: -> { idp_cert.present? }
   validate :idp_sso_url_must_be_a_web_url, if: -> { idp_sso_url.present? }
   validate :enabled_connection_needs_a_verified_domain, if: :enabled?
+  validate :must_not_lock_out_current_session
 
   scope :enabled, -> { where(enabled: true) }
   scope :for_domain, ->(domain) { joins(:sso_domains).merge(SsoDomain.verified.where(domain: domain)) }
@@ -33,6 +34,23 @@ class SsoConnection < ApplicationRecord
   def self.enforced_for_email(email)
     domain = domain_for(email)
     enabled.where(enforced: true).for_domain(domain).first if domain
+  end
+
+  # The organization that has proven this address's domain, whether or not its
+  # SSO is switched on: the DNS proof is what makes the address theirs.
+  def self.domain_owner_id(email)
+    domain = domain_for(email)
+    for_domain(domain).pick(:organization_id) if domain
+  end
+
+  # Enforcement ends every emailed-code session in its domains at once, the
+  # admin's own included. One sign-in through the IdP first means a setup
+  # mistake can't leave nobody able to switch it back off. Verifying a domain
+  # under enforcement has the same effect, so a domain about to be proven
+  # counts as asserted.
+  def locks_out?(session, verifying: nil)
+    enabled? && enforced? && session.present? && !session.sso? &&
+      (asserts_email?(session.user.email) || verifying == self.class.domain_for(session.user.email))
   end
 
   def configured?
@@ -99,6 +117,10 @@ class SsoConnection < ApplicationRecord
     errors.add(:base, :no_verified_domain) unless sso_domains.any?(&:verified?)
   end
 
+  def must_not_lock_out_current_session
+    errors.add(:enforced, :sign_in_through_sso_first) if locks_out?(Current.session)
+  end
+
   def idp_sso_url_must_be_a_web_url
     url = URI.parse(idp_sso_url)
     schemes = Rails.env.local? ? [URI::HTTP, URI::HTTPS] : [URI::HTTPS]
@@ -122,7 +144,7 @@ class SsoConnection < ApplicationRecord
   end
 
   def reactivate(membership)
-    membership.update!(deactivated_at: nil, provisioned_via: "sso")
+    membership.update!(deactivated_at: nil, role: membership.reactivation_role(default_membership_role), provisioned_via: "sso")
     membership
   end
 

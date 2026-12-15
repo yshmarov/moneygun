@@ -66,6 +66,14 @@ en:
               has_active_subscription: has an active subscription
             privacy_setting:
               requires_logo: requires logo to be discoverable for restricted and public organizations
+        sso_connection:
+          attributes:
+            base:
+              no_verified_domain: needs at least one verified domain before it can be enabled
+            enforced:
+              sign_in_through_sso_first: cannot be switched on until you have signed in through your identity provider, because it ends every email-code session in its domains, including yours
+            idp_cert:
+              not_a_certificate: must be one or more PEM-encoded X.509 certificates
     models:
       membership: Member
       organization: Organization
@@ -149,6 +157,15 @@ en:
       instruction: 'To confirm a sensitive account change, enter this code:'
       subject: "%{code} is your Moneygun confirmation code"
   membership_mailer:
+    deactivation_refused:
+      body: |
+        Your identity provider tried to remove %{name} (%{email}) from %{organization_name}. We kept their access:
+
+        %{reasons}
+
+        Fix this first. Then remove them again in your identity provider, or on the Team page:
+        %{url}
+      subject: "%{name} still has access to %{organization_name}"
     invitation:
       action: Review invitation
       body: You have been invited to join %{organization_name}.
@@ -169,6 +186,13 @@ en:
     organization_deleted:
       body: "%{organization_name} has been deleted. Your access to it has ended."
       subject: "%{organization_name} has been deleted"
+    provisioned:
+      body: |
+        %{organization_name} gave you access through its identity provider.
+
+        Sign in with your work email address, %{email}:
+        %{url}
+      subject: You have access to %{organization_name}
     request_accepted_email:
       subject: Welcome to %{organization_name}
     request_rejected_email:
@@ -437,6 +461,7 @@ en:
     sso_domains:
       verify:
         not_found: The verification TXT record was not found yet.
+        taken: Another organization has already verified this domain. If it belongs to you, contact support.
     subscriptions:
       features:
         title: Features
@@ -707,6 +732,8 @@ en:
         submit: Verify
         title: Check your email
         try_again: Cancel
+      sso_domain_of_other_organization: That address is in a domain where another organization requires single sign-on, and you are not a member of it.
+      sso_domain_required: Your organization requires single sign-on for your email domain, so you can only change to another address in that domain.
       success: Email address updated.
     identities:
       destroy:

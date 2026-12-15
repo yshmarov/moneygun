@@ -32,6 +32,7 @@ class Membership < ApplicationRecord
   validate :cannot_reactivate_redacted_user, if: :reactivating?
 
   after_create_commit :log_added
+  after_create_commit :announce_provisioning, if: -> { provisioned_via == "scim" }
   before_destroy :prevent_owner_destroy, unless: :organization_being_destroyed?
   before_destroy :log_removed, unless: :organization_being_destroyed?
   before_destroy :nullify_audit_log_actor
@@ -47,6 +48,12 @@ class Membership < ApplicationRecord
 
   def reactivate
     update(deactivated_at: nil)
+  end
+
+  # An IdP bringing someone back vouches for who they are, not for a role an
+  # admin here took away, so they return at the lower of that and a newcomer's.
+  def reactivation_role(default_role)
+    [role, default_role].min_by { %w[viewer member admin].index(it) }
   end
 
   def active?
@@ -65,6 +72,18 @@ class Membership < ApplicationRecord
     user_id == organization.owner_id
   end
 
+  # An IdP retries a refused removal on its own schedule, so the owner hears
+  # about the same refusal once a day at most. A new reason, such as the next
+  # guard after an ownership transfer, is news.
+  def deactivation_refused!
+    reasons = undeactivatable_reasons.map(&:to_s)
+    previous = AuditLog.where(subject: self, action: "membership.deactivation_refused", created_at: 1.day.ago..).order(:created_at).last
+    return if previous&.metadata&.dig("reasons") == reasons
+
+    log_event("membership.deactivation_refused", subject: self, reasons: reasons)
+    MembershipMailer.with(recipient: organization.owner, organization: organization, membership: self, reasons: reasons).deactivation_refused.deliver_later
+  end
+
   def undeactivatable_reasons
     return [:owner] if owner?
 
@@ -74,9 +93,11 @@ class Membership < ApplicationRecord
   private
 
   def log_event(action, metadata = {})
+    subject = metadata.delete(:subject)
     AuditLog.log!(
       organization: organization,
       mini_app: "organization",
+      subject: subject,
       actor: Current.membership,
       action: action,
       actor_kind: Current.audit_actor_kind,
@@ -88,6 +109,11 @@ class Membership < ApplicationRecord
         sso_connection_id: Current.sso_connection&.id
       ).compact
     )
+  end
+
+  # An IdP adds people without an invitation, so nothing else tells them.
+  def announce_provisioning
+    MembershipMailer.with(recipient: user, organization: organization).provisioned.deliver_later
   end
 
   def log_added

@@ -122,11 +122,13 @@ end
 
 ## CI/CD
 
-GitHub Actions runs on every push and pull request:
+GitHub Actions runs on every push and pull request that changes more than documentation, the website, or agent instructions (those paths are filtered out in `.github/workflows/ci.yml`; the website has its own `ci-website.yml`):
 
 - RuboCop (Ruby linting)
 - Herb (ERB linting)
 - Brakeman and dependency audits
 - Test suite
+
+A push to `main` skips the suite when the merged pull request already passed it on the same tree (`.github/scripts/already-tested`); the run still ends green so Deploy proceeds. Any failed lookup runs the full suite.
 
 All checks must pass before merging.

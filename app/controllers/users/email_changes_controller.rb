@@ -78,10 +78,26 @@ class Users::EmailChangesController < ApplicationController
   end
 
   def email_validation_error(email)
+    return t("users.email_changes.sso_domain_required") if leaves_enforced_sso_domain?(email)
+    return t("users.email_changes.sso_domain_of_other_organization") if enters_other_organizations_sso_domain?(email)
     return t("users.email_changes.email_taken") if User.exists?(email: email)
 
     test_user = User.new(email: email)
     test_user.validate
     test_user.errors.full_messages_for(:email).first
+  end
+
+  # Enforcement keys on the address, so moving it out of the IdP's domains would
+  # turn an account its organization keeps behind SSO back into a magic-link one.
+  def leaves_enforced_sso_domain?(email)
+    connection = SsoConnection.enforced_for_email(current_user.email)
+    connection.present? && !connection.asserts_email?(email)
+  end
+
+  # The session would end at the next request, and that organization's IdP
+  # admits only its own members, so the account would have no way back in.
+  def enters_other_organizations_sso_domain?(email)
+    connection = SsoConnection.enforced_for_email(email)
+    connection.present? && !current_user.memberships.active.exists?(organization: connection.organization)
   end
 end

@@ -19,6 +19,17 @@ class Sessions::SsoControllerTest < ActionDispatch::IntegrationTest
     assert_predicate cookies["saml_flow"], :present?
   end
 
+  test "the SP metadata states that assertions must be signed and requests only the attributes we read" do
+    get "/auth/saml/metadata"
+
+    metadata = Nokogiri::XML(response.body)
+    namespace = { "md" => "urn:oasis:names:tc:SAML:2.0:metadata" }
+    requested = metadata.xpath("//md:RequestedAttribute", namespace).pluck("Name")
+
+    assert_equal "true", metadata.at_xpath("//md:SPSSODescriptor", namespace)["WantAssertionsSigned"]
+    assert_equal %w[email name], requested
+  end
+
   test "the handoff policy allows only the selected identity provider" do
     create_sso_connection(
       organizations(:one),

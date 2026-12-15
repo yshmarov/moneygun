@@ -201,9 +201,9 @@ module Authentication
 
   def next_onboarding_path
     return unless user_signed_in?
-    return user_terms_agreement_path unless current_user.terms_accepted?
+    return main_app.user_terms_agreement_path unless current_user.terms_accepted?
 
-    profile_onboarding_path if current_user.onboarding_pending? && current_user[:name].blank?
+    main_app.profile_onboarding_path if current_user.onboarding_pending? && current_user[:name].blank?
   end
 
   def redirect_to_session_magic_link(magic_link)

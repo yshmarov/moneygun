@@ -6,7 +6,7 @@ class Avo::Resources::Organization < Avo::BaseResource
   }
   self.attachments = [:logo]
   self.search = {
-    query: -> { query.ransack(id_eq: params[:q], name_cont: params[:q], m: "or").result(distinct: false) },
+    query: -> { query.ransack(id_eq: q, name_i_cont: q, m: "or").result(distinct: false) },
     item: lambda {
       {
         title: [record.id, record.name].join(" ")
@@ -51,7 +51,7 @@ class Avo::Resources::Organization < Avo::BaseResource
 
   self.avatar = {
     source: lambda {
-      if view.index?
+      if view.nil? || view.index?
         ActionController::Base.helpers.asset_path("logo.png")
       else
         record.logo

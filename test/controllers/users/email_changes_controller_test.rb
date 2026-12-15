@@ -128,4 +128,33 @@ class Users::EmailChangesControllerTest < ActionDispatch::IntegrationTest
     assert MagicLink.exists?(magic_link.id)
     assert Session.exists?(other_session.id)
   end
+
+  test "a member of an enforced SSO domain cannot move their address out of it" do
+    create_sso_connection(organizations(:one), domains: [@user.email.split("@").last], enabled: true, enforced: true,
+                                               idp_entity_id: "https://idp.example/entity", idp_sso_url: "https://idp.example/sso",
+                                               idp_cert: SamlTestCertificate.pem)
+    @user.sessions.destroy_all
+    sign_in @user
+    @user.sessions.last.update!(authentication: { "method" => "sso" })
+    authenticate_sudo(@user)
+
+    assert_no_difference "MagicLink.for_email_change.count" do
+      post user_email_change_path, params: { email: "escape@elsewhere.example" }
+    end
+
+    assert_equal I18n.t("users.email_changes.sso_domain_required"), flash[:alert]
+  end
+
+  test "nobody can move into another organization's enforced SSO domain without belonging to it" do
+    create_sso_connection(organizations(:two), domains: ["acme.example"], enabled: true, enforced: true,
+                                               idp_entity_id: "https://idp.example/entity", idp_sso_url: "https://idp.example/sso",
+                                               idp_cert: SamlTestCertificate.pem)
+    authenticate_sudo(@user)
+
+    assert_no_difference "MagicLink.for_email_change.count" do
+      post user_email_change_path, params: { email: "me@acme.example" }
+    end
+
+    assert_equal I18n.t("users.email_changes.sso_domain_of_other_organization"), flash[:alert]
+  end
 end

@@ -29,7 +29,7 @@ class Sessions::SsoController < ApplicationController
   def create
     connection = SsoConnection.discoverable_for_email(params[:email_address])
     if connection
-      SamlFlowCookie.write(request, connection_id: connection.id)
+      SamlFlowCookie.write(request, connection_id: connection.id, return_to: session[:return_to_after_authenticating])
       redirect_to sso_path, status: :see_other
     else
       redirect_to new_sso_path(email_address: params[:email_address]), alert: t("sessions.sso.not_available")
@@ -41,6 +41,9 @@ class Sessions::SsoController < ApplicationController
     connection = SsoConnection.enabled.find_by(id: flow&.dig("connection_id"))
     return redirect_to(new_sso_path, alert: t("sessions.sso.failed")) unless connection
 
+    # The IdP's cross-site POST arrives without the Lax session cookie, so the
+    # page an invitee was headed to rides the flow cookie instead.
+    session[:return_to_after_authenticating] ||= flow["return_to"]
     Current.organization = connection.organization
     Current.sso_connection = connection
     Current.actor_kind = "sso"
