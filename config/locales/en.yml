@@ -640,6 +640,11 @@ en:
     terms:
       description: "%{site_name} terms of service"
       title: Terms
+  user_mailer:
+    email_changed:
+      body: The sign-in email for your Moneygun account was changed from %{previous_email} to %{new_email}. Codes and notifications now go to the new address.
+      not_you: If you did not make this change, reply to this email immediately so we can secure your account.
+      subject: Your Moneygun sign-in email was changed
   users:
     closed_account_name: Closed account
     edit:

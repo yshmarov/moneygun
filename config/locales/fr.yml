@@ -199,6 +199,11 @@ fr:
       title: Remboursements
     terms:
       title: Conditions
+  user_mailer:
+    email_changed:
+      body: L'adresse e-mail de connexion de votre compte Moneygun, %{previous_email}, a été remplacée par %{new_email}. Les codes et les notifications sont désormais envoyés à la nouvelle adresse.
+      not_you: Si vous n'êtes pas à l'origine de cette modification, répondez immédiatement à cet e-mail afin que nous puissions sécuriser votre compte.
+      subject: L'adresse e-mail de connexion à Moneygun a été modifiée
   users:
     identities:
       destroy:

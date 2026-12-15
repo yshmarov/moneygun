@@ -40,6 +40,26 @@ class Users::EmailChangesControllerTest < ActionDispatch::IntegrationTest
     assert_not Session.exists?(other_session.id)
   end
 
+  test "a confirmed change tells the previous address" do
+    previous_email = @user.email
+    magic_link = @user.send_magic_link(for: :email_change, new_email: "newemail@example.com")
+    verifier = Rails.application.message_verifier(:pending_email_change)
+    cookies[:pending_email_change_token] = encrypt_cookie_value(
+      :pending_email_change_token,
+      verifier.generate(magic_link.new_email, expires_at: magic_link.expires_at)
+    )
+
+    perform_enqueued_jobs(only: ActionMailer::MailDeliveryJob) do
+      patch user_email_change_path, params: { code: magic_link.code }
+    end
+
+    notice = ActionMailer::Base.deliveries.find { |mail| mail.to == [previous_email] }
+
+    assert notice, "the previous address should be told about the change"
+    assert_equal I18n.t("user_mailer.email_changed.subject"), notice.subject
+    assert_includes notice.text_part.body.decoded, "newemail@example.com"
+  end
+
   test "sign-in code cannot confirm an email change" do
     sign_in_link = @user.magic_links.create!(purpose: :sign_in)
     email_change_link = @user.send_magic_link(for: :email_change, new_email: "newemail@example.com")
@@ -49,7 +69,9 @@ class Users::EmailChangesControllerTest < ActionDispatch::IntegrationTest
       verifier.generate(email_change_link.new_email, expires_at: email_change_link.expires_at)
     )
 
-    patch user_email_change_path, params: { code: sign_in_link.code }
+    assert_no_enqueued_emails do
+      patch user_email_change_path, params: { code: sign_in_link.code }
+    end
 
     assert_redirected_to user_email_change_path
     assert MagicLink.exists?(sign_in_link.id)

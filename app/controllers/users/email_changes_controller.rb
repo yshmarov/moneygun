@@ -50,6 +50,8 @@ class Users::EmailChangesController < ApplicationController
     AuditLog.log_for_memberships!(current_user.memberships,
                                   action: "user.email_changed",
                                   metadata: { changes: { email: [previous_email, current_user.email] } })
+    # The old inbox is the owner's only alarm if a hijacked session moved the account away.
+    UserMailer.email_changed(current_user, previous_email).deliver_later
     redirect_to user_path, notice: t("users.email_changes.success")
   end
 
