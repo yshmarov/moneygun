@@ -40,8 +40,8 @@ Add your API keys:
 
 ```yaml
 stripe:
-  publishable_key: pk_test_...
-  secret_key: sk_test_...
+  public_key: pk_test_...
+  private_key: sk_test_...
   signing_secret:
     - whsec_...
 ```
@@ -78,8 +78,11 @@ Authentication requires working email delivery in production. Development shows 
 # Run migrations
 rails db:migrate
 
-# Seed sample data (creates Stripe products)
+# Seed sample data
 rails db:seed
+
+# Create the plans in Stripe (test mode)
+rails stripe:setup
 
 # Reset database
 rails db:reset

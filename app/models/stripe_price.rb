@@ -31,6 +31,16 @@ class StripePrice
   end
 
   class << self
+    # The plans on offer, keyed by Stripe lookup key. Amounts in Stripe follow
+    # these settings through `bin/rails stripe:setup`.
+    def plans
+      Rails.application.config_for(:settings).fetch(:plans, {}).transform_keys(&:to_s)
+    end
+
+    def collect_tax?
+      Rails.application.config_for(:settings)[:collect_tax] == true
+    end
+
     # Ask Pay, not the credentials: Pay charges with its own lookup (an
     # environment override, then the environment's block, then the top level),
     # so a separate read can report a key that Pay will not use.
@@ -38,8 +48,12 @@ class StripePrice
       Pay::Stripe.private_key.present?
     end
 
+    # An outage is not cached, so plans return as soon as Stripe does.
     def all
       Rails.cache.fetch(CACHE_KEY, expires_in: CACHE_EXPIRY) { fetch_all }
+    rescue Stripe::StripeError => e
+      Rails.logger.error("Failed to fetch Stripe prices: #{e.message}")
+      []
     end
 
     # Returns a price only if it is one of the offered, active plans. Use this
@@ -69,11 +83,15 @@ class StripePrice
     def fetch_all
       return [] unless configured?
 
-      price_ids = configured_price_ids
-      return [] if price_ids.empty?
+      keys = plans.keys
+      return [] if keys.empty?
 
-      # An archived price still resolves, but must not be offered for new checkouts.
-      prices = price_ids.filter_map { |id| fetch_one(id) }.select(&:active)
+      # Archived prices must not be offered for new checkouts.
+      found = Stripe::Price.list(lookup_keys: keys, active: true, limit: 100).data
+      missing = keys - found.map(&:lookup_key)
+      Rails.logger.warn("No active Stripe price for #{missing.to_sentence}. Run bin/rails stripe:setup.") if missing.any?
+
+      prices = found.map { from_stripe(it) }
       prices.sort_by { |p| [p.interval == "year" ? 0 : 1, p.unit_amount] }
     end
 
@@ -97,10 +115,6 @@ class StripePrice
         active: stripe_price.active,
         nickname: stripe_price.nickname
       )
-    end
-
-    def configured_price_ids
-      Rails.application.config_for(:settings)[:plan_price_ids] || []
     end
   end
 end

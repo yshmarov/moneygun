@@ -3,6 +3,7 @@
 class User < ApplicationRecord
   class PlatformAdminGranted < StandardError; end
 
+  include AgreementSubject
   include User::Authentication
   include User::Banning
   include User::MarketingConsent
@@ -79,7 +80,7 @@ class User < ApplicationRecord
   # A deleted organization waiting out its retention still names its owner, so
   # the account stays (redacted) until the purge destroys the organization.
   def retained_footprint?
-    owned_organizations.exists? || audit_footprint? || memberships.joins(:projects).exists?
+    owned_organizations.exists? || audit_footprint? || memberships.joins(:project_management_projects).exists?
   end
 
   def undeletable_reasons

@@ -35,6 +35,8 @@ module Moneygun
     config.active_record.encryption.extend_queries = true
     config.active_support.message_serializer = :json
     config.middleware.delete Rack::Runtime
+    # ErrorStore (config/initializers/solid_errors.rb) replaces the gem's own subscriber.
+    config.solid_errors.enabled = false
 
     config.to_prepare do
       Noticed::Notification.include Noticed::NotificationExtensions

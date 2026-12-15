@@ -5,7 +5,7 @@ require "test_helper"
 class AdministrationApiTest < ActionDispatch::IntegrationTest
   setup do
     @organization = organizations(:one)
-    @project = projects(:one)
+    @project = project_management_projects(:one)
     @token = @organization.access_tokens.create!(name: "Admin automation", scopes: %w[audit_log:read members:read members:write organizations:write])
     @headers = { "Authorization" => "Bearer #{@token.token}" }
   end

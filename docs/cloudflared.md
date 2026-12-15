@@ -67,6 +67,6 @@ cloudflared tunnel delete mytunnel
 
 2. Copy the generated URL and configure it in Stripe Dashboard:
    - Go to Developers → Webhooks → Add endpoint
-   - Enter: `https://your-tunnel-url.trycloudflare.com/webhooks/stripe`
+   - Enter: `https://your-tunnel-url.trycloudflare.com/pay/webhooks/stripe`
 
 3. Test webhook delivery from the Stripe Dashboard

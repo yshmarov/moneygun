@@ -86,6 +86,7 @@ env:
     - AWS_ACCESS_KEY_ID
     - AWS_SECRET_ACCESS_KEY
     - APPSIGNAL_PUSH_API_KEY
+    - UPTIME_MONITOR_TOKEN
   clear:
     HOST: <%= ENV.fetch("APP_HOST", "app.example.com") %>
     APP_REVISION: <%= `git rev-parse HEAD`.strip %>

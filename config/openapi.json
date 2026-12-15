@@ -63,7 +63,7 @@
                     {
                       "id": "gHiJkl",
                       "name": "Example organization",
-                      "projects_url": "https://app.example.com/organizations/gHiJkl/projects.json",
+                      "projects_url": "https://app.example.com/organizations/gHiJkl/project_management/projects.json",
                       "members_url": "https://app.example.com/organizations/gHiJkl/members.json",
                       "invitations_url": "https://app.example.com/organizations/gHiJkl/invitations.json",
                       "audit_trail_url": "https://app.example.com/organizations/gHiJkl/audit_logs.json",
@@ -220,7 +220,7 @@
                   "id": "gHiJkl",
                   "name": "Example organization",
                   "membership_id": "nOpQrs",
-                  "projects_url": "https://app.example.com/organizations/gHiJkl/projects.json",
+                  "projects_url": "https://app.example.com/organizations/gHiJkl/project_management/projects.json",
                   "members_url": "https://app.example.com/organizations/gHiJkl/members.json",
                   "invitations_url": "https://app.example.com/organizations/gHiJkl/invitations.json",
                   "audit_trail_url": "https://app.example.com/organizations/gHiJkl/audit_logs.json",
@@ -513,7 +513,7 @@
         }
       }
     },
-    "/organizations/{organization_id}/projects.json": {
+    "/organizations/{organization_id}/project_management/projects.json": {
       "get": {
         "operationId": "listProjects",
         "summary": "List projects",
@@ -565,8 +565,8 @@
                       "tags": ["site", "launch"],
                       "created_at": "2026-11-01T09:00:00Z",
                       "updated_at": "2026-11-09T16:42:00Z",
-                      "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
-                      "web_url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu"
+                      "url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu.json",
+                      "web_url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu"
                     }
                   ],
                   "next_cursor": null
@@ -678,7 +678,7 @@
       "post": {
         "operationId": "createProject",
         "summary": "Create a project",
-        "description": "Create a project in the organization. Personal tokens only, because a project belongs to the membership that created it. The user must be allowed to create projects.",
+        "description": "Create a project in the organization. A personal token also needs its user to be allowed to create projects. A project created with an organization token has no creator; the audit trail names the token.",
         "security": [
           {
             "personalToken": ["projects:write"]
@@ -735,8 +735,8 @@
                   "tags": ["site", "launch"],
                   "created_at": "2026-11-01T09:00:00Z",
                   "updated_at": "2026-11-09T16:42:00Z",
-                  "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
-                  "web_url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu"
+                  "url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu.json",
+                  "web_url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu"
                 }
               }
             }
@@ -866,7 +866,7 @@
         }
       }
     },
-    "/organizations/{organization_id}/projects/{id}.json": {
+    "/organizations/{organization_id}/project_management/projects/{id}.json": {
       "get": {
         "operationId": "getProject",
         "summary": "Get a project",
@@ -913,8 +913,8 @@
                   "tags": ["site", "launch"],
                   "created_at": "2026-11-01T09:00:00Z",
                   "updated_at": "2026-11-09T16:42:00Z",
-                  "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
-                  "web_url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu"
+                  "url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu.json",
+                  "web_url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu"
                 }
               }
             },
@@ -1078,8 +1078,8 @@
                   "tags": ["site", "launch"],
                   "created_at": "2026-11-01T09:00:00Z",
                   "updated_at": "2026-11-09T16:42:00Z",
-                  "url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu.json",
-                  "web_url": "https://app.example.com/organizations/gHiJkl/projects/pQrStu"
+                  "url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu.json",
+                  "web_url": "https://app.example.com/organizations/gHiJkl/project_management/projects/pQrStu"
                 }
               }
             }
@@ -2113,7 +2113,7 @@
                   "data": [
                     {
                       "id": "aBcDeF",
-                      "action": "project.updated",
+                      "action": "project_management.project.updated",
                       "actor": {
                         "kind": "member",
                         "name": "Anna Novak",
@@ -4592,7 +4592,7 @@
       "personalToken": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Personal token, prefixed mg_pat_. It belongs to a user and acts with that user's current role in every organization they belong to, so some operations also need a role. Only personal tokens can create organizations, write projects and answer the user's own invitations. Send it as a bearer token. It expires after 90 days and carries fixed scopes chosen at issuance; each operation lists the scope it requires."
+        "description": "Personal token, prefixed mg_pat_. It belongs to a user and acts with that user's current role in every organization they belong to, so some operations also need a role. Only personal tokens can create organizations and answer the user's own invitations. Send it as a bearer token. It expires after 90 days and carries fixed scopes chosen at issuance; each operation lists the scope it requires."
       },
       "organizationToken": {
         "type": "http",
@@ -5301,7 +5301,7 @@
           },
           "action": {
             "type": "string",
-            "description": "Stable action name, such as project.updated or invitation.created."
+            "description": "Stable action name, such as project_management.project.updated or invitation.created."
           },
           "actor": {
             "type": "object",

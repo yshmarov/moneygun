@@ -10,11 +10,11 @@ class Integrations::DeliveryJobTest < ActiveJob::TestCase
     assert_includes Appsignal.config[:ignore_namespaces], "integration_delivery"
   end
 
-  test "errors during delivery carry the private namespace in their context" do
+  test "errors during delivery carry the namespace the error store skips" do
     namespace = nil
     WebhookDelivery.expects(:find_by).with { namespace = ActiveSupport::ExecutionContext.to_h[:namespace] }.returns(nil)
     Integrations::DeliveryJob.perform_now(-1)
 
-    assert_equal "integration_delivery", namespace
+    assert_includes ErrorStore::PRIVATE_NAMESPACES, namespace
   end
 end

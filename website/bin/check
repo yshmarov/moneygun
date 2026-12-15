@@ -13,6 +13,7 @@ done
 
 grep -Eq '<main id=main>' public/index.html
 grep -Eq 'href=https?://[^ >]+/session/new' public/index.html
+grep -Eq '<script [^>]*data-app-url=https?://' public/index.html
 grep -Fq 'https://github.com/yshmarov/moneygun' public/index.html
 
 echo "Website build checks passed"

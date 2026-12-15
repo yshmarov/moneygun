@@ -14,7 +14,7 @@ Appsignal.configure do |config|
   config.send_session_data = false
   # Probes call this every few seconds; each call would cost a request against
   # the plan's quota and say nothing.
-  config.ignore_actions << "Rails::HealthController#show"
+  config.ignore_actions << "Rails::HealthController#show" << "HealthChecksController#show"
 
   # Webhook receiver URLs can carry credentials: keep delivery jobs out of AppSignal.
   config.ignore_namespaces << "integration_delivery"

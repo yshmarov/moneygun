@@ -23,20 +23,8 @@ fr:
       organization/access_token:
         name: Nom
         scopes: Autorisations
-      project:
-        attachments: Pièces jointes
-        budget: Budget
-        category: Catégorie
-        description: Description
-        document: Document
-        due_date: Date d'échéance
-        is_active: Actif
-        name: Nom
-        priority: Priorité
-        scheduled_at: Planifié le
-        start_date: Date de début
-        status: Statut
-        tags: Étiquettes
+      user:
+        campaign_attribution: Campagne
       user/access_token:
         name: Nom
         scopes: Autorisations
@@ -57,7 +45,6 @@ fr:
     models:
       membership: Membre
       organization: Organisation
-      project: Projet
   connected_apps:
     address: 'Adresse : %{hosts}'
     connect: Pour connecter un assistant IA, ajoutez cette adresse dans l’assistant comme connecteur personnalisé (serveur MCP distant).
@@ -337,13 +324,6 @@ fr:
         success: Utilisateur mis à jour
     new:
       title: Nouvelle organisation
-    projects:
-      create:
-        success: Projet créé
-      destroy:
-        success: Projet détruit
-      update:
-        success: Projet mis à jour
     scim_connections:
       show:
         base_url: URL de base
@@ -405,6 +385,7 @@ fr:
       pricing:
         cancel_security: "🛡️ Annulez à tout moment. Sécurisé par Stripe."
         current_plan: Plan actuel
+        excluding_tax: Prix hors taxes. Vous pouvez ajouter votre numéro de TVA lors du paiement.
         save_yearly: Meilleure valeur
         subscribe: Commencer
         title: Tarification
@@ -493,6 +474,13 @@ fr:
     past_due_banner:
       description: Vous gardez votre accès pendant que nous réessayons le paiement. Mettez à jour votre moyen de paiement pour ne pas le perdre.
       title: Votre dernier paiement a échoué
+    terms_update_banner:
+      cta: Consulter et accepter
+      organization_member: Le propriétaire de cette organisation doit accepter la nouvelle version. Votre travail n'est pas affecté.
+      organization_owner: En tant que propriétaire, consultez et acceptez la nouvelle version pour cette organisation. D'ici là, la version que vous avez acceptée auparavant reste applicable.
+      organization_title: Accord de traitement des données mis à jour
+      title: Conditions d'utilisation mises à jour
+      user: Consultez et acceptez la nouvelle version pour votre compte. D'ici là, la version que vous avez acceptée auparavant reste applicable.
   static:
     index:
       title: Bienvenue dans l'application !
@@ -513,6 +501,10 @@ fr:
       body: L'authentification à deux facteurs a été désactivée pour votre compte Moneygun. La connexion ne demande plus de code de votre application d'authentification.
       not_you: Si vous n'êtes pas à l'origine de cette modification, répondez immédiatement à cet e-mail afin que nous puissions sécuriser votre compte.
       subject: L'authentification à deux facteurs a été désactivée pour votre compte Moneygun
+    welcome:
+      body: Vous avez créé un compte Moneygun avec l'adresse %{email}. Créez maintenant votre organisation et invitez les personnes avec qui vous travaillez.
+      open_app: Ouvrir Moneygun
+      subject: Votre compte Moneygun est prêt
   users:
     connected_apps:
       index:
