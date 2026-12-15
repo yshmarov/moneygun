@@ -37,6 +37,7 @@ module User::Redaction
         email: "redacted-#{id}@#{REDACTED_EMAIL_DOMAIN}",
         locale: nil,
         metadata: {},
+        campaign_attribution: {},
         marketing_consent: false,
         redacted_at: Time.current
       )

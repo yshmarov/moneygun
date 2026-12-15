@@ -23,6 +23,8 @@ fr:
       organization/access_token:
         name: Nom
         scopes: Autorisations
+      user:
+        campaign_attribution: Campagne
       user/access_token:
         name: Nom
         scopes: Autorisations
@@ -491,6 +493,10 @@ fr:
       body: L'authentification à deux facteurs a été désactivée pour votre compte Moneygun. La connexion ne demande plus de code de votre application d'authentification.
       not_you: Si vous n'êtes pas à l'origine de cette modification, répondez immédiatement à cet e-mail afin que nous puissions sécuriser votre compte.
       subject: L'authentification à deux facteurs a été désactivée pour votre compte Moneygun
+    welcome:
+      body: Vous avez créé un compte Moneygun avec l'adresse %{email}. Créez maintenant votre organisation et invitez les personnes avec qui vous travaillez.
+      open_app: Ouvrir Moneygun
+      subject: Votre compte Moneygun est prêt
   users:
     connected_apps:
       index:

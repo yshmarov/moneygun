@@ -35,6 +35,8 @@ en:
       organization/access_token:
         name: Name
         scopes: Permissions
+      user:
+        campaign_attribution: Campaign
       user/access_token:
         name: Name
         scopes: Permissions
@@ -820,6 +822,10 @@ en:
       body: Two-factor authentication was turned off for your Moneygun account. Signing in no longer asks for a code from your authenticator app.
       not_you: If you did not make this change, reply to this email immediately so we can secure your account.
       subject: Two-factor authentication was turned off for your Moneygun account
+    welcome:
+      body: You created a Moneygun account with %{email}. Next, create your organization and invite the people you work with.
+      open_app: Open Moneygun
+      subject: Your Moneygun account is ready
   users:
     closed_account_name: Closed account
     connected_apps:

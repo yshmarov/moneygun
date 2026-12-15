@@ -14,12 +14,13 @@ class SessionsController < ApplicationController
   # the visitor back to a fresh form with their email prefilled instead of failing.
   rescue_from ActionController::InvalidAuthenticityToken do
     session[:prefill_email_address] = params[:email_address].to_s.strip.presence
-    redirect_to new_session_path, alert: t("shared.errors.session_expired")
+    redirect_to new_session_path(CampaignAttribution.from(params)), alert: t("shared.errors.session_expired")
   end
 
   layout "centered"
 
   def new
+    @campaign_attribution = CampaignAttribution.from(params)
     @prefill_email_address = params[:email_address].presence || session.delete(:prefill_email_address) || cookies.encrypted[:remembered_email]
   end
 
@@ -68,7 +69,7 @@ class SessionsController < ApplicationController
   end
 
   def sign_up_with_magic_link
-    user = User.new(email: email_address)
+    user = User.new(email: email_address, campaign_attribution: CampaignAttribution.from(params))
 
     if user.save
       redirect_to_session_magic_link user.send_magic_link(for: :sign_up)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -957,6 +957,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140000) do
     t.datetime "onboarding_completed_at"
     t.datetime "redacted_at"
     t.datetime "terms_accepted_at"
+    t.jsonb "campaign_attribution", default: {}, null: false
     t.index "lower((email)::text)", name: "index_users_on_lower_email", unique: true
     t.index ["banned_at"], name: "index_users_on_banned_at", where: "(banned_at IS NOT NULL)"
     t.index ["email"], name: "index_users_on_email", unique: true

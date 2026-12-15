@@ -14,6 +14,8 @@
     <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
     {{ $styles := resources.Get "css/main.css" | minify | fingerprint }}
     <link rel="stylesheet" href="{{ $styles.RelPermalink }}" integrity="{{ $styles.Data.Integrity }}">
+    {{ $campaign := resources.Get "js/campaign.js" | minify | fingerprint }}
+    <script defer src="{{ $campaign.RelPermalink }}" integrity="{{ $campaign.Data.Integrity }}" data-app-url="{{ site.Params.app_url }}"></script>
     <title>{{ .Title }}</title>
   </head>
   <body>
