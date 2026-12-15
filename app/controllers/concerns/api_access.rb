@@ -37,14 +37,15 @@ module ApiAccess
 
   def authenticate_api_request
     definition = api_actions[action_name]
-    return unless request.authorization.present? || (definition && request.format.json?)
+    return unless request.authorization.present? || assistant_connection || (definition && request.format.json?)
 
     no_store
     # The CSP nonce starts a session on every response, and a token request must not get its cookie.
     request.session_options[:skip] = true
     return api_error("temporarily_unavailable", :service_unavailable) if Integrations.paused?
     return api_error("not_found", :not_found) unless definition && request.format.symbol.in?(definition[:formats]) && request.request_method.in?(definition[:methods])
-    return api_error("rate_limited", :too_many_requests) unless api_rate_limit("ip:#{anonymous_ip}", 120)
+    # /mcp limits the caller's address before it runs a tool.
+    return api_error("rate_limited", :too_many_requests) unless assistant_connection || api_rate_limit("ip:#{anonymous_ip}", 120)
 
     access_token = identify_access_token
     if access_token.nil? || (refusal_code = access_token.refusal_code)
@@ -65,8 +66,17 @@ module ApiAccess
 
   # Where a new kind of credential plugs in: return something that answers like an ApiCredential.
   def identify_access_token
+    return assistant_connection if assistant_connection
+
     token = request.authorization.to_s.match(/\ABearer ([^\s]+)\z/i)&.captures&.first
     [User::AccessToken, Organization::AccessToken].find { token.to_s.start_with?(it::PREFIX) }&.identify(token)
+  end
+
+  # The connection /mcp authenticated before running a tool as this request. It
+  # arrives in the Rack env, where no client header can put it. An OAuth access
+  # token sent here directly is bound to /mcp and stays refused.
+  def assistant_connection
+    request.env[Mcp::ApiCall::CONNECTION].then { it if it.is_a?(Oauth::Connection) }
   end
 
   def api_realm
@@ -131,11 +141,11 @@ module ApiAccess
     end
   end
 
-  # Hooks for credentials that must not repeat a side effect they cannot see (an
-  # assistant reconciles an uncertain write instead). Personal and organization
-  # tokens may safely retry.
-  def reclaim_abandoned_idempotency_keys? = true
-  def release_idempotency_key_after_failure? = true
+  # Hooks for credentials that must not repeat a side effect they cannot see: an
+  # assistant reconciles an uncertain write instead of repeating it. Personal and
+  # organization tokens may safely retry.
+  def reclaim_abandoned_idempotency_keys? = !Current.assistant_connection?
+  def release_idempotency_key_after_failure? = !Current.assistant_connection?
 
   def api_validation_failed(record)
     api_invalid_fields(*record.errors.attribute_names.map(&:to_s))

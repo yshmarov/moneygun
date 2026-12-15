@@ -5310,7 +5310,7 @@
             "properties": {
               "kind": {
                 "type": "string",
-                "enum": ["member", "system", "scim", "sso", "api", "admin"],
+                "enum": ["member", "system", "scim", "sso", "api", "admin", "mcp"],
                 "description": "Who acted. Further kinds can be added, so treat unknown values as other."
               },
               "name": {

@@ -11,7 +11,7 @@ class IdentitiesController < ApplicationController
     raise Integrations::InvalidRequest unless request.query_parameters.except("cursor", "limit", "format").empty?
 
     organizations = reachable_organizations
-    return api_error("not_found", :not_found) if organizations.empty?
+    return api_error("not_found", :not_found) if organizations.empty? && !Current.access_token.try(:awaiting_first_organization?)
 
     collection = Integrations::Collection.new(Organization.where(id: organizations.map(&:id)), params, context: "identity:#{Current.access_token.reference}")
     organizations = collection.records
@@ -19,7 +19,7 @@ class IdentitiesController < ApplicationController
     audit_metadata_read(organizations)
     token = Current.access_token
     # record_activity writes last_used_at with update_all, so the loaded value is still the previous use.
-    render json: { type: token.credential_type, name: token.name, last_four: token.token_last_four, scopes: token.scopes,
+    render json: { type: token.credential_type, **credential_label(token), scopes: token.scopes,
                    expires_at: token.expires_at.utc.iso8601, last_used_at: token.last_used_at&.utc&.iso8601,
                    organizations: organizations.map { { id: it.to_param, name: it.name, **api_organization_links(it) } }, next_cursor: collection.next_cursor }
   end
@@ -32,6 +32,17 @@ class IdentitiesController < ApplicationController
       return Organization.where(id: Current.organization.id).select { Integrations.enabled?(it) }
     end
 
-    current_user.active_organizations.select { Integrations.enabled?(it) }
+    organizations = current_user.active_organizations
+    return organizations.select { Integrations.enabled?(it) } unless Current.assistant_connection?
+
+    # A connection reaches only the organizations ticked at consent, not every one its person belongs to.
+    organizations.where(id: Current.access_token.connection_organizations.select(:organization_id)).select { Mcp.enabled?(it) }
+  end
+
+  # A connection has no name or token of its own to show: it is known by its app.
+  def credential_label(token)
+    return { name: token.application.name, last_four: nil } if Current.assistant_connection?
+
+    { name: token.name, last_four: token.token_last_four }
   end
 end
