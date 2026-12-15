@@ -711,6 +711,7 @@ en:
         decline: Decline invitation
         subtitle: You have been invited to join
         title: Invitation
+        unavailable: This invitation is no longer available.
     notifications:
       index:
         title: Notifications

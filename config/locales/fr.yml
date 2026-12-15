@@ -227,6 +227,9 @@ fr:
         no_accounts_connected: Vous n'avez pas encore connecté de comptes OAuth.
         title: Comptes connectés
         your_identities: Comptes connectés
+    invitations:
+      show:
+        unavailable: Cette invitation n'est plus disponible.
     notifications:
       index:
         title: Notifications
