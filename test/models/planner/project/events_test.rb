@@ -2,22 +2,22 @@
 
 require "test_helper"
 
-class ProjectIntegrationsTest < ActiveSupport::TestCase
+class Planner::Project::EventsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
   setup do
     @organization = organizations(:one)
     @endpoint = @organization.webhook_endpoints.create!(name: "Receiver", url: "https://receiver.example/events", events: WebhookEndpoint::EVENTS)
-    @project = projects(:one)
+    @project = planner_projects(:one)
   end
 
   test "creating a project records project.created with a snapshot that needs no host" do
-    Rails.application.routes.url_helpers.expects(:organization_project_url).never
-    project = @organization.projects.create!(name: "Launch", membership: memberships(:one), tags: %w[a b], due_date: Date.new(2027, 1, 29))
+    Rails.application.routes.url_helpers.expects(:organization_planner_project_url).never
+    project = @organization.planner_projects.create!(name: "Launch", membership: memberships(:one), tags: %w[a b], due_date: Date.new(2027, 1, 29))
     event = @organization.integration_events.sole
 
     assert_equal "project.created", event.event_type
-    assert_equal Integrations::ProjectRepresentation.snapshot(project).deep_stringify_keys, event.data
+    assert_equal Planner::ProjectRepresentation.snapshot(project).deep_stringify_keys, event.data
     assert_equal project.to_param, event.data["id"]
     assert_not_includes event.data.keys, "url"
     assert_not_includes event.data.keys, "web_url"
@@ -25,12 +25,12 @@ class ProjectIntegrationsTest < ActiveSupport::TestCase
 
   test "an event is persisted in the project's transaction and queued after commit" do
     assert_enqueued_with job: Integrations::DispatchJob do
-      @organization.projects.create!(name: "Queued", membership: memberships(:one))
+      @organization.planner_projects.create!(name: "Queued", membership: memberships(:one))
     end
     assert_no_difference "IntegrationEvent.count" do
       assert_no_enqueued_jobs only: Integrations::DispatchJob do
-        Project.transaction do
-          @organization.projects.create!(name: "Rolled back", membership: memberships(:one))
+        Planner::Project.transaction do
+          @organization.planner_projects.create!(name: "Rolled back", membership: memberships(:one))
           raise ActiveRecord::Rollback
         end
       end
@@ -71,20 +71,20 @@ class ProjectIntegrationsTest < ActiveSupport::TestCase
   end
 
   test "every field of the snapshot is watched for changes" do
-    reported = Integrations::ProjectRepresentation.snapshot(@project).keys.map(&:to_s)
+    reported = Planner::ProjectRepresentation.snapshot(@project).keys.map(&:to_s)
     bookkeeping = %w[id organization_id created_at updated_at]
 
-    assert_equal reported.sort, (ProjectIntegrations::SNAPSHOT_ATTRIBUTES + bookkeeping).sort
+    assert_equal reported.sort, (Planner::Project::Events::SNAPSHOT_ATTRIBUTES + bookkeeping).sort
   end
 
   test "deleting a project records project.deleted, which outlives the project" do
-    snapshot = Integrations::ProjectRepresentation.snapshot(@project).deep_stringify_keys
+    snapshot = Planner::ProjectRepresentation.snapshot(@project).deep_stringify_keys
     @project.destroy!
     event = @organization.integration_events.sole
 
     assert_equal "project.deleted", event.event_type
     assert_equal snapshot, event.data
-    assert_not Project.exists?(@project.id)
+    assert_not Planner::Project.exists?(@project.id)
     assert_difference -> { event.webhook_deliveries.count }, 1 do
       event.dispatch!
     end
@@ -121,7 +121,7 @@ class ProjectIntegrationsTest < ActiveSupport::TestCase
     organization = organizations(:three)
     membership = organization.memberships.first || organization.memberships.create!(user: users(:three), role: "admin")
     endpoint = organization.webhook_endpoints.create!(name: "Receiver", url: "https://receiver.example/events", events: WebhookEndpoint::EVENTS)
-    organization.projects.create!(name: "Doomed", membership:)
+    organization.planner_projects.create!(name: "Doomed", membership:)
     event = organization.integration_events.create!(event_type: "webhook.test", data: {}, dispatched_at: Time.current)
     event.webhook_deliveries.create!(webhook_endpoint: endpoint, generation: 1, next_attempt_at: Time.current)
     clear_enqueued_jobs
@@ -140,7 +140,7 @@ class ProjectIntegrationsTest < ActiveSupport::TestCase
     organization = organizations(:three)
     membership = organization.memberships.first || organization.memberships.create!(user: users(:three), role: "admin")
     organization.webhook_endpoints.create!(name: "Receiver", url: "https://receiver.example/events", events: WebhookEndpoint::EVENTS)
-    organization.projects.create!(name: "Doomed", membership:)
+    organization.planner_projects.create!(name: "Doomed", membership:)
     clear_enqueued_jobs
 
     assert_no_enqueued_jobs only: Integrations::DispatchJob do
@@ -157,7 +157,7 @@ class ProjectIntegrationsTest < ActiveSupport::TestCase
 
   test "a project no member created is reported like any other, with no current user or request" do
     Current.reset
-    project = @organization.projects.create!(name: "Imported")
+    project = @organization.planner_projects.create!(name: "Imported")
     project.update!(status: "completed")
     project.destroy!
 

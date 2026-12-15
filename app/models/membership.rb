@@ -2,6 +2,7 @@
 
 class Membership < ApplicationRecord
   include Membership::ScimProvisionable
+  include Membership::Planner
 
   DEACTIVATION_ERRORS = {
     owner: "cannot_deactivate_owner",
@@ -14,7 +15,6 @@ class Membership < ApplicationRecord
   # would carry them into another tenant or person.
   attr_readonly :organization_id, :user_id
 
-  has_many :projects, dependent: :restrict_with_error
   has_many :data_exports, dependent: :destroy
 
   enum :role, %w[member admin viewer].index_by(&:itself)

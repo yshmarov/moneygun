@@ -82,7 +82,7 @@ Quick setup links with pre-filled events:
 Protect routes that require an active subscription:
 
 ```ruby
-class Organizations::ProjectsController < Organizations::BaseController
+class Organizations::Planner::ProjectsController < Organizations::Planner::BaseController
   before_action :require_subscription
 
   # ...

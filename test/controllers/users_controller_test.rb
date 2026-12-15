@@ -30,13 +30,13 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
   test "update cannot attach a blob merely by knowing its signed id" do
     foreign_blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("private"), filename: "private.txt")
-    projects(:one).document.attach(foreign_blob)
+    planner_projects(:one).document.attach(foreign_blob)
     sign_in @user
 
     patch user_url, params: { user: { avatar: foreign_blob.signed_id } }
 
     assert_not @user.reload.avatar.attached?
-    assert_equal [projects(:one)], foreign_blob.attachments.map(&:record)
+    assert_equal [planner_projects(:one)], foreign_blob.attachments.map(&:record)
   end
 
   test "destroy deletes an account without retained history" do

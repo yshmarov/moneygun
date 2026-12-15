@@ -49,6 +49,30 @@ class ConventionsTest < ActiveSupport::TestCase
     assert_empty untested, "Add test/controllers/<path>_test.rb for each controller."
   end
 
+  # Where a mini-app meets the rest of the application. docs/mini-app-pattern.md
+  # explains each, and removing the module means visiting exactly these.
+  PLANNER_TOUCHPOINTS = %w[
+    app/controllers/concerns/api_access.rb
+    app/helpers/organizations_helper.rb
+    app/jobs/data_export/generate_job.rb
+    app/models/audit_log.rb
+    app/models/integrations/audit_log_representation.rb
+    app/models/membership.rb
+    app/models/organization.rb
+    app/models/user.rb
+    app/views/shared/_sidebar_links.html.erb
+    config/routes/organizations.rb
+  ].freeze
+
+  test "only the listed files outside the planner module mention it" do
+    mentions = Rails.root.glob("{app,lib,config/routes,config/initializers}/**/*.{rb,erb,js}").filter_map do |file|
+      path = file.relative_path_from(Rails.root).to_s
+      path if path.exclude?("/planner") && file.read.match?(/planner/i)
+    end
+
+    assert_equal PLANNER_TOUCHPOINTS, mentions.sort, "A mini-app stays removable when the rest of the application does not call into it. See docs/mini-app-pattern.md."
+  end
+
   test "enums are string-backed" do
     Rails.application.eager_load!
     integer_backed = ApplicationRecord.descendants.flat_map do |model|

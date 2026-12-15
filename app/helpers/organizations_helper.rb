@@ -59,7 +59,7 @@ module OrganizationsHelper
       { key: :organization, label: t("organizations.show.title"), path: organization_path(Current.organization), icon: "svg/home.svg" },
       { key: :dashboard, label: t("organizations.dashboard.index.title"), path: organization_dashboard_path(Current.organization), icon: "svg/chart-bar.svg" },
       { key: :paywalled_page, label: t("organizations.dashboard.paywalled_page.title"), path: organization_paywalled_page_path(Current.organization), icon: "svg/lock-closed.svg", condition: Rails.application.credentials.dig(:stripe, :private_key).present? },
-      { key: :projects, label: I18n.t("organizations.projects.index.title"), path: organization_projects_path(Current.organization), icon: "svg/question-mark-circle.svg", condition: policy(Project).index? },
+      { key: :projects, label: I18n.t("organizations.planner.projects.index.title"), path: organization_planner_projects_path(Current.organization), icon: "svg/question-mark-circle.svg", condition: Current.organization.planner_enabled? && policy(Planner::Project).index? },
       { key: :members, label: t("organizations.memberships.index.title"), path: organization_memberships_path(Current.organization), icon: "svg/user-group.svg", badge_count: pending_requests_count },
       { key: :settings, label: t("organizations.edit.title"), path: edit_organization_path(Current.organization), icon: "svg/cog-6-tooth.svg", condition: Current.membership&.admin? },
       { key: :billing, label: t("organizations.subscriptions.index.title"), path: organization_subscriptions_path(Current.organization), icon: subscription_status_label(Current.organization), condition: Current.membership&.admin? && Rails.application.credentials.dig(:stripe, :private_key).present? }
@@ -70,7 +70,7 @@ module OrganizationsHelper
     return :organization if is_active_link?(organization_path(Current.organization), :exact)
     return :dashboard if is_active_link?(organization_dashboard_path(Current.organization), :exact)
     return :paywalled_page if is_active_link?(organization_paywalled_page_path(Current.organization), :exact)
-    return :projects if is_active_link?(organization_projects_path(Current.organization), :inclusive)
+    return :projects if is_active_link?(organization_planner_projects_path(Current.organization), :inclusive)
     return :members if is_active_link?(organization_memberships_path(Current.organization), :inclusive) ||
                        is_active_link?(organization_invitations_path(Current.organization), :inclusive) ||
                        is_active_link?(organization_received_join_requests_path(Current.organization), :inclusive)

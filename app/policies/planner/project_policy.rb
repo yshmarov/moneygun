@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class ProjectPolicy < Organization::BasePolicy
+class Planner::ProjectPolicy < Organization::BasePolicy
   def index?
     membership.admin?
   end

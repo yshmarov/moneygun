@@ -6,7 +6,7 @@ class UploadSafetyTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
   test "a project upload is held pending and scanned once" do
-    project = projects(:one)
+    project = planner_projects(:one)
 
     assert_enqueued_with(job: ActiveStorageClamav::ScanJob) do
       project.document.attach(io: file_fixture("avo-logo.png").open, filename: "document.png", content_type: "image/png")

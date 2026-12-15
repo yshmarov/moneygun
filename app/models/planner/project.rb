@@ -1,7 +1,11 @@
 # frozen_string_literal: true
 
-class Project < ApplicationRecord
-  include ProjectIntegrations
+class Planner::Project < ApplicationRecord
+  # Older than the module. Renaming a table breaks the release that is still
+  # serving while a deploy migrates, so it keeps its name; new tables get the prefix.
+  self.table_name = "projects"
+
+  include Planner::Project::Events
 
   STATUSES = %w[planning in_progress on_hold completed].freeze
   PRIORITIES = %w[low medium high urgent].freeze

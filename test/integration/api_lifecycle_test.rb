@@ -13,7 +13,7 @@ class ApiLifecycleTest < ActionDispatch::IntegrationTest
 
   test "a banned owner is refused at once and the token records why" do
     @user.ban!
-    get organization_projects_path(@organization, format: :json), headers: @headers
+    get organization_planner_projects_path(@organization, format: :json), headers: @headers
 
     assert_response :unauthorized
     assert_equal "unavailable", @token.reload.last_refusal_code
@@ -22,7 +22,7 @@ class ApiLifecycleTest < ActionDispatch::IntegrationTest
   test "a personal token keeps working when its owner's domain enforces single sign-on" do
     create_sso_connection(@organization, domains: ["superails.com"], enabled: true, enforced: true, idp_entity_id: "https://idp.example.com/entity",
                                          idp_sso_url: "https://idp.example.com/sso", idp_cert: SamlTestCertificate.pem)
-    get organization_projects_path(@organization, format: :json), headers: @headers
+    get organization_planner_projects_path(@organization, format: :json), headers: @headers
 
     assert_response :success
   end
@@ -31,11 +31,11 @@ class ApiLifecycleTest < ActionDispatch::IntegrationTest
     admin = users(:unassociated)
     membership = @organization.memberships.create!(user: admin, role: "admin")
     headers = { "Authorization" => "Bearer #{admin.access_tokens.create!(name: 'Admin', scopes: %w[projects:read]).token}" }
-    get organization_projects_path(@organization, format: :json), headers: headers
+    get organization_planner_projects_path(@organization, format: :json), headers: headers
 
     assert_response :success
     membership.update!(deactivated_at: Time.current)
-    get organization_projects_path(@organization, format: :json), headers: headers
+    get organization_planner_projects_path(@organization, format: :json), headers: headers
 
     assert_response :not_found
   end
@@ -62,7 +62,7 @@ class ApiLifecycleTest < ActionDispatch::IntegrationTest
   test "personal tokens of an owner who left an organization do not reach it" do
     leaver = users(:unassociated)
     @organization.memberships.create!(user: leaver, role: "admin").destroy!
-    get organization_projects_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{leaver.access_tokens.create!(name: 'Gone', scopes: %w[projects:read]).token}" }
+    get organization_planner_projects_path(@organization, format: :json), headers: { "Authorization" => "Bearer #{leaver.access_tokens.create!(name: 'Gone', scopes: %w[projects:read]).token}" }
 
     assert_response :not_found
   end
