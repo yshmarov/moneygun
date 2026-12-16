@@ -1,0 +1,14 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative "../config/boot"
+require_relative "../lib/doctor"
+
+if ARGV.include?("--help") || (ARGV - ["--json"]).any?
+  puts "Usage: bin/doctor [--json]", "Lists everything still unconfigured, with a fix for each. Exits 1 when something production needs is missing."
+  exit(ARGV.include?("--help") ? 0 : 64)
+end
+
+doctor = Doctor.new(root: File.expand_path("..", __dir__))
+puts ARGV.include?("--json") ? JSON.pretty_generate(doctor.report) : doctor.to_s
+exit(doctor.ok? ? 0 : 1)

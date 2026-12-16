@@ -44,6 +44,14 @@ bin/dev
 
 Open the website at [http://localhost:4000](http://localhost:4000) and the Rails application at [http://localhost:3000](http://localhost:3000). In development, email verification codes are shown in the UI as well as delivered through the configured mailer.
 
+## Make it yours
+
+```bash
+bin/doctor
+```
+
+`bin/doctor` lists what is still unconfigured, such as email delivery, Stripe, the server address or the template's name, with a fix for each. `bin/doctor --json` gives the same list to a coding agent.
+
 ## Verify a change
 
 ```bash

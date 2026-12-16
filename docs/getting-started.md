@@ -72,6 +72,23 @@ Moneygun reserves the apex domain for the website and deploys Rails to an applic
 
 Authentication requires working email delivery in production. Development shows generated codes in the response UI. Active Record encryption derives its keys from `SECRET_KEY_BASE`, so that secret must be stable across deployments.
 
+## See what is left to configure
+
+```bash
+bin/doctor        # for people
+bin/doctor --json # for scripts and coding agents
+```
+
+It lists every placeholder and missing key, with a fix for each. It judges your app as production would see it, and does not start Rails, use the database or go online. Secret values are never printed.
+
+| Severity      | Meaning                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `required`    | Production would not work, or would send people to someone else. The command exits with `1`. |
+| `recommended` | Production works, but still shows the template's name, plans or addresses.                   |
+| `optional`    | A service you may not need, such as AppSignal.                                               |
+
+Each finding in the JSON has an `id`, `severity`, `title`, `detail`, `fix`, `files` and `docs`. Secrets that exist only in GitHub Actions are reported as missing, because the command cannot see them.
+
 ## Database
 
 ```bash
