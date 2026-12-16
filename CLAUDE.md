@@ -11,6 +11,7 @@ Moneygun is a Rails 8 multi-tenant SaaS boilerplate. Uses route-based multitenan
 ```bash
 bin/setup                         # Initial setup
 bin/dev                           # Development server
+bin/doctor --json                 # What is still unconfigured, with a fix for each
 
 bin/rails test:all                # All tests
 rails test test/models/user_test.rb:42  # Specific test

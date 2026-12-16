@@ -7,7 +7,7 @@ Moneygun ships two deliberately separate deployment surfaces:
 
 The Rails baseline uses [Kamal](https://kamal-deploy.org/): separate web and GoodJob roles, PostgreSQL with PgHero history, S3-compatible object storage, ClamAV upload scanning, container health checks, bounded shutdowns, registry build caching, and log rotation. The website includes an opt-in Cloudflare Pages workflow.
 
-The checked-in values are examples. Configure them before the first deploy.
+The checked-in values are examples. Configure them before the first deploy; `bin/doctor` lists the ones that are left, with a fix for each.
 
 ## Prerequisites
 
@@ -47,8 +47,11 @@ export RAILS_MASTER_KEY=...
 export POSTGRES_PASSWORD=...
 export AWS_ACCESS_KEY_ID=...
 export AWS_SECRET_ACCESS_KEY=...
+export BACKUP_ENCRYPTION_KEY=...
 export UPTIME_MONITOR_TOKEN=... # optional, see Watching production
 ```
+
+The secrets may also live in `.env`. The values in the table above may not: Kamal reads `config/deploy.yml` with exported variables only, so run `set -a; . ./.env; set +a` first if you keep them there.
 
 When `RAILS_MASTER_KEY` is not exported, local deploys fall back to `config/master.key`. Never commit that file. Keep the master key and database password in a password manager; losing either can make production data unrecoverable.
 
@@ -97,6 +100,7 @@ Repository or environment secrets:
 - `POSTGRES_PASSWORD`
 - `AWS_ACCESS_KEY_ID`
 - `AWS_SECRET_ACCESS_KEY`
+- `BACKUP_ENCRYPTION_KEY`
 
 Repository or environment variables:
 
