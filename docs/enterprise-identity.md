@@ -28,7 +28,7 @@ A domain can be verified by only one organization. Verifying one that another or
 
 ### Developing against a mock IdP
 
-`Saml::MockIdp` (`lib/saml/mock_idp.rb`) mints genuinely signed assertions from a throwaway keypair for tests and manual QA; `Dev::SamlIdpController` serves it in development and test. Its sign-in form opts out of Turbo so the signed assertion is posted to the ACS.
+The [`mock_saml_idp`](https://github.com/yshmarov/mock_saml_idp) gem mints genuinely signed assertions from a throwaway keypair for tests and manual QA. It is a development and test dependency and refuses to run anywhere else. `Dev::SamlIdpController` serves it. Its sign-in form opts out of Turbo so the signed assertion is posted to the ACS.
 
 ## SCIM provisioning
 

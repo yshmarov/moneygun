@@ -44,20 +44,19 @@ That review declined EthicsPortal's change that lets a verified domain's IdP sig
 
 The integrations were ported afterwards from the same revision, in three pull requests: personal and organization API tokens with a JSON API ([api.md](api.md)), outgoing webhooks ([api.md](api.md#webhooks)), and an OAuth and MCP server for AI assistants ([mcp.md](mcp.md)). Moneygun differs from EthicsPortal on purpose in two places: organization tokens may create and edit projects, and personal tokens and assistant connections keep working for people whose organization enforces SSO. Interactive MCP App cards, assistant prompts and skills, and the ChatGPT-specific rules about checkout were not ported.
 
-These were left open, because each needs a new dependency or a product decision:
+The rest of that review followed in December 2026:
 
-- recording errors in the app's own database (`solid_errors`);
-- the extracted `mock_saml_idp` gem;
-- the paid Avo authorization, menu and advanced-search plugins;
-- Lefthook;
-- campaign-source tracking on new users;
-- a welcome email;
-- a terms banner instead of a lockout;
-- an alert when the uptime monitor stops calling;
-- host-level crash and load alerts;
-- Stripe plans defined by lookup key with a setup task;
-- reverse-charge VAT pricing at checkout;
-- a project-specific threat model in SECURITY.md.
+- **Mini-app boundary:** the example projects feature became the `ProjectManagement` module, which shows the pattern and can be removed in one go ([mini-app-pattern.md](mini-app-pattern.md)).
+- **Watching production:** errors are recorded in the app's own database, the operator is emailed about new errors and an uptime monitor that stopped calling, and the host itself can report crashes and load to a webhook or by email ([deployment.md](deployment.md)).
+- **New accounts:** campaign source and a welcome email for people who sign up on their own ([authentication.md](authentication.md)).
+- **Agreements:** only the first acceptance is enforced; a newer version is offered in a banner ([agreements.md](agreements.md)).
+- **Billing:** plans by lookup key, `bin/rails stripe:setup`, and optional tax with reverse charge ([stripe-integration.md](stripe-integration.md)). EthicsPortal also copies an organization's VAT number to Stripe; Moneygun's organizations have no such field, so customers enter it at checkout.
+- **Tooling:** a Lefthook pre-commit hook ([linting.md](linting.md)) and the `mock_saml_idp` gem ([enterprise-identity.md](enterprise-identity.md)).
+
+Two things were left open on purpose:
+
+- the Avo authorization, menu and advanced-search plugins, which are paid;
+- a threat model in `SECURITY.md`, which each application has to write for itself.
 
 Never merge the EthicsPortal branch into Moneygun or copy an entire directory. The repositories have different products, schemas, routes, translations, and deployment identities. Copying is appropriate only for self-contained files that are genuinely identical; otherwise adapt and test the behavior.
 

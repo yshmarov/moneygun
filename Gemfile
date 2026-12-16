@@ -59,6 +59,7 @@ group :development, :test do
   gem "erb_lint", require: false
   gem "dotenv-rails"
   gem "factory_bot_rails"
+  gem "mock_saml_idp", "~> 1.0" # an identity provider to test single sign-on against
   gem "active_record_doctor", github: "gregnavis/active_record_doctor"
 end
 

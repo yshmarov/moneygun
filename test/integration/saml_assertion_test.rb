@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The SP-initiated round trip against a real IdP: Saml::MockIdp mints genuinely
+# The SP-initiated round trip against a real IdP: MockSamlIdp mints genuinely
 # signed assertions, so ruby-saml's validation actually runs. The controller
 # test next door stubs OmniAuth out entirely and so proves nothing about the
 # protocol — this is where signature, audience, conditions, destination, and
@@ -13,7 +13,7 @@ class SamlAssertionTest < ActionDispatch::IntegrationTest
   SP_ENTITY_ID = "http://www.example.com/auth/saml/metadata"
 
   setup do
-    @idp = Saml::MockIdp.new(entity_id: IDP_ENTITY_ID, sso_url: "https://idp.example.com/sso")
+    @idp = MockSamlIdp::IdentityProvider.new(entity_id: IDP_ENTITY_ID, sso_url: "https://idp.example.com/sso")
     @organization = organizations(:one)
     @connection = create_sso_connection(@organization,
                                         enabled: true,
@@ -48,7 +48,7 @@ class SamlAssertionTest < ActionDispatch::IntegrationTest
   # Rotation is the common enterprise SSO support ticket: the IdP issues a new
   # signing certificate with an overlap window, and both have to work through it.
   test "during a rotation an assertion signed by either certificate is accepted" do
-    rotated = Saml::MockIdp.generate_keypair
+    rotated = MockSamlIdp.generate_keypair
     @connection.update!(idp_cert: [@idp.certificate_pem, rotated.last.to_pem].join)
 
     assert_difference -> { @member.sessions.count } => 1 do
@@ -65,18 +65,18 @@ class SamlAssertionTest < ActionDispatch::IntegrationTest
   end
 
   test "a third key is still refused while two certificates are configured" do
-    rotated = Saml::MockIdp.generate_keypair
+    rotated = MockSamlIdp.generate_keypair
     @connection.update!(idp_cert: [@idp.certificate_pem, rotated.last.to_pem].join)
 
     assert_no_difference -> { Session.count } do
-      post_assertion(signing_keypair: Saml::MockIdp.generate_keypair)
+      post_assertion(signing_keypair: MockSamlIdp.generate_keypair)
     end
 
     assert_rejected_by_validation
   end
 
   test "an assertion signed by a key we do not trust is refused" do
-    foreign = Saml::MockIdp.generate_keypair
+    foreign = MockSamlIdp.generate_keypair
 
     assert_no_difference -> { Session.count } do
       post_assertion(signing_keypair: foreign)
@@ -249,7 +249,7 @@ class SamlAssertionTest < ActionDispatch::IntegrationTest
   def authn_request_id(location)
     encoded = Rack::Utils.parse_query(URI.parse(location).query)["SAMLRequest"]
 
-    Saml::MockIdp.parse_authn_request(encoded).fetch(:id)
+    MockSamlIdp.parse_authn_request(encoded).fetch(:id)
   end
 
   # The assertion never survived validation: OmniAuth failed the strategy and
