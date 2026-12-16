@@ -366,6 +366,10 @@ GEM
       prism (>= 1.5, < 3)
     mocha (3.1.0)
       ruby2_keywords (>= 0.0.5)
+    mock_saml_idp (1.0.0)
+      base64
+      logger
+      ruby-saml (~> 1.17)
     msgpack (1.8.7)
     net-imap (0.6.9)
       date
@@ -707,6 +711,7 @@ DEPENDENCIES
   lograge (~> 0.16.0)
   mcp (~> 1.13)
   mocha
+  mock_saml_idp (~> 1.0)
   msgpack
   nondisposable
   noticed
@@ -870,6 +875,7 @@ CHECKSUMS
   mini_mime (1.1.5) sha256=8681b7e2e4215f2a159f9400b5816d85e9d8c6c6b491e96a12797e798f8bccef
   minitest (6.1.0) sha256=ff373595aa8888631e8a5463986a76b3845346ae6d7fa46e139c1633d418076e
   mocha (3.1.0) sha256=75f42d69ebfb1f10b32489dff8f8431d37a418120ecdfc07afe3bc183d4e1d56
+  mock_saml_idp (1.0.0) sha256=0d9885871d98094bc4283caa3d6d1b71bcc36b9d68e34797b707112c8fa9ded1
   msgpack (1.8.7) sha256=dfefec761b5f9047e6e8d95d2c7f8af4b3725d984a01942adc533aa819a2df33
   net-imap (0.6.9) sha256=1972c1ea679fd01b6fe340163ddfb5706ea75f57e3c7f207b94d6c3cf00950bc
   net-pop (0.1.2) sha256=848b4e982013c15b2f0382792268763b748cce91c9e91e36b0f27ed26420dff3
