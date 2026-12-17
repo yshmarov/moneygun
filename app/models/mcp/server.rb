@@ -72,16 +72,15 @@ class Mcp::Server
 
   private
 
-  # The gem refuses a Host other than ours, which stops DNS rebinding, and an
-  # Origin it was not told about. Mcp::Cors lets any origin call, so the
-  # caller's own origin is the one it is told about.
+  # The gem refuses a Host other than ours, which stops DNS rebinding. Mcp::Cors
+  # lets any origin call, so the gem's own Origin check is off.
   def transport
     server = MCP::Server.new(name: Mcp.site_name.parameterize, title: Mcp.site_name, version: Mcp::Catalog::VERSION, instructions: self.class.instructions,
                              tools: Mcp::Catalog::TOOLS.map(&:definition), capabilities: { tools: {} },
                              server_context: { server: self }, configuration: CONFIGURATION)
     MCP::Server::Transports::StreamableHTTPTransport.new(server, stateless: true, enable_json_response: true, serve_subscriptions_listen: false,
                                                                  allowed_hosts: [URI(Mcp.resource).host], max_request_bytes: MAX_REQUEST_BYTES,
-                                                                 allowed_origins: [@request.get_header("HTTP_ORIGIN")&.b].compact)
+                                                                 allowed_origins: :any)
                                                     .tap { server.transport = it }
   end
 

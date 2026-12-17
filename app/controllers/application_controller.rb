@@ -4,8 +4,6 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   # allow_browser versions: :modern
 
-  before_action :set_current_organizations, if: :user_signed_in?
-
   set_referral_cookie unless: -> { Current.access_token }
 
   include Pagy::Method
@@ -23,6 +21,8 @@ class ApplicationController < ActionController::Base
     head :not_acceptable
   end
 
+  # After Authentication, whose callback is what signs the user in for this request.
+  before_action :set_current_organizations, if: :user_signed_in?
   # A token request is answered by ApiAccess (agreement_required), never redirected to a browser flow.
   before_action :require_user_terms, if: :browser_user_signed_in?
   before_action :require_onboarding, if: :browser_user_signed_in?

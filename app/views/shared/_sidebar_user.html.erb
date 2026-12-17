@@ -37,7 +37,7 @@
 
       <%# Mobile: org list (desktop has orgs via user links) %>
       <% Current.organizations&.each do |organization| %>
-        <%= nav_link organization.name, organization_path(organization), icon: organization_avatar(organization, classes: "size-6"), wrapper_class: "lg:hidden" %>
+        <%= nav_link organization.name, organization_path(organization), icon: organization_avatar(organization, classes: "size-6", loading: "lazy"), wrapper_class: "lg:hidden" %>
       <% end %>
 
       <%= nav_link t("shared.navigation.organizations"), organizations_path, icon: Organization::ICON, wrapper_class: "lg:hidden" %>
