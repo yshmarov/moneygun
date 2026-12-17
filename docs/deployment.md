@@ -202,6 +202,8 @@ AppSignal runs alongside. If the error list is all you need, remove the `appsign
 
 The checks assume everything Moneygun ships with. Remove those for services you do not use, such as AppSignal, or `/health` will never be healthy.
 
+Moneygun ships an optional monitor on Cloudflare that does this and serves a public status page: see [Uptime monitor and status page](uptime.md).
+
 A monitor that stops calling looks exactly like a monitor with nothing to report. So the application watches it: after 15 minutes without a call it emails once, and once more when the calls return. It stays quiet until the first call.
 
 ### Host

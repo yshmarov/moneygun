@@ -24,6 +24,7 @@
 ### 4. Ship It
 
 - **[Deployment](deployment.md)** - Production deployment with Kamal
+- **[Uptime monitor and status page](uptime.md)** - Optional Cloudflare Worker that watches the app from outside and serves a public status page
 - **[Cloudflared](cloudflared.md)** - Tunnel setup for webhook testing
 
 ### 5. Keep It Clean
