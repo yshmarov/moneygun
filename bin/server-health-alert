@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks the production host itself: disk, memory, swap, load, containers,
-# backups, out-of-memory kills and native crashes. The application cannot
-# report these, because it may be what died.
+# backups, out-of-memory kills, native crashes and requests answered 500. The
+# application cannot report these, because it may be what died. It also writes
+# memory and host usage to the system log every run, for looking back later.
 #
 # bin/server-health-install puts it on the host and runs it from cron every five
 # minutes. It is silent while the host is healthy. A failure goes to the system
@@ -286,6 +287,43 @@ check_native_crashes() {
   fi
 }
 
+# Catches what the error store cannot record, such as a failure of the database
+# it lives in. Only status 500: the app answers 503 on purpose for a paused
+# feature. Names the page, never the path or the message.
+check_server_errors() {
+  local pages
+
+  command -v journalctl >/dev/null 2>&1 || return 0
+
+  pages="$(
+    journalctl _SYSTEMD_UNIT=docker.service --since "${CRASH_LOOKBACK_MINUTES} minutes ago" -o cat --no-pager 2>/dev/null |
+      sed -nE 's/.* controller=([A-Za-z0-9_:]+) action=([a-z0-9_]+) status=500 .*/\1#\2/p' |
+      sort -u | paste -sd, - | sed 's/,/, /g' || true
+  )"
+
+  if [ -n "$pages" ]; then
+    add_failure "requests: answered 500 in the last ${CRASH_LOOKBACK_MINUTES} minutes: $pages"
+  fi
+}
+
+# The journal keeps these for 30 days, so a slow leak can be traced back from a kill.
+record_memory() {
+  local containers workers
+
+  containers="$(docker stats --no-stream --format '{{.Name}}={{.MemUsage}}' 2>/dev/null | sed 's, / ,/,' | sort | paste -sd' ' - || true)"
+  workers="$(ps -eo rss=,args= 2>/dev/null | awk '/puma: cluster worker [0-9]+/ { printf "puma-worker-%d=%dMiB ", $5, $1 / 1024 }' || true)"
+  logger -p user.info -t container-memory "$containers $workers"
+}
+
+record_host() {
+  logger -p user.info -t host-usage "$(
+    awk '{ printf "load_1m=%s load_5m=%s load_15m=%s", $1, $2, $3 }' /proc/loadavg
+    df -P / | awk 'NR == 2 { printf " disk_used=%s", $5 }'
+    awk '/^MemAvailable:/ { available = $2 } /^SwapTotal:/ { total = $2 } /^SwapFree:/ { free = $2 }
+         END { printf " memory_available=%dMiB swap_used=%dMiB", available / 1024, (total - free) / 1024 }' /proc/meminfo
+  )"
+}
+
 should_notify() {
   local fingerprint="$1"
   local now last_fingerprint last_sent
@@ -361,6 +399,10 @@ check_containers
 check_backup_freshness
 check_oom
 check_native_crashes
+check_server_errors
+# A failed note for the journal must not hide an alert.
+record_memory || true
+record_host || true
 
 if [ "${#failures[@]}" -eq 0 ]; then
   rm -f "$STATE_FILE"

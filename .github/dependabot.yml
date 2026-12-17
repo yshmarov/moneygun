@@ -33,6 +33,23 @@ updates:
         patterns:
           - '*'
 
+  - package-ecosystem: npm
+    directory: /scripts/uptime
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:20'
+      timezone: Europe/Paris
+    open-pull-requests-limit: 5
+    groups:
+      uptime:
+        patterns:
+          - '*'
+    cooldown:
+      default-days: 3
+      semver-minor-days: 7
+      semver-major-days: 14
+
   - package-ecosystem: docker
     directories:
       - /
@@ -47,7 +64,6 @@ updates:
       docker:
         patterns:
           - '*'
+    # Docker tags aren't semantic versions, so Dependabot accepts only default-days here.
     cooldown:
       default-days: 3
-      semver-minor-days: 7
-      semver-major-days: 14

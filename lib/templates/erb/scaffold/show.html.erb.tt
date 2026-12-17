@@ -9,10 +9,10 @@
 
 <div class="card shadow">
   <div class="card-body">
-  <% attributes.each do |attribute| %>
+<% attributes.each do |attribute| -%>
     <b><%= attribute.human_name %>:</b>
     <%%= @<%= singular_table_name %>.<%= attribute.name %> %>
     <br>
-  <% end %>
+<% end -%>
   </div>
 </div>

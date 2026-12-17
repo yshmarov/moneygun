@@ -5,7 +5,7 @@ require "open3"
 
 class DoctorTest < ActiveSupport::TestCase
   MASTER_KEY = ("ab" * 16).freeze
-  SECRETS = %w[KAMAL_REGISTRY_PASSWORD POSTGRES_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY BACKUP_ENCRYPTION_KEY APPSIGNAL_PUSH_API_KEY UPTIME_MONITOR_TOKEN].freeze
+  SECRETS = %w[KAMAL_REGISTRY_PASSWORD POSTGRES_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY BACKUP_ENCRYPTION_KEY UPTIME_MONITOR_TOKEN].freeze
   CREDENTIALS = {
     secret_key_base: "hidden-base", smtp: { user_name: "hidden-user", password: "hidden-smtp" },
     stripe: { private_key: "sk_live_hidden", signing_secret: ["whsec_hidden"] }
@@ -61,7 +61,7 @@ class DoctorTest < ActiveSupport::TestCase
     assert_not_predicate doctor, :ok?
     assert_equal %w[
       agreements.urls branding.stored_by_customers branding.text credentials.missing deploy.kamal_host deploy.kamal_image email.delivery
-      monitoring.appsignal_push_api_key monitoring.uptime_monitor_token secrets.aws_access_key_id secrets.aws_secret_access_key
+      monitoring.uptime_monitor_token secrets.aws_access_key_id secrets.aws_secret_access_key
       secrets.backup_encryption_key secrets.kamal_registry_password secrets.postgres_password settings.email settings.name settings.plans
       settings.website_url website.urls
     ], ids.sort

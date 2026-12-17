@@ -44,12 +44,12 @@
 
   <% if @current_tab == "pending" %>
     <ul id="invitations" class="list bg-base-200 rounded-box">
-      <%= render partial: "organizations/invitations/invitation", collection: @invitations %>
+      <%= render partial: "organizations/invitations/invitation", collection: @invitations, locals: { organization: @organization } %>
     </ul>
     <%= empty_state icon: "svg/user-group.svg", title: t("organizations.invitations.index.empty") %>
   <% else %>
     <ul id="memberships" class="list bg-base-200 rounded-box">
-      <%= render partial: "membership", collection: @memberships, locals: { last_seen_at: @last_seen_at } %>
+      <%= render partial: "membership", collection: @memberships, locals: { organization: @organization, last_seen_at: @last_seen_at } %>
     </ul>
     <%= empty_state icon: "svg/user-group.svg" %>
   <% end %>

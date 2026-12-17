@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 # kamal-proxy sets X-Forwarded-For from the TCP peer (or, behind a trusted
-# proxy such as Cloudflare, from the proxy) and passes Forwarded and Client-Ip
-# through untouched, so those two always come from the client. RemoteIp would
-# trust them, or raise IpSpoofAttackError when they disagree with
-# X-Forwarded-For.
+# proxy such as Cloudflare, from the proxy) and strips Forwarded, but passes
+# Client-Ip through untouched, so that one always comes from the client.
+# RemoteIp would trust it, or raise IpSpoofAttackError when it disagrees with
+# X-Forwarded-For. Forwarded is dropped too, so this doesn't rest on the proxy.
 class DropForwardedHeader
   def initialize(app)
     @app = app

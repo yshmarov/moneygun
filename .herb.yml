@@ -1,0 +1,15 @@
+framework: actionview
+
+linter:
+  failLevel: warning
+  # Info and hint offenses still show in the editor through the Herb language
+  # server; bin/lint prints only what fails the build.
+  logLevel: warning
+
+  rules:
+    # Rails resolves `render "form"` next to the calling template by design.
+    actionview-prefer-qualified-partial-path:
+      enabled: false
+    # Partials take `label:` as a local throughout and never call the helper.
+    actionview-no-helper-shadowing:
+      enabled: false

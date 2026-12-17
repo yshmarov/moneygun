@@ -251,7 +251,6 @@ class Doctor
     return unless deployment
 
     {
-      "APPSIGNAL_PUSH_API_KEY" => ["AppSignal is off", "Errors are still recorded at /errors, without performance data."],
       "UPTIME_MONITOR_TOKEN" => ["The uptime check is off", "/health stays closed, so an outside monitor cannot tell you that the app is down."]
     }.each do |variable, (title, detail)|
       next if deployment_secret(variable).present?

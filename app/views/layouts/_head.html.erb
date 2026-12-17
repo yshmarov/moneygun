@@ -40,4 +40,7 @@
 <%= stylesheet_link_tag "actiontext", "application", "tailwind", "data-turbo-track": "reload" %>
 <%= stylesheet_link_tag "lexxy-variables", "lexxy-editor", "lexxy-content" %>
 
+<%# Named in JavaScript error reports. The address is not sent, because it can hold private identifiers. %>
+<meta name="page" content="<%= controller_path %>#<%= action_name %>">
+<%= javascript_include_tag "error_reporter", defer: true %>
 <%= javascript_importmap_tags %>

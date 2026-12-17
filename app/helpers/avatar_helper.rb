@@ -6,11 +6,11 @@ module AvatarHelper
     organization: { shape: "rounded", image_classes: "object-contain bg-base-300", fallback_classes: "bg-base-300 text-base-content" }
   }.freeze
 
-  def avatar_tag(src: nil, alt: "", initials: "?", classes: "size-8", variant: :user)
+  def avatar_tag(src: nil, alt: "", initials: "?", classes: "size-8", variant: :user, loading: nil)
     config = VARIANTS.fetch(variant)
 
     if src.present?
-      image_tag src, alt: alt, class: class_names(classes, config[:shape], config[:image_classes])
+      image_tag src, alt: alt, class: class_names(classes, config[:shape], config[:image_classes]), loading: loading
     else
       label = alt.present? ? { role: "img", aria: { label: alt } } : { aria: { hidden: true } }
 

@@ -46,10 +46,12 @@
 # Ignore development files
 /.devcontainer
 
-# Keep development-only code and the separately deployed marketing site out of
+# Keep development-only code and the separately deployed marketing site and uptime monitor out of
 # the production image.
 /test
 /script
+/scripts/analytics
+/scripts/uptime
 /website
 
 # Ignore Docker-related files

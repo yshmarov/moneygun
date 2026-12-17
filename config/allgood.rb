@@ -3,7 +3,7 @@
 # config/allgood.rb
 
 deployed_revision = lambda do
-  ENV["APP_REVISION"].presence || ENV["APPSIGNAL_APP_REVISION"].presence || ENV["KAMAL_VERSION"].presence ||
+  ENV["APP_REVISION"].presence || ENV["KAMAL_VERSION"].presence ||
     (Rails.root.join("REVISION").read.strip if Rails.root.join("REVISION").exist?).presence
 end
 
@@ -69,10 +69,6 @@ check "Application revision is available", only: :production do
   make_sure deployed_revision.call.present?, "No deployed revision found"
 end
 
-check "AppSignal error reporting is active", only: :production do
-  make_sure defined?(Appsignal) && !Appsignal.config_error? && Appsignal.active?, "AppSignal is not active"
-end
-
 check "GoodJob tables are accessible" do
   make_sure ActiveRecord::Base.connection.data_source_exists?("good_jobs") &&
             ActiveRecord::Base.connection.data_source_exists?("good_job_processes")
@@ -92,6 +88,12 @@ check "GoodJob has no failed jobs in the past 24 hours" do
     WHERE error IS NOT NULL AND created_at > #{ActiveRecord::Base.connection.quote(24.hours.ago)}
   SQL
   expect(failures).to_eq(0)
+end
+
+# A job that raises is reported; one that stops being scheduled is silent.
+check "Scheduled jobs ran when they were due", only: :production do
+  overdue = OverdueCronJobs.keys
+  make_sure overdue.empty?, overdue.empty? ? "No scheduled job is overdue" : "Overdue: #{overdue.join(', ')}"
 end
 
 # No `run:` rate limit: with one, Allgood caches a failure for an hour, so a

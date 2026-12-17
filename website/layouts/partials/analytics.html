@@ -1,0 +1,12 @@
+{{- /* The tracker is a plain asset published at a neutral path, /p/s.js, so it
+       does not carry the words that content blockers match on. It is included
+       only in production builds with params.analytics.enabled. A 404 page tells
+       it to report a "404" instead of a page view. Minify would publish the file
+       as s.min.js; ExecuteAsTemplate only gives it the fixed name (the script
+       contains no template syntax). */ -}}
+{{ with site.Params.analytics }}
+  {{ if and .enabled hugo.IsProduction }}
+    {{ $tracker := resources.Get "js/tracker.js" | minify | resources.ExecuteAsTemplate "p/s.js" . }}
+    <script defer src="{{ $tracker.RelPermalink }}"{{ with .endpoint }} data-endpoint="{{ . }}"{{ end }}{{ if eq $.Kind "404" }} data-404{{ end }}></script>
+  {{ end }}
+{{ end }}

@@ -15,6 +15,7 @@ checks = {
   "prettier" => "npx --yes prettier@3.9.6 #{fix ? '--write' : '--check'} .",
   "brakeman" => "bundle exec brakeman -q --no-pager --exit-on-warn --run-all-checks",
   "herb" => "bundle exec herb analyze app",
+  "herb:lint" => "bin/herb-lint#{' --fix' if fix} app",
   "i18n:missing" => "bundle exec i18n-tasks missing -l en",
   "i18n:interpolations" => "bundle exec i18n-tasks check-consistent-interpolations",
   "i18n:reserved" => "bundle exec i18n-tasks check-reserved-interpolations",

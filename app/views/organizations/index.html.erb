@@ -2,6 +2,6 @@
 
 <%= render "organizations/tabs", active_tab: :my_organizations %>
 
-<%= render SectionComponent.new do |component| %>
-  <%= render "organizations/table", organizations: @organizations %>
+<%= render SectionComponent.new do %>
+  <%= render "organizations/table", organizations: @organizations, pagy: @pagy %>
 <% end %>

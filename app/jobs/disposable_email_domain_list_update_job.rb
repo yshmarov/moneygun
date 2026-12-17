@@ -2,7 +2,7 @@
 
 # The lists are community-edited and fetched unreviewed; one briefly carried real
 # company domains. The gem logs a failed update and carries on, so raise instead:
-# an error is what reaches AppSignal.
+# an error is what the error store records and emails the operator about.
 class DisposableEmailDomainListUpdateJob < ApplicationJob
   class ListError < StandardError; end
 

@@ -1,5 +1,5 @@
 source_repository: https://github.com/yshmarov/ethicsportal.eu.git
-last_reviewed_revision: 7dd577c247a8168fd2daff58fe2356ac8e4681f4
+last_reviewed_revision: 3bfaabfd08b6dfc7c03c34b9f43595ff67c22aaa
 
 compare:
   - Gemfile
@@ -88,7 +88,6 @@ adapt:
   - app/avo/resources/user_access_token.rb
   - app/avo/resources/organization_access_token.rb
   - docs/api.md
-  - app/jobs/concerns/cron_check_in.rb
   - app/controllers/concerns/upload_params.rb
   - bin/backup-restore-test
   - .docker/postgres-backup
@@ -96,6 +95,21 @@ adapt:
   - app/jobs/pg_hero
   - app/javascript/controllers
   - .github/workflows/deploy-website.yml
+  - .herb.yml
+  - config/initializers/solid_errors.rb
+  - config/initializers/rack_mini_profiler.rb
+  - app/models/overdue_cron_jobs.rb
+  - app/models/browser_error.rb
+  - app/controllers/browser_errors_controller.rb
+  - app/javascript/error_reporter.js
+  - lib/retry_unloaded_job.rb
+  - bin/server-health-alert
+  - bin/log-stats
+  - scripts/uptime
+  - scripts/analytics
+  - website/functions/p/e.ts
+  - website/test/analytics-collect.test.mjs
+  - website/layouts/partials/jsonld-organization.html
 
 exclude:
   - app/models/whistleblower

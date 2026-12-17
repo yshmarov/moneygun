@@ -22,7 +22,8 @@ module ApiAccess
     skip_forgery_protection if: -> { Current.access_token.present? }
     after_action :record_successful_api_request
     rescue_from ActiveRecord::RecordNotFound, with: :api_not_found
-    rescue_from ActionController::BadRequest, Integrations::InvalidRequest, ActiveSupport::MessageVerifier::InvalidSignature, with: :api_bad_request
+    rescue_from ActionController::BadRequest, ActionDispatch::Http::Parameters::ParseError, Integrations::InvalidRequest,
+                ActiveSupport::MessageVerifier::InvalidSignature, with: :api_bad_request
   end
 
   class_methods do
@@ -43,7 +44,7 @@ module ApiAccess
     # The CSP nonce starts a session on every response, and a token request must not get its cookie.
     request.session_options[:skip] = true
     return api_error("temporarily_unavailable", :service_unavailable) if Integrations.paused?
-    return api_error("not_found", :not_found) unless definition && request.format.symbol.in?(definition[:formats]) && request.request_method.in?(definition[:methods])
+    return api_error("not_found", :not_found) unless definition && api_format.in?(definition[:formats]) && request.request_method.in?(definition[:methods])
     # /mcp limits the caller's address before it runs a tool.
     return api_error("rate_limited", :too_many_requests) unless assistant_connection || api_rate_limit("ip:#{anonymous_ip}", 120)
 
@@ -62,6 +63,12 @@ module ApiAccess
     return api_insufficient_scope(definition[:scope]) if definition[:scope] && access_token.scopes.exclude?(definition[:scope])
 
     access_token.record_activity(:used)
+  end
+
+  # A malformed JSON body makes params unreadable, and Rails then judges the
+  # format by the Accept header, so a .json URL would answer 404, not 400.
+  def api_format
+    request.path_parameters[:format]&.to_sym || request.format.symbol
   end
 
   # Where a new kind of credential plugs in: return something that answers like an ApiCredential.

@@ -12,18 +12,20 @@ It runs:
 - RuboCop for Ruby style and correctness
 - Prettier 3.9.6 for formatting
 - Brakeman for Rails security analysis
-- Herb for ERB analysis
+- Herb for ERB analysis (`herb analyze`) and its lint rules (`bin/herb-lint`)
 - i18n-tasks for missing, invalid, and unnormalized translations
 - bundler-audit for vulnerable Ruby dependencies
 - importmap audit for vulnerable JavaScript dependencies
 
 `--fix` applies RuboCop autocorrections, Prettier formatting, and i18n normalization. Security and dependency checks remain read-only.
 
-Configuration lives in `.rubocop.yml`, `.prettierrc`, `.prettierignore`, and `config/i18n-tasks.yml`. Prettier is pinned in `bin/lint`; an unpinned `npx prettier` may produce different output as new releases appear.
+Configuration lives in `.rubocop.yml`, `.herb.yml`, `.prettierrc`, `.prettierignore`, and `config/i18n-tasks.yml`. Prettier is pinned in `bin/lint`; an unpinned `npx prettier` may produce different output as new releases appear.
+
+The Herb linter ships on npm, not as a gem. `bin/herb-lint` runs it at the version of the `herb` gem in `Gemfile.lock`, so both use the same parser; `bin/lint`, the pre-commit hook and CI all call it. It fails the build on warnings and errors, such as a missing `alt`, a link without a real `href`, an invalid ARIA attribute, an input without `autocomplete`, or an instance variable inside a partial (pass a local instead). To silence one offense that is deliberate, add `<%# herb:disable rule-name %>` on that line with a comment saying why. Two rules are off in `.herb.yml` because they fight Rails conventions; the reason is next to each.
 
 ## Before each commit
 
-`bin/setup` installs a [Lefthook](https://lefthook.dev) pre-commit hook. It runs RuboCop on the staged Ruby files and Herb when an ERB file is staged, and stops the commit if either finds a problem. It changes no files. It is a quick first check; `bin/lint` and hosted CI still run everything.
+`bin/setup` installs a [Lefthook](https://lefthook.dev) pre-commit hook. It runs RuboCop on the staged Ruby files and Herb (the parse check and the lint rules) when an ERB file is staged, and stops the commit if either finds a problem. It changes no files. It is a quick first check; `bin/lint` and hosted CI still run everything.
 
 - If you already have a checkout, run `bundle exec lefthook install` once. Git worktrees share the hook of their main checkout.
 - To commit without it, use `git commit --no-verify` or set `LEFTHOOK=0`.

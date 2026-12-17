@@ -7,5 +7,5 @@
   <% end %>
 
   <p class="text-sm text-base-content/70"><%= t(".description", days: DataExport::EXPIRY.in_days.to_i) %></p>
-  <%= render "data_export", data_export: @data_export %>
+  <%= render "data_export", data_export: @data_export, organization: @organization %>
 <% end %>

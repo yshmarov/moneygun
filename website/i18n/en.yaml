@@ -1,0 +1,10 @@
+analytics_optout_exclude:
+  other: 'Exclude my visits'
+analytics_optout_include:
+  other: 'Count my visits again'
+analytics_optout_status_off:
+  other: 'Your visits are excluded from website analytics in this browser.'
+analytics_optout_status_on:
+  other: 'Website analytics count your visits without cookies. No IP address is stored.'
+analytics_optout_status_signal:
+  other: 'Your browser asks not to be tracked (Do Not Track or Global Privacy Control), so your visits are not counted.'

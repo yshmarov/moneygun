@@ -1,0 +1,58 @@
+// The uptime monitor and public status page. Edit the values marked REPLACE or
+// example.com, then follow docs/uptime.md. Nothing here is a secret: the token
+// and the alert webhook are Worker secrets, never written in this file.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "moneygun-uptime",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  // The status page is served from your own domain on Cloudflare, which also
+  // lets it cache a minute at a time. It stays off workers.dev.
+  "routes": [{ "pattern": "status.example.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Every minute. The Worker decides what to do in each minute.
+  "triggers": { "crons": ["* * * * *"] },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "moneygun-uptime",
+      // From `npx wrangler d1 create moneygun-uptime`. It is an identifier, not a secret.
+      "database_id": "REPLACE_WITH_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // To alert by email as well: onboard your sender domain to Cloudflare Email
+  // Service, verify the recipient address if your plan asks for
+  // it, uncomment this, and fill in ALERT_EMAIL_TO and ALERT_EMAIL_FROM below.
+  // "send_email": [{ "name": "ALERT_EMAIL" }],
+
+  "vars": {
+    // Shown on the status page and in alerts.
+    "APP_NAME": "Example App",
+    // Your application's origin, with no path.
+    "BASE_URL": "https://app.example.com",
+    // The pages checked every minute. `name` is shown publicly, `path` is
+    // requested on BASE_URL, `contains` (optional) is text the page must hold,
+    // `about` (optional) is a line under the name, `key` (optional) keeps a
+    // page's history when you rename it (it defaults to the name in lower
+    // case with hyphens). One to six pages.
+    "PROBES": [
+      { "name": "Home page", "path": "/", "about": "Where visitors arrive." },
+      { "name": "Sign-in page", "path": "/session/new", "contains": "action=\"/session\"", "about": "Where people sign in." }
+    ],
+    // Maintenance announced at least this many hours ahead is left out of the
+    // uptime figure and raises no alert.
+    "MAINTENANCE_NOTICE_HOURS": 48,
+    // A day turns red once its downtime exceeds what this percentage allows.
+    "TARGET_PERCENT": 99.5,
+
+    // Same setting names as bin/server-health-alert.
+    "ALERT_EMAIL_TO": "",
+    "ALERT_EMAIL_FROM": ""
+  }
+}

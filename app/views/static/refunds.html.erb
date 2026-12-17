@@ -2,7 +2,7 @@
 <% content_for :description, t(".description", site_name: Rails.application.config_for(:settings).dig(:site, :name)) %>
 
 <%= modal do %>
-  <%= render SectionComponent.new(full_width: false) do |component| %>
+  <%= render SectionComponent.new(full_width: false) do %>
     <%= markdown_to_html(Rails.root.join("app/views/static/refunds.md").read) %>
   <% end %>
 <% end %>

@@ -15,6 +15,16 @@ class AvatarHelperTest < ActionView::TestCase
     assert_dom "svg", count: 0
   end
 
+  test "an image loads lazily only when asked to" do
+    render html: avatar_tag(src: "https://example.com/photo.jpg", alt: "Jane", loading: "lazy")
+
+    assert_dom "img[loading=lazy]"
+
+    render html: avatar_tag(src: "https://example.com/photo.jpg", alt: "Jane")
+
+    assert_dom "img:not([loading])"
+  end
+
   test "renders an initials fallback without a source" do
     render html: avatar_tag(initials: "JD")
 

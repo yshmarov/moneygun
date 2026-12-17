@@ -79,9 +79,10 @@ class MembershipsControllerTest < ActionDispatch::IntegrationTest
     assert second_membership.reload.admin?
 
     # can not update membership with invalid role
-    assert_raises(ArgumentError) do
-      patch organization_membership_url(@organization, second_membership), params: { membership: { role: "foo" } }
-    end
+    patch organization_membership_url(@organization, second_membership), params: { membership: { role: "foo" } }
+
+    assert_response :unprocessable_content
+    assert_predicate second_membership.reload, :admin?
 
     # member can not update membership
     sign_in @user2
