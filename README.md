@@ -24,7 +24,7 @@ Moneygun is deliberately plain Rails: route-based organizations, membership-scop
 - Per-organization SAML 2.0 SSO with verified domains, enforcement, JIT, signed assertions, and replay protection
 - SCIM 2.0 provisioning with one-time bearer tokens and safe member lifecycle rules
 - Tailwind CSS 4, daisyUI 5, Hotwire, ViewComponent, shared page/shell components, and dark mode
-- Avo, GoodJob, PgHero, Flipper, Noticed, AppSignal, a built-in error list, uptime and host alerts, accessibility checks, and production-oriented lint/security checks
+- Avo, GoodJob, PgHero, Flipper, Noticed, a built-in error list, uptime and host alerts, accessibility checks, and production-oriented lint/security checks
 - Kamal deployment, database backups with restore drills, image/configuration scanning, and conservative registry pruning
 - A standalone Hugo one-page website for the main domain, with the Rails application conventionally hosted at `app.<domain>`
 - `ProjectManagement`, an example mini-app: a namespaced, switchable, removable module with tenant ownership, rich forms, files, policies, audit events, an API and webhooks
@@ -74,6 +74,7 @@ bin/ci
 | [Development](docs/development.md)                 | Tests, linting, and conventions                     |
 | [Linting and audits](docs/linting.md)              | Local quality gate and automated dependency checks  |
 | [Deployment](docs/deployment.md)                   | Production deployment with Kamal                    |
+| [Uptime monitor](docs/uptime.md)                   | Optional outside monitor and public status page     |
 | [Website analytics](docs/analytics.md)             | Cookie-free visit statistics in Cloudflare D1       |
 | [Website](website/README.md)                       | Main-domain Hugo site and app-subdomain convention  |
 

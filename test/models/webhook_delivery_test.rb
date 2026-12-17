@@ -50,17 +50,6 @@ class WebhookDeliveryTest < ActiveSupport::TestCase
     assert_includes WebhookDelivery.due, delivery
   end
 
-  test "a monitoring failure cannot turn an accepted delivery into a retry" do
-    Webhooks::Transport.any_instance.expects(:deliver).once.returns(204)
-    Appsignal.stubs(:active?).returns(true)
-    Appsignal.stubs(:increment_counter).raises(StandardError, "private monitoring diagnostic")
-    Rails.logger.expects(:warn).with("Integration webhook metrics could not be recorded")
-    @delivery.deliver!
-
-    assert_predicate @delivery.reload, :delivered?
-    assert_equal 1, @delivery.webhook_attempts.count
-  end
-
   test "successful delivery records status without a receiver body and duplicate jobs do not resend" do
     Integrations::WebhookMetrics.expects(:record).once.with do |**metrics|
       metrics[:code] == 204 && metrics[:error].nil? && metrics[:duration] >= 0 && metrics[:queue_delay] >= 0 && metrics[:attempt] == 1

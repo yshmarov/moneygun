@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Requests, 5xx, median, p95 and slowest time per endpoint, from the production
+# request logs the host's journal keeps for 30 days (see docs/deployment.md, Logging).
+#
+#   bin/log-stats                  # last 7 days, 30 slowest endpoints by p95
+#   bin/log-stats "24 hours ago"   # any journalctl --since value
+#   bin/log-stats "30 days ago" 100
+#
+# The totals are computed on the host and only they are printed, so no path,
+# record ID or error message leaves it. Read-only, and Rails is not booted.
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
+
+HOST="${KAMAL_HOST:?Set KAMAL_HOST in .env}"
+SINCE="${1:-7 days ago}"
+ROWS="${2:-30}"
+[[ "$ROWS" =~ ^[0-9]+$ ]] || { echo "Rows must be a number, got: $ROWS" >&2; exit 1; }
+
+# The arguments are quoted with printf %q for the remote shell, on purpose.
+# shellcheck disable=SC2029
+ssh "${SSH_USER:-root}"@"$HOST" "nice bash -s -- $(printf '%q %q' "$SINCE" "$ROWS")" <<'REMOTE'
+set -euo pipefail
+export LC_ALL=C
+
+requests() {
+  journalctl _SYSTEMD_UNIT=docker.service --since "$1" -o cat --no-pager |
+    awk '
+      / controller=/ && / duration=/ {
+        controller = action = status = duration = ""
+        # First match wins: an error message later in the line can contain the same words.
+        for (i = 1; i <= NF; i++) {
+          if (controller == "" && $i ~ /^controller=/) controller = substr($i, 12)
+          else if (action == "" && $i ~ /^action=/) action = substr($i, 8)
+          else if (status == "" && $i ~ /^status=/) status = substr($i, 8)
+          else if (duration == "" && $i ~ /^duration=/) duration = substr($i, 10)
+        }
+        if (action != "" && duration != "") print controller "#" action, duration, status
+      }' |
+    sort -k1,1 -k2,2n
+}
+
+summarize() {
+  awk '
+    function rank(share,  r) { r = int(n * share); if (r < n * share) r++; return times[r] }
+    function flush() { if (n) printf "%s %d %d %.0f %.0f %.0f\n", endpoint, n, errors, rank(0.5), rank(0.95), times[n] }
+    $1 != endpoint { flush(); endpoint = $1; n = errors = 0 }
+    { times[++n] = $2; if ($3 >= 500) errors++ }
+    END { flush() }'
+}
+
+table() {
+  awk 'BEGIN { printf "%-62s %9s %5s %8s %8s %8s\n", "endpoint", "requests", "5xx", "median", "p95", "max" }
+       { printf "%-62s %9d %5d %8d %8d %8d\n", $1, $2, $3, $4, $5, $6 }'
+}
+
+stats="$(requests "$1" | summarize)"
+[ -n "$stats" ] || { echo "No request lines since $1." >&2; exit 1; }
+
+echo "Since $1, times in ms"
+echo
+awk '{ requests += $2; errors += $3 } END { printf "%d endpoints, %d requests, %d answered 5xx\n\n", NR, requests, errors }' <<<"$stats"
+sort -k5,5nr <<<"$stats" | awk -v rows="$2" 'NR <= rows' | table
+
+failing="$(awk '$3 > 0' <<<"$stats" | sort -k3,3nr)"
+if [ -n "$failing" ]; then
+  echo
+  echo "Endpoints that answered 5xx"
+  table <<<"$failing"
+fi
+REMOTE

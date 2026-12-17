@@ -36,6 +36,35 @@ class ServerHealthAlertTest < ActiveSupport::TestCase
                  crash_failures(kernel: "clamd[812]: segfault at 0 ip 00007f in libclamav.so")
   end
 
+  test "a 500 is reported by page, without its path or message, and a deliberate 503 is not" do
+    line = "method=GET path=/records/SECRET format=html controller=%s action=%s status=%d allocations=9 duration=12.3 error='KeyError: secret' request_id=abc"
+
+    assert_empty request_failures(format(line, "Admin::ReportsController", "new", 503), format(line, "UsersController", "show", 200))
+    assert_equal ["requests: answered 500 in the last 10 minutes: Admin::ReportsController#new, UsersController#show"],
+                 request_failures(format(line, "UsersController", "show", 500), *[format(line, "Admin::ReportsController", "new", 500)] * 2)
+  end
+
+  test "each run logs load, disk, memory and swap, so they can be looked up later" do
+    files = { "/proc/loadavg" => "0.10 0.20 0.30 1/428 99", "/proc/meminfo" => "MemAvailable: 2048000 kB\nSwapTotal: 1024000 kB\nSwapFree: 921600 kB" }
+
+    Dir.mktmpdir do |dir|
+      script = FUNCTIONS
+      files.each do |path, content|
+        File.write(File.join(dir, File.basename(path)), "#{content}\n")
+        script = script.gsub(path, File.join(dir, File.basename(path)))
+      end
+      output, status = Open3.capture2e({ "SERVER_HEALTH_ENV" => "/dev/null" }, "bash", "-c", script + <<~'BASH')
+
+        logger() { printf '%s\n' "$*"; }
+        df() { printf 'Filesystem 1024-blocks Used Available Capacity Mounted\n/dev/sda1 100 33 67 33%% /\n'; }
+        record_host
+      BASH
+
+      assert_predicate status, :success?, output
+      assert_equal "-p user.info -t host-usage load_1m=0.10 load_5m=0.20 load_15m=0.30 disk_used=33% memory_available=2000MiB swap_used=100MiB", output.chomp
+    end
+  end
+
   test "load above the limit is reported with its value" do
     over = bash(<<~BASH, "LOAD_AVERAGE_MAX" => "2")
       awk() { [[ "$*" != */proc/loadavg ]] && command awk "$@" || echo 3.50; }
@@ -118,6 +147,14 @@ class ServerHealthAlertTest < ActiveSupport::TestCase
 
     assert_predicate status, :success?, output
     output.lines.map(&:chomp)
+  end
+
+  def request_failures(*lines)
+    bash(<<~BASH, "REQUEST_LOG" => lines.join("\n"))
+      journalctl() { printf '%s\\n' "$REQUEST_LOG"; }
+      check_server_errors
+      #{PRINT_FAILURES}
+    BASH
   end
 
   def crash_failures(logs: "", kernel: "")

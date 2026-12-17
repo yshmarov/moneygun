@@ -42,7 +42,7 @@ jobs:
         id: latest
         env:
           GH_TOKEN: ${{ github.token }}
-          IGNORED: '^(website/|scripts/analytics/|docs/|\.claude/|\.agents/|[^/]+\.md$|\.gitignore$)'
+          IGNORED: '^(website/|scripts/uptime/|scripts/analytics/|docs/|\.claude/|\.agents/|[^/]+\.md$|\.gitignore$)'
         run: |
           git -c credential.helper='!gh auth git-credential' fetch --depth=1 origin main
           newer=$(git diff --name-only HEAD FETCH_HEAD | grep -vE "$IGNORED" || true)
@@ -77,6 +77,15 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
 
+      # Kamal reuses a builder with this name. Left to create its own, it would
+      # pull BuildKit from Docker Hub, and it has no setting for the image.
+      - name: Create the image builder
+        if: steps.latest.outputs.deploy == 'true'
+        run: >-
+          docker buildx create --name kamal-local-docker-container
+          --driver docker-container
+          --driver-opt image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+
       - name: Validate environment and deploy with Kamal
         if: steps.latest.outputs.deploy == 'true'
         env:
@@ -96,9 +105,7 @@ jobs:
           AWS_REGION: ${{ vars.AWS_REGION || 'auto' }}
           AWS_ENDPOINT_URL_S3: ${{ vars.AWS_ENDPOINT_URL_S3 }}
           BUCKET_NAME: ${{ vars.BUCKET_NAME }}
-          APPSIGNAL_PUSH_API_KEY: ${{ secrets.APPSIGNAL_PUSH_API_KEY }}
           UPTIME_MONITOR_TOKEN: ${{ secrets.UPTIME_MONITOR_TOKEN }}
-          APPSIGNAL_APP_NAME: ${{ vars.APPSIGNAL_APP_NAME || 'Moneygun' }}
         run: |
           for name in KAMAL_HOST SSH_PRIVATE_KEY SSH_KNOWN_HOSTS KAMAL_REGISTRY_PASSWORD RAILS_MASTER_KEY \
             POSTGRES_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY BACKUP_ENCRYPTION_KEY APP_HOST \

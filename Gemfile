@@ -64,7 +64,9 @@ group :development, :test do
 end
 
 group :development do
-  gem "rack-mini-profiler"
+  # Pinned because Bundler skips prereleases; version 6 answers ?pp=agent with a
+  # Markdown profile and adds far less overhead. Drop the pin once 6.0.0 is out.
+  gem "rack-mini-profiler", "6.0.0.pre3"
   gem "stackprof"
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
@@ -121,7 +123,7 @@ gem "simple_form", "~> 5.4"
 gem "allgood", "~> 0.3.0"
 gem "avo", "~> 4.4"
 gem "pghero"
-gem "solid_errors", "~> 0.9.1" # errors in our own database: config/initializers/solid_errors.rb
+gem "solid_errors", "~> 0.11.0" # errors in our own database: config/initializers/solid_errors.rb
 # feature flags
 gem "flipper-active_record"
 gem "flipper-ui"
@@ -141,8 +143,6 @@ end
 
 gem "browser", "~> 6.2"
 gem "rubyzip"
-
-gem "appsignal"
 
 gem "brakeman", "~> 8.0", group: :development
 gem "strong_migrations", "~> 3.0" # Catch unsafe migrations before they hit production

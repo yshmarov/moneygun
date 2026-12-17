@@ -3,7 +3,7 @@
 <% if @organization.has_access? %>
   <%= render "organizations/subscriptions/plan", subscription: @organization.payment_processor&.subscription %>
 <% else %>
-  <%= render "organizations/subscriptions/pricing" %>
+  <%= render "organizations/subscriptions/pricing", organization: @organization %>
 <% end %>
 
 <br>

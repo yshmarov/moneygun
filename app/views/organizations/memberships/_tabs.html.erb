@@ -1,29 +1,30 @@
+<%# locals: (active_tab:, organization:) -%>
 <% tabs = [
      {
        key: :memberships,
-       path: organization_memberships_path(@organization),
+       path: organization_memberships_path(organization),
        icon: "🤝",
        label: t("organizations.memberships.index.title")
      },
      {
        key: :invitations,
-       path: organization_invitations_path(@organization),
+       path: organization_invitations_path(organization),
        label: t("organizations.invitations.index.title"),
-       badge_count: @organization.invitations.pending.count,
+       badge_count: organization.invitations.pending.count,
        condition: policy(Membership).create?
      },
      {
        key: :requests,
-       path: organization_received_join_requests_path(@organization),
+       path: organization_received_join_requests_path(organization),
        label: t("join_requests.index.title"),
-       badge_count: @organization.received_join_requests.pending.count,
-       condition: policy(Membership).create? && @organization.privacy_setting_restricted?
+       badge_count: organization.received_join_requests.pending.count,
+       condition: policy(Membership).create? && organization.privacy_setting_restricted?
      }
    ] %>
 
 <%= render SectionComponent.new(title: t("organizations.memberships.index.title")) do |component| %>
   <% component.with_action_list do %>
-    <%= link_to t("organizations.invitations.new.title"), new_organization_invitation_path(@organization), data: { turbo_frame: :modal }, class: "btn btn-primary" if policy(Invitation).create? %>
+    <%= link_to t("organizations.invitations.new.title"), new_organization_invitation_path(organization), data: { turbo_frame: :modal }, class: "btn btn-primary" if policy(Invitation).create? %>
   <% end %>
 
   <nav class="tabs tabs-border w-full overflow-x-auto" aria-label="<%= t("organizations.memberships.index.title") %>">

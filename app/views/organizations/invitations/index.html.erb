@@ -1,6 +1,6 @@
 <% content_for :title, t("organizations.invitations.index.title") %>
 
-<%= render "organizations/memberships/tabs", active_tab: :invitations %>
+<%= render "organizations/memberships/tabs", active_tab: :invitations, organization: @organization %>
 
 <%= render SectionComponent.new do %>
   <div class="table-responsive" data-table-collection>

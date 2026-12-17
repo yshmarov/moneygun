@@ -1,4 +1,5 @@
-<%= simple_form_for @endpoint, url: @endpoint.persisted? ? organization_webhook_path(@organization, @endpoint) : organization_webhooks_path(@organization), html: { class: "flex flex-col gap-4" } do |f| %>
+<%# locals: (endpoint:, organization:) -%>
+<%= simple_form_for endpoint, url: endpoint.persisted? ? organization_webhook_path(organization, endpoint) : organization_webhooks_path(organization), html: { class: "flex flex-col gap-4" } do |f| %>
   <%= render "shared/errors", object: f.object %>
   <%= f.input :name, label: t("integrations.name"), input_html: { autocomplete: "off" } %>
   <%= f.input :url, as: :url, label: t("integrations.webhooks.url"), hint: t("integrations.webhooks.url_hint"), input_html: { autocomplete: "off" } %>

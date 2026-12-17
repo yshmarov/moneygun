@@ -46,6 +46,13 @@ class Mcp::ApiCallTest < ActiveSupport::TestCase
     ActiveSupport::Notifications.unsubscribe(failing)
   end
 
+  test "each call is also logged by tool, status and client" do
+    Rails.logger.stubs(:info)
+    Rails.logger.expects(:info).with("mcp_tool_call tool=get_identity status=200 client=assistant.example")
+
+    call("get_identity")
+  end
+
   test "an endpoint that answers without JSON is a failure, not a result" do
     Rails.application.routes.stubs(:call).returns([200, {}, ["<html>"]])
 

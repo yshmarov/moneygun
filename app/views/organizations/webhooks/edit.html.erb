@@ -1,5 +1,5 @@
 <% content_for :title, t("integrations.webhooks.edit") %>
 <%= render SectionComponent.new(full_width: false) do |component| %>
   <% component.with_page_title t("integrations.webhooks.edit"), back_to: organization_webhook_path(@organization, @endpoint) %>
-  <%= render "form" %>
+  <%= render "form", endpoint: @endpoint, organization: @organization %>
 <% end %>

@@ -18,10 +18,13 @@ rails test test/models/user_test.rb:42  # Specific test
 bin/ci                            # Complete local verification gate
 
 bundle exec rubocop -A            # Ruby linting
-bundle exec herb analyze app/views  # ERB linting
+bundle exec herb analyze app       # ERB parse and compile check
+bin/herb-lint app                 # ERB lint rules (.herb.yml); bin/lint runs both
 bin/lint                          # Full local quality/security gate
 i18n-tasks normalize              # Sort i18n keys
 ```
+
+**Slow page in development:** request it with `?pp=agent` (or the header `X-Rack-Mini-Profiler: agent`) before guessing. It returns the timers and grouped SQL with the calling lines as Markdown. Never add `agent_detail=high` on report pages: it prints real SQL values.
 
 ## Architecture
 
