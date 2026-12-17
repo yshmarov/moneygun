@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class ApplicationMailer < ActionMailer::Base
-  email = Rails.application.config_for(:settings).dig(:site, :email)
+  # A Laravel Cloud email resource names its verified sender in MAIL_FROM_ADDRESS.
+  email = ENV["MAIL_FROM_ADDRESS"].presence || Rails.application.config_for(:settings).dig(:site, :email)
   name = Rails.application.config_for(:settings).dig(:site, :name)
 
   default from: email_address_with_name(email, name),

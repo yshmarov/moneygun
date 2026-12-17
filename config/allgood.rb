@@ -119,5 +119,5 @@ end
 
 check "Mail delivery is configured", only: :production do
   make_sure ActionMailer::Base.perform_deliveries, "Action Mailer deliveries are disabled"
-  make_sure ActionMailer::Base.delivery_method == :smtp, "SMTP delivery is not configured"
+  make_sure ActionMailer::Base.delivery_method.in?(%i[smtp resend]), "Neither SMTP nor Resend delivery is configured"
 end
