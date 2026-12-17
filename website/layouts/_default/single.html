@@ -1,0 +1,9 @@
+{{ define "main" }}
+  {{ partial "simple-header.html" . }}
+  <main id="main" class="page">
+    <div class="shell page-body">
+      <h1>{{ .Title }}</h1>
+      {{ .Content }}
+    </div>
+  </main>
+{{ end }}

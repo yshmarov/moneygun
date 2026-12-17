@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="{{ $styles.RelPermalink }}" integrity="{{ $styles.Data.Integrity }}">
     {{ $campaign := resources.Get "js/campaign.js" | minify | fingerprint }}
     <script defer src="{{ $campaign.RelPermalink }}" integrity="{{ $campaign.Data.Integrity }}" data-app-url="{{ site.Params.app_url }}"></script>
+    {{ partial "analytics.html" . }}
     {{ if .IsHome }}{{ partial "jsonld-organization.html" . }}{{ end }}
     <title>{{ .Title }}</title>
   </head>

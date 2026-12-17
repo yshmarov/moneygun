@@ -1,0 +1,12 @@
+{{- /* Lets a visitor switch website analytics off in this browser. The tracker
+       script wires it up and keeps the choice under one localStorage key; without
+       the script (analytics disabled, or JavaScript off) it stays hidden because
+       there is nothing to switch off. */ -}}
+<div class="optout" data-analytics-optout hidden>
+  <p aria-live="polite">
+    <span data-state="on">{{ i18n "analytics_optout_status_on" }}</span>
+    <span data-state="off" hidden>{{ i18n "analytics_optout_status_off" }}</span>
+    <span data-state="signal" hidden>{{ i18n "analytics_optout_status_signal" }}</span>
+  </p>
+  <button type="button" class="button button-small" data-label-on="{{ i18n "analytics_optout_exclude" }}" data-label-off="{{ i18n "analytics_optout_include" }}">{{ i18n "analytics_optout_exclude" }}</button>
+</div>

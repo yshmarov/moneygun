@@ -16,6 +16,12 @@ params:
   # GitHub organization, a review-site listing), added to the JSON-LD as
   # `sameAs` so search engines can connect them to the brand. Empty means none.
   same_as: []
+  # Own, cookie-free visit statistics stored in Cloudflare D1. Off by default,
+  # so a fresh clone sends nothing. See ../docs/analytics.md before enabling.
+  analytics:
+    enabled: false
+    # Where the collector listens; only change it if you moved the Function.
+    # endpoint: '/p/e'
 
 markup:
   goldmark:
