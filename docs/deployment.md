@@ -7,6 +7,8 @@ Moneygun ships two deliberately separate deployment surfaces:
 
 The Rails baseline uses [Kamal](https://kamal-deploy.org/): separate web and GoodJob roles, PostgreSQL with PgHero history, S3-compatible object storage, ClamAV upload scanning, container health checks, bounded shutdowns, registry build caching, and log rotation. The website includes an opt-in Cloudflare Pages workflow.
 
+To deploy without a server, see [Laravel Cloud](laravel-cloud.md).
+
 The checked-in values are examples. Configure them before the first deploy; `bin/doctor` lists the ones that are left, with a fix for each.
 
 ## Prerequisites
