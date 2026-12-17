@@ -17,14 +17,13 @@ class Membership < ApplicationRecord
 
   has_many :data_exports, dependent: :destroy
 
-  enum :role, %w[member admin viewer].index_by(&:itself)
+  enum :role, %w[member admin viewer].index_by(&:itself), validate: true
 
   scope :active, -> { where(deactivated_at: nil) }
   scope :deactivated, -> { where.not(deactivated_at: nil) }
   scope :in_kept_organizations, -> { joins(:organization).merge(Organization.kept) }
 
   validates :user_id, uniqueness: { scope: :organization_id }
-  validates :role, presence: true
   validates :provisioned_via, inclusion: { in: %w[manual invitation sso scim] }
   validate :cannot_change_role_if_only_admin, on: :update
   validate :cannot_demote_owner_from_admin, on: :update
