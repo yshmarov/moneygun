@@ -449,8 +449,8 @@ GEM
     raabro (1.5.0)
     racc (1.8.1)
     rack (3.2.9)
-    rack-mini-profiler (5.0.2)
-      rack (>= 2.1.0)
+    rack-mini-profiler (6.0.0.pre3)
+      rack (>= 2.2.0)
     rack-protection (4.2.2)
       base64 (>= 0.1.0)
       logger (>= 1.6.0)
@@ -724,7 +724,7 @@ DEPENDENCIES
   propshaft
   puma (>= 5.0)
   pundit (~> 2.3)
-  rack-mini-profiler
+  rack-mini-profiler (= 6.0.0.pre3)
   rails (~> 8.1.4, >= 8.1.4.1)
   rails-i18n
   ransack (~> 6.0)
@@ -919,7 +919,7 @@ CHECKSUMS
   raabro (1.5.0) sha256=3f998a7bc84f9c84df3ab580634d2e0a5bda4f0841168d56035f529c9877440a
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rack (3.2.9) sha256=8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc
-  rack-mini-profiler (5.0.2) sha256=06c149325d47a122b131281c4ad32be5f5b1c2dc2d4d1fa545418cce0d84cbf7
+  rack-mini-profiler (6.0.0.pre3) sha256=1f99e64b26c3fe88744112f71e0d9a0a543c330e7377dbf714ab7c29452b80b3
   rack-protection (4.2.2) sha256=0e75764dae462c4041544452ce568bb1f1ced556b791cd32ac479d0781065a99
   rack-session (2.1.2) sha256=595434f8c0c3473ae7d7ac56ecda6cc6dfd9d37c0b2b5255330aa1576967ffe8
   rack-test (2.3.0) sha256=b118d177cc002c572fc1b6fd8d19c9ed5881a36e8d6f689f9e618f9f861241e8

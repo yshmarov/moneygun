@@ -23,6 +23,8 @@ bin/lint                          # Full local quality/security gate
 i18n-tasks normalize              # Sort i18n keys
 ```
 
+**Slow page in development:** request it with `?pp=agent` (or the header `X-Rack-Mini-Profiler: agent`) before guessing. It returns the timers and grouped SQL with the calling lines as Markdown. Never add `agent_detail=high` on report pages: it prints real SQL values.
+
 ## Architecture
 
 ### Multi-tenancy

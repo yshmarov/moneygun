@@ -64,7 +64,9 @@ group :development, :test do
 end
 
 group :development do
-  gem "rack-mini-profiler"
+  # Pinned because Bundler skips prereleases; version 6 answers ?pp=agent with a
+  # Markdown profile and adds far less overhead. Drop the pin once 6.0.0 is out.
+  gem "rack-mini-profiler", "6.0.0.pre3"
   gem "stackprof"
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
