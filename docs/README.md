@@ -25,6 +25,7 @@
 
 - **[Deployment](deployment.md)** - Production deployment with Kamal
 - **[Cloudflared](cloudflared.md)** - Tunnel setup for webhook testing
+- **[Website analytics](analytics.md)** - Cookie-free visit statistics for the website in Cloudflare D1, and how to query them
 
 ### 5. Keep It Clean
 

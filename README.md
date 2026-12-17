@@ -74,6 +74,7 @@ bin/ci
 | [Development](docs/development.md)                 | Tests, linting, and conventions                     |
 | [Linting and audits](docs/linting.md)              | Local quality gate and automated dependency checks  |
 | [Deployment](docs/deployment.md)                   | Production deployment with Kamal                    |
+| [Website analytics](docs/analytics.md)             | Cookie-free visit statistics in Cloudflare D1       |
 | [Website](website/README.md)                       | Main-domain Hugo site and app-subdomain convention  |
 
 ## Design choices
