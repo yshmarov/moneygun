@@ -1,4 +1,8 @@
 require "active_support/core_ext/integer/time"
+require_relative "../../lib/laravel_cloud_environment"
+
+# Before anything below reads HOST or BUCKET_NAME.
+LaravelCloudEnvironment.apply!
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
