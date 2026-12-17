@@ -80,6 +80,16 @@ class ProjectManagement::ProjectsApiTest < ActionDispatch::IntegrationTest
     assert_equal %w[completion_percentage status], response.parsed_body.dig("error", "fields").sort
   end
 
+  test "a malformed JSON body is a bad request, whatever the Accept header says" do
+    path = organization_project_management_projects_path(@organization, format: :json)
+    [{}, { "Accept" => "*/*" }].each do |accept|
+      post path, params: '{"project":', headers: @headers.merge("Content-Type" => "application/json").merge(accept)
+
+      assert_response :bad_request
+      assert_equal "invalid_request", response.parsed_body.dig("error", "code")
+    end
+  end
+
   test "only the scalar allowlist is writable and the body must be well formed" do
     denied = { name: "Denied" }
     [{ budget: 1 }, { secret_token: "x" }, { contact_email: "a@b.c" }, { organization_id: 1 }, { membership_id: 1 }].each do |extra|
