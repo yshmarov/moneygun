@@ -12,4 +12,15 @@ for path in / /robots.txt /sitemap.xml; do
   echo "ok   $path ($status)"
 done
 
+# With analytics enabled the tracker is served and the collector answers, without
+# anything being recorded: a GET is refused with 405 before it reaches the database.
+if [ "${WEBSITE_SMOKE_ANALYTICS:-}" = "true" ]; then
+  status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 15 "$WEBSITE_ORIGIN/p/s.js")"
+  test "$status" = "200" || { echo "FAIL /p/s.js (expected 200, got $status)" >&2; exit 1; }
+  echo "ok   /p/s.js ($status)"
+  status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 15 "$WEBSITE_ORIGIN/p/e")"
+  test "$status" = "405" || { echo "FAIL /p/e (expected 405, got $status)" >&2; exit 1; }
+  echo "ok   /p/e ($status)"
+fi
+
 echo "Website smoke checks passed for $WEBSITE_ORIGIN"
