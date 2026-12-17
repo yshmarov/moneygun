@@ -1,6 +1,6 @@
 <% content_for :title, t("organizations.edit.title") %>
 
-<%= render SectionComponent.new(title: t("organizations.edit.title")) do |component| %>
+<%= render SectionComponent.new(title: t("organizations.edit.title")) do %>
   <%= render "form", organization: @organization %>
 
   <%= render "two_factor_requirement", organization: @organization %>

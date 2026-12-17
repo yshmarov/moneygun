@@ -3,5 +3,5 @@
 <%= render "organizations/tabs", active_tab: :requests %>
 
 <%= render SectionComponent.new do %>
-  <%= render "organizations/table", organizations: @organizations %>
+  <%= render "organizations/table", organizations: @organizations, pagy: @pagy %>
 <% end %>

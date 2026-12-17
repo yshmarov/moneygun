@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs the Herb linter on ERB templates: bin/herb-lint app, bin/herb-lint --fix app.
+# bin/lint, the pre-commit hook and CI all go through here. The linter ships on
+# npm; taking its version from the herb gem in Gemfile.lock keeps both on the
+# same parser. Rules are configured in .herb.yml.
+
+version = File.read(File.expand_path("../Gemfile.lock", __dir__))[/^    herb \(([\d.]+)/, 1]
+abort "bin/herb-lint: herb is not in Gemfile.lock" unless version
+
+exec "npx", "--yes", "@herb-tools/linter@#{version}", *ARGV

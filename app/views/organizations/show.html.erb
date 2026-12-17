@@ -1,5 +1,5 @@
 <% content_for :title, t("organizations.show.title") %>
 
-<%= render SectionComponent.new(full_width: false) do |component| %>
-  <%= render "organizations/table", organizations: [@organization] %>
+<%= render SectionComponent.new(full_width: false) do %>
+  <%= render "organizations/table", organizations: [@organization], pagy: @pagy %>
 <% end %>

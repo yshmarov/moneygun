@@ -3,10 +3,11 @@
         aria-labelledby="turbo-confirm-title"
 >
   <div class="modal-box transition-none max-w-sm">
-    <h3 id="turbo-confirm-title" class="text-lg font-bold"></h3>
+    <%# Turbo fills the title in when it opens the dialog. %>
+    <h3 id="turbo-confirm-title" class="text-lg font-bold"></h3> <%# herb:disable html-no-empty-headings %>
     <p id="turbo-confirm-description" class="text-sm text-base-content/70 mt-2 hidden"></p>
     <input id="turbo-confirm-text-input" type="text" class="input w-full mt-2 hidden"
-           autocomplete="off" />
+           autocomplete="off">
 
     <div class="modal-action">
       <form method="dialog">

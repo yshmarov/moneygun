@@ -1,3 +1,4 @@
+<%# locals: (invitation:, organization:) -%>
 <li class="list-row items-center">
   <div class="list-col-grow min-w-0">
     <div class="font-semibold truncate"><%= invitation.email %></div>
@@ -10,8 +11,8 @@
 
   <% if policy(invitation).destroy? %>
     <%= render "shared/action_menu" do %>
-      <li><%= link_to t("organizations.invitations.index.resend"), resend_organization_invitation_path(@organization, invitation), data: { turbo_method: :post }, role: "menuitem" %></li>
-      <li><%= link_to t("organizations.invitations.index.revoke"), organization_invitation_path(@organization, invitation), data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") }, class: "text-error", role: "menuitem" %></li>
+      <li><%= link_to t("organizations.invitations.index.resend"), resend_organization_invitation_path(organization, invitation), data: { turbo_method: :post }, role: "menuitem" %></li>
+      <li><%= link_to t("organizations.invitations.index.revoke"), organization_invitation_path(organization, invitation), data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") }, class: "text-error", role: "menuitem" %></li>
     <% end %>
   <% end %>
 </li>

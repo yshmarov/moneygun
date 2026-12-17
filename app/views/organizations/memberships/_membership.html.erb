@@ -1,4 +1,4 @@
-<%# locals: (membership:, last_seen_at: nil) -%>
+<%# locals: (membership:, organization:, last_seen_at: nil) -%>
 <% email = membership.user.display_email %>
 <% visible_email = Current.membership.admin? ? email : email&.split("@")&.first %>
 <% last_seen = last_seen_at&.[](membership.user_id) %>
@@ -31,13 +31,13 @@
   <% if policy(membership).edit? || policy(membership).destroy? || policy(membership).reactivate? %>
     <%= render "shared/action_menu" do %>
       <% if policy(membership).edit? %>
-        <li><%= link_to t("organizations.memberships.actions.change_role"), edit_organization_membership_path(@organization, membership), data: { turbo_frame: :modal }, role: "menuitem" %></li>
+        <li><%= link_to t("organizations.memberships.actions.change_role"), edit_organization_membership_path(organization, membership), data: { turbo_frame: :modal }, role: "menuitem" %></li>
       <% end %>
       <% if policy(membership).reactivate? %>
-        <li><%= link_to t("organizations.memberships.actions.reactivate"), reactivate_organization_membership_path(@organization, membership), data: { turbo_method: :patch }, role: "menuitem" %></li>
+        <li><%= link_to t("organizations.memberships.actions.reactivate"), reactivate_organization_membership_path(organization, membership), data: { turbo_method: :patch }, role: "menuitem" %></li>
       <% end %>
       <% if policy(membership).destroy? %>
-        <li><%= link_to membership.user_id == Current.membership.user_id ? t("organizations.memberships.actions.leave") : t("organizations.memberships.actions.remove_access"), organization_membership_path(@organization, membership), data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") }, class: "text-error", role: "menuitem" %></li>
+        <li><%= link_to membership.user_id == Current.membership.user_id ? t("organizations.memberships.actions.leave") : t("organizations.memberships.actions.remove_access"), organization_membership_path(organization, membership), data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") }, class: "text-error", role: "menuitem" %></li>
       <% end %>
     <% end %>
   <% end %>

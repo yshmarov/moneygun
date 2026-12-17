@@ -1,6 +1,6 @@
 <% content_for :title, t("join_requests.index.title") %>
 
-<%= render "organizations/memberships/tabs", active_tab: :requests %>
+<%= render "organizations/memberships/tabs", active_tab: :requests, organization: @organization %>
 
 <%= render SectionComponent.new do %>
   <% if @join_requests.any? %>
