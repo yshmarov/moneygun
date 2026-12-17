@@ -85,7 +85,7 @@ It lists every placeholder and missing key, with a fix for each. It judges your 
 | ------------- | -------------------------------------------------------------------------------------------- |
 | `required`    | Production would not work, or would send people to someone else. The command exits with `1`. |
 | `recommended` | Production works, but still shows the template's name, plans or addresses.                   |
-| `optional`    | A service you may not need, such as AppSignal.                                               |
+| `optional`    | A service you may not need, such as the uptime check.                                        |
 
 Each finding in the JSON has an `id`, `severity`, `title`, `detail`, `fix`, `files` and `docs`. Secrets that exist only in GitHub Actions are reported as missing, because the command cannot see them.
 

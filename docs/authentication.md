@@ -39,7 +39,7 @@ Changing an email address requires sudo authentication and a code delivered to t
 
 ## Disposable email addresses
 
-New and changed addresses are checked against the `nondisposable` list, which a monthly job refreshes. Saved accounts are never re-checked, so an address whose domain joins the list later can still sign in and still be banned, and a domain an organization has verified for SSO is never treated as disposable. The refresh raises, and so reaches AppSignal, when it fails or when the new list blocks a domain that active members use; add such a domain to `excluded_domains` in `config/initializers/nondisposable.rb`.
+New and changed addresses are checked against the `nondisposable` list, which a monthly job refreshes. Saved accounts are never re-checked, so an address whose domain joins the list later can still sign in and still be banned, and a domain an organization has verified for SSO is never treated as disposable. The refresh raises, and so reaches the error list and the operator's inbox, when it fails or when the new list blocks a domain that active members use; add such a domain to `excluded_domains` in `config/initializers/nondisposable.rb`.
 
 ## Language of emails
 

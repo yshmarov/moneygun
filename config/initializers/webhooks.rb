@@ -9,7 +9,7 @@ end
 
 # Receiver URLs can carry credentials, so delivery work runs in its own namespace,
 # which the error store (config/initializers/solid_errors.rb) ignores. An error
-# reporter you add should read the same namespace and do likewise.
+# tracker you add should read the same namespace and do likewise.
 Rails.application.config.to_prepare do
   Integrations::DeliveryJob.before_perform do
     Rails.error.set_context(namespace: "integration_delivery")
