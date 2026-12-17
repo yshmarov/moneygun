@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # Scheduled jobs whose last due run never finished. A job that raises is
-# reported; one that stops being scheduled is silent, and the retention,
-# deadline and purge jobs are legal obligations.
+# reported; one that stops being scheduled is silent, and the cleanup and
+# purge jobs are how the app keeps its data-retention promises.
 module OverdueCronJobs
   GRACE = 1.hour
 
