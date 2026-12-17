@@ -1,6 +1,6 @@
 <% content_for :title, t("organizations.new.title") %>
 
-<%= render SectionComponent.new(title: t("organizations.new.title")) do |component| %>
+<%= render SectionComponent.new(title: t("organizations.new.title")) do %>
   <% if @show_form %>
     <%= render "form", organization: @organization %>
   <% else %>

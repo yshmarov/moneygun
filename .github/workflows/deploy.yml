@@ -77,6 +77,15 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
 
+      # Kamal reuses a builder with this name. Left to create its own, it would
+      # pull BuildKit from Docker Hub, and it has no setting for the image.
+      - name: Create the image builder
+        if: steps.latest.outputs.deploy == 'true'
+        run: >-
+          docker buildx create --name kamal-local-docker-container
+          --driver docker-container
+          --driver-opt image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+
       - name: Validate environment and deploy with Kamal
         if: steps.latest.outputs.deploy == 'true'
         env:

@@ -1,3 +1,4 @@
+<%# locals: (organizations:, pagy: nil) -%>
 <% if organizations.any? %>
   <div class="table-responsive">
     <table>
@@ -36,7 +37,7 @@
       </tbody>
     </table>
   </div>
-  <%= render "shared/pagination", pagy: @pagy if @pagy.present? %>
+  <%= render "shared/pagination", pagy: pagy if pagy.present? %>
 <% else %>
   <%= empty_state icon: "svg/home.svg" %>
 <% end %>

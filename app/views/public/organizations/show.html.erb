@@ -1,7 +1,7 @@
 <% content_for :title, @organization.name %>
 
 <%= modal do %>
-  <%= render SectionComponent.new(full_width: false) do |component| %>
-    <%= render "organizations/table", organizations: [@organization] %>
+  <%= render SectionComponent.new(full_width: false) do %>
+    <%= render "organizations/table", organizations: [@organization], pagy: @pagy %>
   <% end %>
 <% end %>

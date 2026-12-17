@@ -1,5 +1,6 @@
+<%# locals: (project:, organization:) -%>
 <%= simple_form_for(
-      [@organization, :project_management, project],
+      [organization, :project_management, project],
       html: { class: "flex flex-col gap-6" },
       data: {
         controller: "auto-submit unsaved-changes",

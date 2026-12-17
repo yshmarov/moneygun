@@ -11,7 +11,8 @@
       <header class="sticky z-20 top-0">
         <nav class="relative flex justify-center px-6 py-4 bg-base-100" aria-label="<%= t("shared.navigation.home") %>">
           <%= link_to (user_signed_in? ? root_path : Rails.application.config_for(:settings).dig(:site, :website_url)), class: "no-underline" do %>
-            <span class="text-2xl font-bold"><%= Rails.application.config_for(:settings).dig(:site, :name_html)&.html_safe %></span>
+            <%# name_html is trusted markup from config/settings.yml. %>
+            <span class="text-2xl font-bold"><%= Rails.application.config_for(:settings).dig(:site, :name_html)&.html_safe %></span> <%# herb:disable erb-no-unsafe-raw %>
           <% end %>
         </nav>
       </header>

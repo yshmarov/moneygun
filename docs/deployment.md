@@ -80,6 +80,14 @@ bin/ci
 bin/kamal deploy
 ```
 
+### Docker Hub
+
+The GitHub workflows and the image build pull nothing from Docker Hub, so an outage there cannot block CI or a deploy. Ruby (in the `Dockerfile`) and the CI test PostgreSQL come from Amazon's public copy of the official images, `public.ecr.aws/docker/library/...`. BuildKit comes from `mirror.gcr.io`, which is only a cache of Docker Hub: no official copy elsewhere was found. The deploy workflow creates a builder named `kamal-local-docker-container` that uses it, because Kamal reuses a builder with that name and has no setting for the BuildKit image.
+
+Still on Docker Hub: the `postgres` accessory image and the default `BACKUP_IMAGE`. A normal deploy does not pull them, but booting an accessory on a fresh host does. To drop that dependency, publish the backup image (sources in `.docker/postgres-backup/`) to your own registry and set `BACKUP_IMAGE` to it. A local `kamal deploy` reuses your machine's existing builder; if it has none, Kamal creates one from Docker Hub unless you first run the `docker buildx create` command from `.github/workflows/deploy.yml`.
+
+None of this was run against a real registry or host from the repository's tests: image tags were checked against the public registry APIs only.
+
 The web role never runs cron. The GoodJob role owns scheduled work and exposes a database-connected health endpoint on port 7001, so a worker that cannot reach PostgreSQL is not considered healthy.
 
 The worker also owns the persistent `clamav_signatures` volume. It seeds missing virus definitions at boot and refreshes them daily. File-serving controllers fail closed while a protected upload is pending or failed; keep the dedicated `virus_scan` queue and do not remove the signature volume without replacing that scanner contract. PgHero query collection depends on the PostgreSQL accessory's `shared_preload_libraries=pg_stat_statements` command. A daily job deletes PgHero query stats older than 14 days and space stats older than 90, so the history tables stay bounded.

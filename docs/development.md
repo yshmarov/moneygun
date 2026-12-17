@@ -43,7 +43,8 @@ bundle exec rubocop        # Check
 bundle exec rubocop -A     # Auto-fix
 
 # ERB templates
-bundle exec herb analyze app/views
+bundle exec herb analyze app   # Parse and compile check
+bin/herb-lint app              # Lint rules, configured in .herb.yml
 
 # i18n keys
 i18n-tasks normalize       # Sort alphabetically

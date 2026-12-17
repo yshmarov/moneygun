@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # check=error=true
 
 # This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
@@ -11,7 +10,7 @@
 ARG RUBY_VERSION=4.0.10
 ARG CLAMAV_VERSION=1.4.7
 ARG CLAMAV_SHA256=3bbb8ac72e9f9238d51ec6d52d8c34ab78967061ce6d15908fcbe4c4fb2bea3a
-FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
+FROM public.ecr.aws/docker/library/ruby:$RUBY_VERSION-slim AS base
 
 # Rails app lives here
 WORKDIR /rails

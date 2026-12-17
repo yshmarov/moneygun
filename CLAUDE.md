@@ -18,7 +18,8 @@ rails test test/models/user_test.rb:42  # Specific test
 bin/ci                            # Complete local verification gate
 
 bundle exec rubocop -A            # Ruby linting
-bundle exec herb analyze app/views  # ERB linting
+bundle exec herb analyze app       # ERB parse and compile check
+bin/herb-lint app                 # ERB lint rules (.herb.yml); bin/lint runs both
 bin/lint                          # Full local quality/security gate
 i18n-tasks normalize              # Sort i18n keys
 ```
