@@ -34,24 +34,13 @@
 
   // Browsers that ask not to be tracked (Do Not Track, Global Privacy Control).
   function signalsNoTracking() {
-    return (
-      navigator.doNotTrack === '1' ||
-      window.doNotTrack === '1' ||
-      navigator.msDoNotTrack === '1' ||
-      navigator.globalPrivacyControl === true
-    )
+    return navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.msDoNotTrack === '1' || navigator.globalPrivacyControl === true
   }
 
   // Local development, file previews and automated browsers are not visitors.
   function notAVisitor() {
     var host = location.hostname
-    return (
-      location.protocol === 'file:' ||
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '[::1]' ||
-      navigator.webdriver === true
-    )
+    return location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || navigator.webdriver === true
   }
 
   function active() {
@@ -85,7 +74,9 @@
       if (navigator.sendBeacon && navigator.sendBeacon(endpoint, body)) return
     } catch (e) {}
     try {
-      fetch(endpoint, { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'content-type': 'text/plain' } }).catch(function () {})
+      fetch(endpoint, { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'content-type': 'text/plain' } }).catch(
+        function () {}
+      )
     } catch (e) {}
   }
 

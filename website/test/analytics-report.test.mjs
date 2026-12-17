@@ -31,20 +31,36 @@ async function seeded() {
   return db
 }
 
-const run = (db, options) => report({ query: sql => db.sqlite.prepare(sql).all().map(r => ({ ...r })), from: '2026-12-01T00:00:00Z', to: '2026-12-08T00:00:00Z', ...options })
+const run = (db, options) =>
+  report({
+    query: sql =>
+      db.sqlite
+        .prepare(sql)
+        .all()
+        .map(r => ({ ...r })),
+    from: '2026-12-01T00:00:00Z',
+    to: '2026-12-08T00:00:00Z',
+    ...options
+  })
 
 test('the report counts people, visits with the 30-minute rule, pages, sources, campaigns, events and countries', async () => {
   const result = run(await seeded())
 
   assert.deepEqual(result.totals, { visitors: 2, visits: 3, pageviews: 4, 'pages read': 2, 'avg seconds read': 10, 'avg % scrolled': 80 })
-  assert.deepEqual(result.pages, [
-    { path: '/pricing/', pageviews: 2, visitors: 1 },
-    { path: '/', pageviews: 2, visitors: 2 }
-  ].sort((a, b) => b.pageviews - a.pageviews || (a.path < b.path ? -1 : 1)))
-  assert.deepEqual(result.referrers, [
-    { referrer: 'news.example.org', visitors: 1 },
-    { referrer: 'Direct / None', visitors: 1 }
-  ].sort((a, b) => b.visitors - a.visitors || (a.referrer < b.referrer ? -1 : 1)))
+  assert.deepEqual(
+    result.pages,
+    [
+      { path: '/pricing/', pageviews: 2, visitors: 1 },
+      { path: '/', pageviews: 2, visitors: 2 }
+    ].sort((a, b) => b.pageviews - a.pageviews || (a.path < b.path ? -1 : 1))
+  )
+  assert.deepEqual(
+    result.referrers,
+    [
+      { referrer: 'news.example.org', visitors: 1 },
+      { referrer: 'Direct / None', visitors: 1 }
+    ].sort((a, b) => b.visitors - a.visitors || (a.referrer < b.referrer ? -1 : 1))
+  )
   assert.deepEqual(result.campaigns, [{ utm_source: 'newsletter', utm_medium: 'email', utm_campaign: 'launch', visitors: 1 }])
   assert.deepEqual(result.events, [{ name: 'Signup', events: 1, visitors: 1 }])
   assert.deepEqual(result.countries, [{ country: 'DE', visitors: 2 }])
@@ -63,7 +79,10 @@ test('the period is validated before it reaches SQL', () => {
   for (const bad of ["2026-12-01' OR 1=1 --", '2026-13-45', 'yesterday', '2026-12-01T10:00:00+01:00']) {
     assert.throws(() => timestamp(bad, 'from'), /--from must be a date/, bad)
   }
-  assert.throws(() => report({ query: () => [], from: '2026-12-01T00:00:00Z', to: '2026-12-02T00:00:00Z', site: "x'; DROP TABLE hits; --" }), /host name/)
+  assert.throws(
+    () => report({ query: () => [], from: '2026-12-01T00:00:00Z', to: '2026-12-02T00:00:00Z', site: "x'; DROP TABLE hits; --" }),
+    /host name/
+  )
   assert.throws(() => period({ from: '2026-12-08', to: '2026-12-01' }), /before/)
   assert.deepEqual(period({ to: '2026-12-08', now: new Date('2026-12-20T00:00:00Z') }), { from: '2026-12-01T00:00:00Z', to: '2026-12-08T00:00:00Z' })
   assert.deepEqual(period({ now: new Date('2026-12-08T10:00:00.123Z') }), { from: '2026-12-01T10:00:00Z', to: '2026-12-08T10:00:00Z' })

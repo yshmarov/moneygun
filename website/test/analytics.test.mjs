@@ -56,7 +56,20 @@ function browser({
     host: page.host,
     protocol: page.protocol
   }
-  runInNewContext(source, { document, window, navigator, localStorage, location, URL, Date, JSON, Object, Math, String, fetch: () => Promise.reject(new Error('no fetch')) })
+  runInNewContext(source, {
+    document,
+    window,
+    navigator,
+    localStorage,
+    location,
+    URL,
+    Date,
+    JSON,
+    Object,
+    Math,
+    String,
+    fetch: () => Promise.reject(new Error('no fetch'))
+  })
 
   return {
     sent,
@@ -163,7 +176,9 @@ test('data-track attributes become events with properties, on links and on other
   assert.equal(page.sent.at(-1).n, 'Pricing viewed')
 
   const before = page.sent.length
-  page.fire('document', 'click', { target: { closest: selector => (selector === 'a[href]' ? link('/signup/', { dataset: { track: 'Signup start' } }) : null) } })
+  page.fire('document', 'click', {
+    target: { closest: selector => (selector === 'a[href]' ? link('/signup/', { dataset: { track: 'Signup start' } }) : null) }
+  })
   assert.deepEqual(
     page.sent.slice(before).map(s => s.n),
     ['Signup start']

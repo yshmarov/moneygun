@@ -43,9 +43,7 @@ export function report({ query, from, to, site, includeBots = false }) {
   const where = `at >= '${from}' AND at < '${to}'${site ? ` AND site = '${site}'` : ''}`
   const rows = sql => query(sql)
 
-  const [totals] = rows(
-    `SELECT count(DISTINCT visitor) AS visitors, coalesce(sum(name = 'pageview'), 0) AS pageviews FROM ${hits} WHERE ${where}`
-  )
+  const [totals] = rows(`SELECT count(DISTINCT visitor) AS visitors, coalesce(sum(name = 'pageview'), 0) AS pageviews FROM ${hits} WHERE ${where}`)
   // A visit is a run of hits from one visitor with no gap over 30 minutes.
   const [visits] = rows(
     `SELECT count(*) AS visits FROM (

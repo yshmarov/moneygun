@@ -8,8 +8,7 @@ const schema = readdirSync(migrations)
   .map(file => readFileSync(new URL(file, migrations), 'utf8'))
   .join('\n')
 
-export const AGENT =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'
+export const AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'
 
 // The D1 surface collect.ts uses, over a real SQLite database running the real migrations.
 export function d1() {
