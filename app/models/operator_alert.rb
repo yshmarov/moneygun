@@ -10,7 +10,8 @@ module OperatorAlert
   SOURCES = {
     "application.action_dispatch" => "It happened in a web request.",
     "application.active_job" => "It happened in a background job.",
-    "application.runner.railties" => "It happened in a Rails runner script."
+    "application.runner.railties" => "It happened in a Rails runner script.",
+    BrowserError::SOURCE => "It happened in someone's browser."
   }.freeze
 
   class << self

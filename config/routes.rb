@@ -31,6 +31,8 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   post "csp-reports", to: "csp_reports#create"
+  # JavaScript errors (app/javascript/error_reporter.js).
+  post "browser-errors", to: "browser_errors#create"
 
   get "agreements/user_terms", to: "agreements/acceptances#show", defaults: { agreement_key: "user_terms" }, as: :user_terms_agreement
   post "agreements/user_terms", to: "agreements/acceptances#create", defaults: { agreement_key: "user_terms" }, as: :accept_user_terms_agreement
