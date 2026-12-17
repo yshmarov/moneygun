@@ -30,12 +30,11 @@ class ErrorDashboardTest < ActionDispatch::IntegrationTest
   end
 
   test "its JSON API is off, and with a key still needs an administrator's session" do
+    sign_in_as_admin users(:one)
     get "/errors/api/errors.json"
 
     assert_response :not_found
-
     SolidErrors.api_key = "api-key"
-    sign_in_as_admin users(:one)
     get "/errors/api/errors.json", headers: { "Authorization" => "Bearer api-key" }
 
     assert_response :success
