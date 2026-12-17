@@ -16,4 +16,21 @@ grep -Eq 'href=https?://[^ >]+/session/new' public/index.html
 grep -Eq '<script [^>]*data-app-url=https?://' public/index.html
 grep -Fq 'https://github.com/yshmarov/moneygun' public/index.html
 
+# Organization structured data comes from the site configuration, without profile links by default.
+grep -Eq '<script type=application/ld\+json>[^<]*"@type":"Organization"' public/index.html
+if grep -Fq '"sameAs"' public/index.html; then
+  echo "sameAs is present although params.same_as is empty" >&2
+  exit 1
+fi
+
+# The same data with profile links configured.
+variant="$(mktemp -d)"
+trap 'rm -rf "$variant"' EXIT
+cat > "$variant/hugo.yaml" <<'YAML'
+params:
+  same_as: ['https://www.linkedin.com/company/example']
+YAML
+hugo --config hugo.yaml,"$variant/hugo.yaml" --destination "$variant/public" --gc --minify --panicOnWarning > /dev/null
+grep -Fq '"sameAs":["https://www.linkedin.com/company/example"]' "$variant/public/index.html"
+
 echo "Website build checks passed"

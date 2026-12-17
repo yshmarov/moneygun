@@ -10,6 +10,12 @@ params:
   description: 'A production-minded Rails foundation for multi-tenant SaaS applications.'
   app_url: 'https://app.example.com'
   repository_url: 'https://github.com/yshmarov/moneygun'
+  # Logo for the Organization JSON-LD, relative to static/ (or an absolute URL).
+  logo: 'logo.svg'
+  # Profile pages that belong to the same organization (a LinkedIn page, a
+  # GitHub organization, a review-site listing), added to the JSON-LD as
+  # `sameAs` so search engines can connect them to the brand. Empty means none.
+  same_as: []
 
 markup:
   goldmark:
