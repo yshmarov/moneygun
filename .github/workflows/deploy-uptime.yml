@@ -1,0 +1,104 @@
+name: Deploy uptime monitor
+
+# Opt-in: set the repository variable UPTIME_DEPLOY_ENABLED to true after
+# following docs/uptime.md. Deploys the Cloudflare Worker in scripts/uptime
+# (the monitor and the public status page), which runs outside the application's
+# own host so that it can report when that host is down.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/uptime/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-uptime
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.UPTIME_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Deploying with placeholders left in would fail late or, worse, watch the wrong site.
+      - name: Validate uptime environment
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.UPTIME_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          UPTIME_MONITOR_TOKEN: ${{ secrets.UPTIME_MONITOR_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$UPTIME_MONITOR_TOKEN"
+          node scripts/uptime/check-config.mjs
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: scripts/uptime/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+        working-directory: scripts/uptime
+
+      - name: Run tests
+        run: npm test
+        working-directory: scripts/uptime
+
+      - name: Check types
+        run: npm run typecheck
+        working-directory: scripts/uptime
+
+      # Secrets travel with the deploy and are added to the Worker's existing
+      # ones; an alert webhook is optional, so an empty one is left out.
+      - name: Write Worker secrets
+        env:
+          UPTIME_MONITOR_TOKEN: ${{ secrets.UPTIME_MONITOR_TOKEN }}
+          ALERT_WEBHOOK_URL: ${{ secrets.UPTIME_ALERT_WEBHOOK_URL }}
+        run: |
+          umask 077
+          node -e 'const out = {}; for (const key of ["UPTIME_MONITOR_TOKEN", "ALERT_WEBHOOK_URL"]) if (process.env[key]) out[key] = process.env[key]; process.stdout.write(JSON.stringify(out))' > "$RUNNER_TEMP/uptime-secrets.json"
+
+      # The schema first: a Worker that needs a new table must find it there.
+      - name: Apply database migrations
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
+        with:
+          apiToken: ${{ secrets.UPTIME_CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: d1 migrations apply DB --remote
+          workingDirectory: scripts/uptime
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
+        with:
+          apiToken: ${{ secrets.UPTIME_CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --secrets-file ${{ runner.temp }}/uptime-secrets.json
+          workingDirectory: scripts/uptime
+
+      - name: Remove Worker secrets file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/uptime-secrets.json"
+
+      # A new custom domain can take a few minutes to get its certificate.
+      - name: Smoke-test the status page
+        run: |
+          domain=$(node --input-type=module -e 'import { readConfig } from "./scripts/uptime/query.mjs"; console.log(readConfig().domain)')
+          test -n "$domain"
+          curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors --max-time 20 "https://$domain/" | grep -q '<title>'

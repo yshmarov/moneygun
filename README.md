@@ -74,6 +74,7 @@ bin/ci
 | [Development](docs/development.md)                 | Tests, linting, and conventions                     |
 | [Linting and audits](docs/linting.md)              | Local quality gate and automated dependency checks  |
 | [Deployment](docs/deployment.md)                   | Production deployment with Kamal                    |
+| [Uptime monitor](docs/uptime.md)                   | Optional outside monitor and public status page     |
 | [Website](website/README.md)                       | Main-domain Hugo site and app-subdomain convention  |
 
 ## Design choices

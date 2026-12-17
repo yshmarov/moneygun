@@ -5,10 +5,11 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     # A filter here rather than a job that decides: that job billed a runner
-    # minute on every run. The website has its own workflow, ci-website.yml.
+    # minute on every run. The website and the uptime monitor have their own workflows.
     # Keep in step with IGNORED in deploy.yml.
     paths-ignore:
       - 'website/**'
+      - 'scripts/uptime/**'
       - 'docs/**'
       - '*.md'
       - '.claude/**'
@@ -18,6 +19,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'website/**'
+      - 'scripts/uptime/**'
       - 'docs/**'
       - '*.md'
       - '.claude/**'

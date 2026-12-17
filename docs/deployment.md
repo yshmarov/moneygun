@@ -243,6 +243,8 @@ Solid Errors 0.11 also records the message an error was raised with, in each occ
 
 The checks assume everything Moneygun ships with. Remove those for services you do not use, such as ClamAV, or `/health` will never be healthy. One of them fails when a scheduled job's last due run never finished, which catches a job that stopped being scheduled, something error tracking cannot see.
 
+Moneygun ships an optional monitor on Cloudflare that does this and serves a public status page: see [Uptime monitor and status page](uptime.md).
+
 A monitor that stops calling looks exactly like a monitor with nothing to report. So the application watches it: after 15 minutes without a call it emails once, and once more when the calls return. It stays quiet until the first call.
 
 ### Host
