@@ -3,13 +3,15 @@
 // pages, referrers, campaigns, events and countries for a period.
 //
 //   node scripts/analytics/report.mjs --database my-analytics [--from 2026-12-01] [--to 2026-12-08]
-//                                     [--site example.com] [--include-bots] [--local] [--json]
+//                                     [--site example.com] [--include-bots] [--json]
+//                                     [--local [--config wrangler.json] [--persist-to dir]]
 //
 // The period is [from, to): `to` itself is excluded. It defaults to the last 7
 // days. The database name can also come from ANALYTICS_D1_DATABASE. Queries run
 // through `wrangler d1 execute`, so wrangler must be installed and logged in
-// (or CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID set); --local reads the
-// database `wrangler pages dev` keeps on disk instead.
+// (or CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID set); --local reads a
+// local database instead (with wrangler's --config and --persist-to when it
+// was created with them).
 import { execFileSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
@@ -93,9 +95,11 @@ export function wranglerRows(output) {
   return json[0]?.results ?? []
 }
 
-export function d1Query({ database, local = false }) {
+export function d1Query({ database, local = false, config, persistTo }) {
   return sql => {
     const args = ['d1', 'execute', database, local ? '--local' : '--remote', '--json', '--command', sql]
+    if (config) args.push('--config', config)
+    if (persistTo) args.push('--persist-to', persistTo)
     return wranglerRows(execFileSync('wrangler', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }))
   }
 }
@@ -120,13 +124,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         site: { type: 'string' },
         'include-bots': { type: 'boolean', default: false },
         local: { type: 'boolean', default: false },
+        config: { type: 'string' },
+        'persist-to': { type: 'string' },
         json: { type: 'boolean', default: false }
       }
     })
     if (!values.database) throw new Error('Name the D1 database with --database or ANALYTICS_D1_DATABASE')
 
     const result = report({
-      query: d1Query({ database: values.database, local: values.local }),
+      query: d1Query({ database: values.database, local: values.local, config: values.config, persistTo: values['persist-to'] }),
       ...period(values),
       site: values.site,
       includeBots: values['include-bots']

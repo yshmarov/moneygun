@@ -110,7 +110,7 @@ You need a Cloudflare account, the website deployed to Cloudflare Pages (see [de
 
    The script is added only to production builds. Under `hugo server` it is left out.
 
-5. Deploy, then check: `https://example.com/p/s.js` returns the script, a `GET` of `https://example.com/p/e` returns 405, and a visit shows up with `wrangler d1 execute ANALYTICS --remote --command "SELECT count(*) FROM hits"` (see querying below). When the variable is set, the workflow's smoke test checks the first two.
+5. Deploy, then check: `https://example.com/p/s.js` returns the script, a `GET` of `https://example.com/p/e` returns 405, and a visit shows up with `wrangler d1 execute my-site-analytics --remote --command "SELECT count(*) FROM hits"` (see querying below). When the built site includes the script, the deploy workflow's smoke test checks the first two.
 
 To try the collector locally against a throwaway database, build with analytics enabled, then from `website/` apply the migrations to a local database and serve the site with the Function (use the same `--persist-to` directory for both; `<config>` is the temporary configuration described above):
 
@@ -125,7 +125,7 @@ Each tracked hit is one Function invocation and a few D1 statements, so traffic 
 
 ### What has not been tried against Cloudflare
 
-The migrations and the collector were run against a local D1 database and `wrangler pages dev`, and the report script's queries were run on that local D1. Creating the database, the dashboard binding, remote migrations and the workflow steps were not run against a real account; check each on your first deploy.
+The migrations and the collector were run against a local D1 database and `wrangler pages dev`, and the report script was run on that local D1 through `wrangler d1 execute --local`. Creating the database, the dashboard binding, remote migrations, `wrangler d1 execute --remote` (including finding the database by name without a configuration file) and the workflow steps were not run against a real account; check each on your first deploy. The website build was checked with Hugo 0.160; CI pins 0.168.
 
 ## Query it
 
@@ -137,7 +137,7 @@ node scripts/analytics/report.mjs --database my-site-analytics --site example.co
 node scripts/analytics/report.mjs --database my-site-analytics --include-bots
 ```
 
-It prints visitors, visits, page views and average reading time, then top pages, referrers, campaigns, events and countries. It runs `wrangler d1 execute --remote`, so wrangler must be logged in (or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set). `--local` reads wrangler's local database instead, `--include-bots` uses the raw tables, and `ANALYTICS_D1_DATABASE` can replace `--database`.
+It prints visitors, visits, page views and average reading time, then top pages, referrers, campaigns, events and countries. It runs `wrangler d1 execute --remote`, so wrangler must be logged in (or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set). `--local` reads a local database instead (add `--config` and `--persist-to` if you created it with them, as in the local trial above), `--include-bots` uses the raw tables, and `ANALYTICS_D1_DATABASE` can replace `--database`.
 
 For anything else, use SQL directly:
 

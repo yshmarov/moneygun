@@ -94,7 +94,8 @@ jobs:
           workingDirectory: website
 
       - name: Smoke-test deployed website
-        env:
-          WEBSITE_SMOKE_ANALYTICS: ${{ vars.ANALYTICS_D1_DATABASE_ID != '' && 'true' || '' }}
-        run: bin/smoke "$HUGO_BASEURL"
+        run: |
+          # The built site decides: /p/s.js exists only when params.analytics.enabled is true.
+          if [ -s public/p/s.js ]; then export WEBSITE_SMOKE_ANALYTICS=true; fi
+          bin/smoke "$HUGO_BASEURL"
         working-directory: website

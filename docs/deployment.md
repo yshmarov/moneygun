@@ -139,7 +139,7 @@ Variables:
 - `WEBSITE_URL`, for example `https://example.com`
 - `CLOUDFLARE_PAGES_PROJECT`
 
-Optional variable `ANALYTICS_D1_DATABASE_ID`: set it when the website uses its own [analytics](analytics.md). The workflow then applies the D1 migrations in `scripts/analytics/migrations/` before each deploy, and its smoke test checks `/p/s.js` and `/p/e`. The API token then also needs the D1 Edit permission. Creating the D1 database and binding it to the Pages project as `ANALYTICS` are manual steps, described in the analytics guide.
+Optional variable `ANALYTICS_D1_DATABASE_ID`: set it when the website uses its own [analytics](analytics.md). The workflow then applies the D1 migrations in `scripts/analytics/migrations/` before each deploy. When `params.analytics.enabled` is true, its smoke test also checks `/p/s.js` and `/p/e`. The API token then also needs the D1 Edit permission. Creating the D1 database and binding it to the Pages project as `ANALYTICS` are manual steps, described in the analytics guide.
 
 Attach the apex domain to that Pages project and configure DNS in Cloudflare. The workflow injects `WEBSITE_URL` as Hugo's `baseURL`; the application origin remains the checked-in `params.app_url`. It then deploys and checks `/`, `/robots.txt`, and `/sitemap.xml`. Website-only commits do not start a Kamal deployment.
 

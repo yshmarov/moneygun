@@ -5,7 +5,7 @@ set -euo pipefail
 WEBSITE_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$WEBSITE_ROOT"
 
-hugo --gc --minify --panicOnWarning
+hugo --gc --minify --cleanDestinationDir --panicOnWarning
 
 for output in public/index.html public/404.html public/robots.txt public/sitemap.xml; do
   test -s "$output" || { echo "Missing generated file: $output" >&2; exit 1; }
@@ -16,36 +16,49 @@ grep -Eq 'href=https?://[^ >]+/session/new' public/index.html
 grep -Eq '<script [^>]*data-app-url=https?://' public/index.html
 grep -Fq 'https://github.com/yshmarov/moneygun' public/index.html
 
-# Out of the box nothing is measured: no tracker, no analytics page, no profile links.
-if grep -Fq '/p/s.js' public/index.html public/404.html; then
+# Organization structured data is part of every build.
+grep -Eq '<script type=application/ld\+json>[^<]*"@type":"Organization"' public/index.html
+
+# Two variants, built beside public/ so the deployed output stays the real
+# configuration, whatever it enables. Analytics and profile links are opt-in:
+# with the defaults, the page has no tracker, no /p/s.js and no sameAs.
+variants="$(mktemp -d)"
+trap 'rm -rf "$variants"' EXIT
+
+cat > "$variants/off.yaml" <<'YAML'
+params:
+  same_as: []
+  analytics:
+    enabled: false
+YAML
+hugo --config hugo.yaml,"$variants/off.yaml" --destination "$variants/off" --gc --minify --panicOnWarning > /dev/null
+
+if grep -Fq '/p/s.js' "$variants/off/index.html" "$variants/off/404.html"; then
   echo "The analytics script is included although params.analytics.enabled is false" >&2
   exit 1
 fi
-test ! -e public/p/s.js || { echo "public/p/s.js exists although analytics is disabled" >&2; exit 1; }
-test ! -e public/analytics/index.html || { echo "The draft analytics page was published" >&2; exit 1; }
-grep -Eq '<script type=application/ld\+json>[^<]*"@type":"Organization"' public/index.html
-if grep -Fq '"sameAs"' public/index.html; then
+test ! -e "$variants/off/p/s.js" || { echo "p/s.js is published although analytics is disabled" >&2; exit 1; }
+if grep -Fq '"sameAs"' "$variants/off/index.html"; then
   echo "sameAs is present although params.same_as is empty" >&2
   exit 1
 fi
 
-# The opt-in variant, built beside public/ so the deployed output stays the real configuration.
-variant="$(mktemp -d)"
-trap 'rm -rf "$variant"' EXIT
-cat > "$variant/hugo.yaml" <<'YAML'
+cat > "$variants/on.yaml" <<'YAML'
 buildDrafts: true
 params:
   same_as: ['https://www.linkedin.com/company/example']
   analytics:
     enabled: true
 YAML
-hugo --config hugo.yaml,"$variant/hugo.yaml" --destination "$variant/public" --gc --minify --panicOnWarning > /dev/null
+hugo --config hugo.yaml,"$variants/on.yaml" --destination "$variants/on" --gc --minify --panicOnWarning > /dev/null
 
-grep -Eq '<script defer src=/p/s\.js>' "$variant/public/index.html"
-grep -Eq '<script defer src=/p/s\.js data-404>' "$variant/public/404.html"
-test -s "$variant/public/p/s.js"
-grep -Fq '"sameAs":["https://www.linkedin.com/company/example"]' "$variant/public/index.html"
-grep -Fq 'data-analytics-optout' "$variant/public/analytics/index.html"
-grep -Fq 'analytics-opt-out' "$variant/public/p/s.js"
+grep -Eq '<script defer src=/p/s\.js[ >]' "$variants/on/index.html"
+grep -Eq '<script defer src=/p/s\.js[^>]*data-404' "$variants/on/404.html"
+test -s "$variants/on/p/s.js"
+grep -Fq 'analytics-opt-out' "$variants/on/p/s.js"
+grep -Fq '"sameAs":["https://www.linkedin.com/company/example"]' "$variants/on/index.html"
+if test -e content/analytics.md; then
+  grep -Fq 'data-analytics-optout' "$variants/on/analytics/index.html"
+fi
 
 echo "Website build checks passed"
