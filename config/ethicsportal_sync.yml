@@ -109,7 +109,6 @@ adapt:
   - scripts/analytics
   - website/functions/p/e.ts
   - website/test/analytics-collect.test.mjs
-  - website/test/uptime-monitor.test.mjs
   - website/layouts/partials/jsonld-organization.html
 
 exclude:
