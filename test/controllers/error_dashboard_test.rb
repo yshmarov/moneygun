@@ -29,6 +29,24 @@ class ErrorDashboardTest < ActionDispatch::IntegrationTest
     assert_select("script") { |scripts| scripts.each { assert_equal nonce, it["nonce"] } }
   end
 
+  test "its JSON API is off, and with a key still needs an administrator's session" do
+    get "/errors/api/errors.json"
+
+    assert_response :not_found
+
+    SolidErrors.api_key = "api-key"
+    sign_in_as_admin users(:one)
+    get "/errors/api/errors.json", headers: { "Authorization" => "Bearer api-key" }
+
+    assert_response :success
+    reset!
+    get "/errors/api/errors.json", headers: { "Authorization" => "Bearer api-key" }
+
+    assert_response :not_found
+  ensure
+    SolidErrors.api_key = nil
+  end
+
   test "nobody else finds it" do
     get "/errors"
 
