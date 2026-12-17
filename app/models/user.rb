@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
-  class PlatformAdminGranted < StandardError; end
-
   include AgreementSubject
   include User::Authentication
   include User::Banning
@@ -135,10 +133,6 @@ class User < ApplicationRecord
       action: "user.admin_changed",
       metadata: { changes: { admin: saved_change_to_admin } }
     )
-    return unless admin?
-
-    Appsignal.send_error(PlatformAdminGranted.new("Platform admin access granted")) do
-      Appsignal.add_tags(user_id: id, granted_by_user_id: Current.user&.id)
-    end
+    OperatorAlert.admin_granted(self, by: Current.user) if admin?
   end
 end

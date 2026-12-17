@@ -21,10 +21,8 @@ class ErrorStoreTest < ActiveSupport::TestCase
       report("page failed")
     end
 
-    ErrorStore::PRIVATE_NAMESPACES.each do |namespace|
-      assert_no_difference -> { SolidErrors::Error.count } do
-        report("https://receiver.example/secret failed", context: { namespace: })
-      end
+    assert_no_difference -> { SolidErrors::Error.count } do
+      report("https://receiver.example/secret failed", context: { namespace: "integration_delivery" })
     end
   end
 

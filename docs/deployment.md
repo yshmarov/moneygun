@@ -16,7 +16,6 @@ The checked-in values are examples. Configure them before the first deploy; `bin
 - A container registry account
 - An S3-compatible bucket
 - Production email delivery and application credentials
-- An AppSignal application and Push API key when production monitoring is enabled
 
 ## Configuration
 
@@ -54,8 +53,6 @@ export UPTIME_MONITOR_TOKEN=... # optional, see Watching production
 The secrets may also live in `.env`. The values in the table above may not: Kamal reads `config/deploy.yml` with exported variables only, so run `set -a; . ./.env; set +a` first if you keep them there.
 
 When `RAILS_MASTER_KEY` is not exported, local deploys fall back to `config/master.key`. Never commit that file. Keep the master key and database password in a password manager; losing either can make production data unrecoverable.
-
-AppSignal reports only from containers that receive `APPSIGNAL_PUSH_API_KEY`: `.kamal/secrets` reads it from `.env` or the exporting shell and `config/deploy.yml` passes it as a container secret. The key is deliberately not read from Rails credentials, which anyone holding the master key can decrypt; with that fallback every local `RAILS_ENV=production` boot filed its errors against the production app. Existing deployments that kept the key in credentials must move it to `.env` or CI secrets before the next deploy, or the Allgood AppSignal check will fail. `APPSIGNAL_ACTIVE=false` still disables reporting for production-mode diagnostics. Health probes of `/up` are ignored so they do not use up the plan's request quota.
 
 Production database sessions cancel any query that runs longer than 15 seconds (`DB_STATEMENT_TIMEOUT`), so a runaway query cannot hold a Puma thread and a connection indefinitely. Migrations set their own limits through Strong Migrations; for a long one-off task run it with the limit lifted: `bin/kamal app exec --roles=web -p "env DB_STATEMENT_TIMEOUT=0 bin/rails some:task"`. The connection pool (`DB_POOL`, default 50) is a ceiling, not a match for the thread count: connections open on demand, and GoodJob and Solid Cable hold some beyond the request threads. Prepared statements stay on because the app talks to its own PostgreSQL accessory with no pooler in between; if you put PgBouncer in transaction mode in front of it, set `prepared_statements: false` in `config/database.yml`.
 
@@ -120,11 +117,9 @@ Repository or environment variables:
 - `AWS_ENDPOINT_URL_S3` (optional)
 - `BUCKET_NAME`
 - `BACKUP_BUCKET_NAME` (optional; defaults to `BUCKET_NAME`)
-- `APPSIGNAL_APP_NAME` (optional; defaults to `Moneygun`)
 
 Optional workflow secrets:
 
-- `APPSIGNAL_PUSH_API_KEY` records a release marker after a successful Kamal deploy.
 - `UPTIME_MONITOR_TOKEN` turns on `/health` for an uptime monitor (see [Watching production](#watching-production)).
 - `DEPLOY_FAILURE_WEBHOOK_URL` receives a small JSON notification when deployment fails.
 - `GHCR_PRUNE_TOKEN` is required only when registry pruning is enabled; use a narrowly scoped package token owned by the same account as the package.
@@ -191,30 +186,68 @@ Four things tell you when production is unwell. Each covers what the others cann
 
 | Watches                                        | Tells you through                | Needs                                 |
 | ---------------------------------------------- | -------------------------------- | ------------------------------------- |
-| Errors in requests and jobs                    | Email, and the list at `/errors` | Nothing                               |
+| Errors in requests, jobs and browsers          | Email, and the list at `/errors` | Nothing                               |
 | Whether the uptime monitor still runs          | Email                            | An uptime monitor calling `/health`   |
 | Whether the application answers and is healthy | Your uptime monitor              | `UPTIME_MONITOR_TOKEN` and a monitor  |
 | The host under the containers                  | Webhook or email from the host   | `bin/server-health-install`, run once |
+
+No outside supplier monitors the application: Moneygun no longer ships AppSignal or any other APM. What it answers instead:
+
+| Question                                 | Where to look                                                                       |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| Is it up?                                | Your uptime monitor calling `/health`                                               |
+| What failed?                             | `/errors`, and `bin/server-health-alert` for a 500 the error store could not record |
+| What is slow?                            | `bin/log-stats` for endpoints, `/pghero` for queries                                |
+| Did every scheduled job run?             | The "Scheduled jobs ran when they were due" check in `/health`                      |
+| Did a page's JavaScript fail?            | `/errors`, class `BrowserError`                                                     |
+| Did someone get, or use, platform admin? | An email to the operator, for every grant and every admin sign-in                   |
+| How did memory, load and disk develop?   | `journalctl -t container-memory` and `journalctl -t host-usage` on the host         |
+
+### Logs and numbers
+
+Production logs go to the host journal for 30 days (see Logging above). `bin/log-stats` reads them over SSH and prints requests, 5xx answers, the median, the 95th percentile and the slowest time for each endpoint. The host does the counting, so only totals leave it, never a path or an error message:
+
+```bash
+bin/log-stats                 # the last 7 days, the 30 slowest endpoints by p95
+bin/log-stats "24 hours ago" 50
+```
+
+It connects to `KAMAL_HOST` as `SSH_USER` (default `root`), and nothing is installed or booted on the host.
+
+Other numbers are single log lines, each with fixed fields and no endpoint, organization or exception message:
+
+| Find lines with                  | What they hold                                                            |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `webhook_attempt`                | One line per webhook send: result, reason, attempt, duration, queue delay |
+| `mcp_tool_call`                  | One line per assistant tool call: tool, status, client                    |
+| `journalctl -t container-memory` | Memory of every container and Puma worker, every 5 minutes                |
+| `journalctl -t host-usage`       | Load, disk, available memory and swap of the host, every 5 minutes        |
+
+An app that wants metrics in a monitoring service can subscribe to the `deliver.webhooks` and `tool_call.mcp` notifications, as `config/initializers/webhooks.rb` and `config/initializers/mcp_logging.rb` do.
 
 ### Errors
 
 Every error that reaches `Rails.error` is stored in the application's own database and listed at `/errors` for administrators. A new error, or one that returns after you resolved it, sends an email with its class and a link. The email leaves out the message, because messages can quote customer data, and at most 20 are sent an hour. Emails go out in production only.
 
-Errors are deleted after 30 days. Messages and backtraces are stored as they are, so treat `/errors` like any other page with personal data. Errors from webhook delivery are not stored, because receiver URLs can hold credentials. An error caused by the database being down cannot be stored either: the uptime monitor covers that.
+Errors are deleted after 30 days. Messages and backtraces are stored as they are, so treat `/errors` like any other page with personal data. Errors from webhook delivery are not stored, because receiver URLs can hold credentials: `config/initializers/solid_errors.rb` tells Solid Errors to ignore the `integration_delivery` namespace, and an error tracker you add should do likewise. An error caused by the database being down cannot be stored either: the uptime monitor covers that, and so does the host check, which reports any page that answered 500.
 
-AppSignal runs alongside. If the error list is all you need, remove the `appsignal` gem, its check in `config/allgood.rb`, and the code that calls it (`grep -rn Appsignal app config`).
+JavaScript errors are stored here too, as `BrowserError`. `app/javascript/error_reporter.js` is a small classic script, loaded before the import map, that posts uncaught errors, unhandled promise rejections, a Turbo frame the response did not contain, and a page whose JavaScript never started, to `/browser-errors`. Only the error's name, its places in the app's own assets and the page (controller and action, such as `sessions#new`) are kept. The message and the page address never leave the browser, because either can quote what is on the page. The IP address and browser version are not stored. Errors from outside the app's own files, such as a browser extension's, are dropped, and so are those from a tab opened before the last deploy. At most 60 an hour are kept, 10 per visitor. Stimulus writes to the browser console, not to the page, when a controller file fails to load, so that case is not recorded.
+
+Two other things email the operator, because they are the ones to know about at once: a user being granted platform admin access (with who granted it), and a platform admin signing in (with the device, and a link to end that session). They are not rate limited.
+
+Solid Errors 0.11 also records the message an error was raised with, in each occurrence's context. The email still never quotes it. It can serve the list as JSON when `SOLIDERRORS_API_KEY` is set; it is off otherwise, and as the engine is mounted behind the admin gate it would still need an admin session.
 
 ### Uptime
 
 `GET /health` runs every check in `config/allgood.rb` and answers `200` or `503` with the names of the failing checks, never their details. Set `UPTIME_MONITOR_TOKEN` to a long random value (`openssl rand -hex 32`) and have a monitor outside this host call it at least every 5 minutes with the header `Authorization: Bearer <token>`. Without the token the endpoint does not exist. `/up` stays the cheap check that Kamal's proxy uses.
 
-The checks assume everything Moneygun ships with. Remove those for services you do not use, such as AppSignal, or `/health` will never be healthy.
+The checks assume everything Moneygun ships with. Remove those for services you do not use, such as ClamAV, or `/health` will never be healthy. One of them fails when a scheduled job's last due run never finished, which catches a job that stopped being scheduled, something error tracking cannot see.
 
 A monitor that stops calling looks exactly like a monitor with nothing to report. So the application watches it: after 15 minutes without a call it emails once, and once more when the calls return. It stays quiet until the first call.
 
 ### Host
 
-`bin/server-health-alert` runs on the host from cron, every 5 minutes. It reports a disk over 80% full, low memory, swap in use, load above the number of CPUs, a missing or unhealthy container, no database backup for 36 hours, processes killed for lack of memory, and crashes of Ruby or native code. A crashed Puma worker is replaced without a trace in the application, so this is the only place it shows.
+`bin/server-health-alert` runs on the host from cron, every 5 minutes. It reports a disk over 80% full, low memory, swap in use, load above the number of CPUs, a missing or unhealthy container, no database backup for 36 hours, processes killed for lack of memory, crashes of Ruby or native code, and any page that answered 500 in the last 10 minutes (named by controller and action, never by path or message). A crashed Puma worker is replaced without a trace in the application, and a failure of the error store's own database cannot be stored, so these are the only places they show. Every run also writes the memory of each container and Puma worker, and the host's load, disk, available memory and swap, to the system log (see Logs and numbers).
 
 ```bash
 bin/server-health-install
@@ -227,6 +260,18 @@ ssh root@HOST 'SERVER_HEALTH_ENV=/etc/moneygun/server-health.env server-health-a
 ```
 
 The thresholds are in the same file. A continuing problem is announced once an hour. Run the installer again after changing the script; it keeps your settings. Without a webhook or SMTP, alerts only reach the host's system log.
+
+### Keeping or adding an APM
+
+Moneygun used to ship [AppSignal](https://www.appsignal.com/) and dropped it, so an app that merges `moneygun/main` loses these. To keep it, or to use another APM, add back:
+
+- the gem, `gem "appsignal"`, and `bundle install`;
+- `config/appsignal.rb`, from the [AppSignal Ruby configuration docs](https://docs.appsignal.com/ruby/configuration/options.html). Keep `integration_delivery` in `config.ignore_namespaces`, because webhook receiver URLs can carry credentials, and call `Appsignal.set_namespace("integration_delivery")` in the `before_perform` block of `config/initializers/webhooks.rb` next to the `Rails.error.set_context` line. Set `config.send_session_data = false`;
+- `plugin :appsignal` in `config/puma.rb`;
+- the push key as a Kamal secret: `APPSIGNAL_PUSH_API_KEY=$(.kamal/dotenv APPSIGNAL_PUSH_API_KEY)` in `.kamal/secrets`, the same name under `env.secret` in `config/deploy.yml`, and as a secret in `.github/workflows/deploy.yml`. Keep it out of Rails credentials, or every local production boot reports to the production app;
+- optionally, a `check "AppSignal error reporting is active"` in `config/allgood.rb`, and a deploy marker in `.kamal/hooks/post-deploy` (AppSignal's [markers API](https://docs.appsignal.com/api/markers.html)).
+
+Its error reports then run beside `/errors` rather than replacing it. Nothing else in Moneygun refers to it: webhook sends and tool calls are published as `deliver.webhooks` and `tool_call.mcp` notifications, which your own initializer can turn into metrics. Tell the people whose data it receives, and add it to your list of subprocessors, before you switch it on.
 
 ## Backups and recovery
 
@@ -258,7 +303,7 @@ Object-storage versioning, encryption, and access boundaries are provider respon
 - `prune-registry.yml` is disabled until `GHCR_PRUNE_ENABLED=true`. Scheduled runs preserve the newest 20 tagged application releases and all child manifests they reference. Manual runs default to dry-run. Configure `GHCR_PACKAGE_NAME` and `GHCR_CACHE_PACKAGE_NAME` when package names differ from repository defaults.
 - `dependabot-auto-merge.yml` enables auto-merge only for eligible Dependabot patch and minor updates after required checks succeed.
 
-These workflows are operational controls, not substitutes for watching the error list, AppSignal, GitHub Actions, backup age, disk consumption, and the actual provider dashboards.
+These workflows are operational controls, not substitutes for watching the error list, GitHub Actions, backup age, disk consumption, and the actual provider dashboards.
 
 ## Production checklist
 
@@ -270,5 +315,5 @@ These workflows are operational controls, not substitutes for watching the error
 6. Object storage permits the application credentials to read, write, and delete only the intended bucket.
 7. Database and object-storage restore drills have succeeded, and `bin/backup-lifecycle check` reports no drift.
 8. `website/bin/smoke https://example.com`, `bin/smoke https://app.example.com`, the web role, the job role, ClamAV freshness, and a real email sign-in are healthy after deployment.
-9. AppSignal has received a deploy and a test error from the production environment, and the error appears at `/errors` and in the operator's inbox.
+9. A test error from the production environment appears at `/errors` and in the operator's inbox.
 10. An uptime monitor calls `/health`, and `server-health-alert --test` on the host delivers.

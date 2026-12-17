@@ -39,7 +39,7 @@ Tools are not hand-written. `Mcp::Catalog` builds one tool per operation in `con
 - Browsers on other sites may call `/mcp` and the OAuth endpoints with a bearer token (CORS allows any origin, never credentials). Hosts are checked by the MCP library against the app's configured host.
 - Request bodies on `/mcp` and `/oauth/*` are capped by `RequestBodyLimit`.
 - The consent form posts to the assistant's redirect address, so that page drops the `form-action` CSP directive. Redirect addresses that point at this app (including `www.`) are refused at registration.
-- Every tool call publishes an `ActiveSupport::Notifications` event, `tool_call.mcp`, with the tool, status and client.
+- Every tool call publishes an `ActiveSupport::Notifications` event, `tool_call.mcp`, with the tool, status and client, and writes one `mcp_tool_call` line with the same three fields to the application log (`config/initializers/mcp_logging.rb`), so you can see which tools each assistant picks and which it gets wrong. Arguments are never logged.
 
 ## Gems
 
