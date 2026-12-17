@@ -645,3 +645,28 @@ footer div div {
     transition-duration: 0.01ms !important;
   }
 }
+
+.page {
+  padding-block: 4rem 6rem;
+}
+
+.page-body {
+  max-width: 44rem;
+}
+
+.page-body h1 {
+  margin-bottom: 1.5rem;
+}
+
+.optout {
+  margin-block: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.optout[hidden],
+.optout [hidden] {
+  display: none;
+}

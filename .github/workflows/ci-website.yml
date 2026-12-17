@@ -6,11 +6,13 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'website/**'
+      - 'scripts/analytics/**'
       - '.github/workflows/ci-website.yml'
   push:
     branches: [main]
     paths:
       - 'website/**'
+      - 'scripts/analytics/**'
       - '.github/workflows/ci-website.yml'
 
 concurrency:
@@ -40,3 +42,12 @@ jobs:
 
       - name: Build and verify website
         run: website/bin/check
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+
+      # Node's own test runner and node:sqlite: nothing to install.
+      - name: Test analytics
+        run: node --test 'website/test/*.test.mjs'

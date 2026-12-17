@@ -50,6 +50,7 @@
 # the production image.
 /test
 /script
+/scripts/analytics
 /scripts/uptime
 /website
 

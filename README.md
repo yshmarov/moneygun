@@ -75,6 +75,7 @@ bin/ci
 | [Linting and audits](docs/linting.md)              | Local quality gate and automated dependency checks  |
 | [Deployment](docs/deployment.md)                   | Production deployment with Kamal                    |
 | [Uptime monitor](docs/uptime.md)                   | Optional outside monitor and public status page     |
+| [Website analytics](docs/analytics.md)             | Cookie-free visit statistics in Cloudflare D1       |
 | [Website](website/README.md)                       | Main-domain Hugo site and app-subdomain convention  |
 
 ## Design choices

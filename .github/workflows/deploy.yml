@@ -42,7 +42,7 @@ jobs:
         id: latest
         env:
           GH_TOKEN: ${{ github.token }}
-          IGNORED: '^(website/|scripts/uptime/|docs/|\.claude/|\.agents/|[^/]+\.md$|\.gitignore$)'
+          IGNORED: '^(website/|scripts/uptime/|scripts/analytics/|docs/|\.claude/|\.agents/|[^/]+\.md$|\.gitignore$)'
         run: |
           git -c credential.helper='!gh auth git-credential' fetch --depth=1 origin main
           newer=$(git diff --name-only HEAD FETCH_HEAD | grep -vE "$IGNORED" || true)

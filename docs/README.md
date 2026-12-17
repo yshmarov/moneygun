@@ -26,6 +26,7 @@
 - **[Deployment](deployment.md)** - Production deployment with Kamal
 - **[Uptime monitor and status page](uptime.md)** - Optional Cloudflare Worker that watches the app from outside and serves a public status page
 - **[Cloudflared](cloudflared.md)** - Tunnel setup for webhook testing
+- **[Website analytics](analytics.md)** - Cookie-free visit statistics for the website in Cloudflare D1, and how to query them
 
 ### 5. Keep It Clean
 

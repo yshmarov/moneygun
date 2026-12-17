@@ -1,0 +1,10 @@
+{{ define "main" }}
+  {{ partial "simple-header.html" . }}
+  <main id="main" class="page">
+    <div class="shell page-body">
+      <h1>Page not found</h1>
+      <p>The page you asked for does not exist or has moved.</p>
+      <p><a class="button" href="{{ site.Home.RelPermalink }}">Back to the home page</a></p>
+    </div>
+  </main>
+{{ end }}

@@ -10,6 +10,7 @@ on:
     paths-ignore:
       - 'website/**'
       - 'scripts/uptime/**'
+      - 'scripts/analytics/**'
       - 'docs/**'
       - '*.md'
       - '.claude/**'
@@ -20,6 +21,7 @@ on:
     paths-ignore:
       - 'website/**'
       - 'scripts/uptime/**'
+      - 'scripts/analytics/**'
       - 'docs/**'
       - '*.md'
       - '.claude/**'

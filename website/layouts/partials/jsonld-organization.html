@@ -1,0 +1,15 @@
+{{- /* Organization structured data. Name, URL, logo and description come from the
+       site configuration; params.same_as lists the organization's other profiles. */ -}}
+{{ $organization := dict
+  "@context" "https://schema.org"
+  "@type" "Organization"
+  "@id" (printf "%s#organization" site.Home.Permalink)
+  "name" site.Title
+  "url" site.Home.Permalink
+  "logo" (site.Params.logo | default "logo.svg" | absURL)
+  "description" site.Params.description
+}}
+{{ with site.Params.same_as }}
+  {{ $organization = merge $organization (dict "sameAs" .) }}
+{{ end }}
+<script type="application/ld+json">{{ $organization | jsonify | safeJS }}</script>
