@@ -64,7 +64,6 @@ updates:
       docker:
         patterns:
           - '*'
+    # Docker tags aren't semantic versions, so Dependabot accepts only default-days here.
     cooldown:
       default-days: 3
-      semver-minor-days: 7
-      semver-major-days: 14
