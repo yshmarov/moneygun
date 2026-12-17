@@ -15,6 +15,6 @@ class Integrations::DeliveryJobTest < ActiveJob::TestCase
     WebhookDelivery.expects(:find_by).with { namespace = ActiveSupport::ExecutionContext.to_h[:namespace] }.returns(nil)
     Integrations::DeliveryJob.perform_now(-1)
 
-    assert_includes ErrorStore::PRIVATE_NAMESPACES, namespace
+    assert SolidErrors.ignore_if.call(context: { namespace: })
   end
 end
