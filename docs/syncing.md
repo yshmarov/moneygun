@@ -58,6 +58,16 @@ Two things were left open on purpose:
 - the Avo authorization, menu and advanced-search plugins, which are paid;
 - a threat model in `SECURITY.md`, which each application has to write for itself.
 
+A second December review covered EthicsPortal through `3bfaabfd0`, one pull request per area:
+
+- **Small fixes:** a malformed API body gets 400, an unknown membership role 422, and jobs whose records can't load because the database dropped are retried. Organization logos load lazily, and the MCP Origin check is left to the gem. Crass 1.0.10 and rack-mini-profiler 6, whose `?pp=agent` gives a Markdown profile.
+- **Tooling:** templates are checked against Herb's lint rules, and the Ruby base image, CI database and image builder no longer come from Docker Hub.
+- **Watching production without a supplier:** Moneygun dropped AppSignal. Errors from the server and from browsers go to the app's own store (solid_errors 0.11), `/health` names scheduled jobs that stopped running, `bin/log-stats` lists slow endpoints from the logs, and the operator is emailed when someone becomes or signs in as a platform admin ([deployment.md](deployment.md)).
+- **Uptime monitor and status page:** an optional Cloudflare Worker with a D1 database that probes the app from outside, alerts through the same webhook and email as the host checks, and serves a public status page with planned maintenance ([uptime.md](uptime.md)).
+- **Website analytics:** optional first-party analytics in D1 with Moneygun's own small script and no outside service, plus Organization structured data ([analytics.md](analytics.md)). EthicsPortal still loads Plausible's script and forwards to Plausible; Moneygun does neither.
+
+That review excluded EthicsPortal's demo requests, its data processing agreement and compliance documents, a lock bump for its own file-encryption fork, and a rollback note that only applied to its deployment.
+
 Never merge the EthicsPortal branch into Moneygun or copy an entire directory. The repositories have different products, schemas, routes, translations, and deployment identities. Copying is appropriate only for self-contained files that are genuinely identical; otherwise adapt and test the behavior.
 
 Run the audit against a committed EthicsPortal revision. If the source checkout is dirty, the command reports that fact; do not copy those working-tree files. Review `git show <revision>:<path>` or a clean worktree so the recorded SHA is reproducible.
