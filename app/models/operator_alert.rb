@@ -38,6 +38,25 @@ module OperatorAlert
               url: routes.allgood_url)
     end
 
+    # Someone got platform admin access. Never rate limited: it is rare, and it
+    # is the alert that matters most when it was not meant to happen.
+    def admin_granted(user, by:)
+      deliver(subject: "A user got platform admin access",
+              lines: ["#{user.email} got platform admin access, granted by #{by&.email || 'a console or script'}.",
+                      "If you did not expect this, remove the access in the admin panel and look at the audit log."],
+              url: user_url(user))
+    end
+
+    # Someone signed in to a platform admin account. A stolen session or sign-in
+    # link is the way in, so the email says which device it was and where to end it.
+    def admin_signed_in(session)
+      device = [session.browser_name, session.platform_name].compact.join(" on ").presence || "an unknown browser"
+      deliver(subject: "A platform admin signed in",
+              lines: ["#{session.user.email} signed in with #{device}.",
+                      "If it was not them, end that session now: #{routes.user_sessions_url}"],
+              url: user_url(session.user))
+    end
+
     def recipient
       site = Rails.application.config_for(:settings)[:site]
       site[:operator_email].presence || site[:email]
@@ -55,6 +74,8 @@ module OperatorAlert
       count = Rails.cache.increment("operator-alerts:#{kind}", 1, expires_in: 1.hour)
       count.nil? || count <= HOURLY_LIMIT
     end
+
+    def user_url(user) = "#{routes.avo_url}/resources/users/#{user.id}"
 
     def format_time(time) = time.utc.strftime("%-d %b %H:%M UTC")
 
