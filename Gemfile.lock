@@ -112,9 +112,6 @@ GEM
       railties (>= 7.1, < 9)
     allgood (0.3.0)
       rails (>= 6.0.0)
-    appsignal (5.0.7)
-      logger
-      rack (>= 2.0.0)
     ast (2.4.3)
     avo (4.5.19)
       actionview (>= 6.1)
@@ -678,7 +675,6 @@ DEPENDENCIES
   active_storage_validations
   agreements (~> 1.0)
   allgood (~> 0.3.0)
-  appsignal
   avo (~> 4.4)
   aws-sdk-s3 (~> 1.248)
   axe-core-capybara
@@ -779,7 +775,6 @@ CHECKSUMS
   addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
   agreements (1.0.0) sha256=6eb232a83b0595bac5099764815a208f10efd3d50b63c3a7180d84554852329c
   allgood (0.3.0) sha256=228fc4456557b04cbf7c313cbc3c25ab457337d51404bd7984dd4286463ad1a5
-  appsignal (5.0.7) sha256=7316aa63071f2cba80be44e3571f7a8fe1e3e18781d4a6029016456df8b1a8e0
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   avo (4.5.19) sha256=1cc343932434e96f9a2c3cfbe9635d09ac53ae4960302c98b9a9a7597d056f0b
   avo-icons (1.4.0) sha256=13368fbadcfe746cacc1fe39cae426b36618ea37d03d8055d71b227383583285

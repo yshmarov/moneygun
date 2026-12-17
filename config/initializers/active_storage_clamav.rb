@@ -10,8 +10,3 @@ ActiveStorageClamav.configure do |config|
   config.max_files = ENV.fetch("CLAMAV_MAX_FILES", 1_000).to_i
   config.max_recursion = ENV.fetch("CLAMAV_MAX_RECURSION", 10).to_i
 end
-
-Rails.application.config.to_prepare do
-  # The gem's jobs bypass ApplicationJob's cron reporting.
-  [ActiveStorageClamav::SweepJob, ActiveStorageClamav::UpdateSignaturesJob].each { it.include(CronCheckIn) }
-end

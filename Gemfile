@@ -142,8 +142,6 @@ end
 gem "browser", "~> 6.2"
 gem "rubyzip"
 
-gem "appsignal"
-
 gem "brakeman", "~> 8.0", group: :development
 gem "strong_migrations", "~> 3.0" # Catch unsafe migrations before they hit production
 gem "lograge", "~> 0.16.0" # Single-line structured logs for production

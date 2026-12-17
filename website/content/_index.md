@@ -24,7 +24,7 @@ features:
   - title: 'Secure file handling'
     description: 'Authenticated Active Storage delivery, safe image analysis, metadata sanitization hooks, and queued ClamAV scanning.'
   - title: 'Production operations'
-    description: 'GoodJob, PgHero, AppSignal, health checks, backups, restore drills, smoke tests, and Kamal deployment.'
+    description: 'GoodJob, PgHero, an error list, health checks, backups, restore drills, smoke tests, and Kamal deployment.'
   - title: 'A UI you can keep'
     description: 'Hotwire, ViewComponent, Tailwind CSS, daisyUI, accessible interaction patterns, dark mode, and responsive navigation.'
 principles:
