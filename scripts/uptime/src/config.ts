@@ -92,7 +92,8 @@ function toSurface(probe: ProbeSetting): Surface {
   const name = typeof probe?.name === 'string' ? probe.name.trim() : ''
   if (!name) throw new Error('Every probe needs a name')
   const key = probe.key === undefined ? slug(name) : String(probe.key)
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(key)) throw new Error(`The probe "${name}" needs letters or digits, or give it a "key" of lower case letters, digits and hyphens`)
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(key))
+    throw new Error(`The probe "${name}" needs letters or digits, or give it a "key" of lower case letters, digits and hyphens`)
   if (typeof probe.path !== 'string' || !/^\/\S*$/.test(probe.path)) throw new Error(`The path of "${name}" must start with / and hold no spaces`)
   return { key, name, path: probe.path, contains: probe.contains?.toString() || null, about: probe.about?.toString().trim() || null }
 }

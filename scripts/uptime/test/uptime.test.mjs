@@ -62,7 +62,11 @@ function network(state) {
 }
 
 const at = minute => Date.parse(`2026-12-07T${minute}:00Z`)
-const rows = (db, sql) => db.sqlite.prepare(sql).all().map(r => ({ ...r }))
+const rows = (db, sql) =>
+  db.sqlite
+    .prepare(sql)
+    .all()
+    .map(r => ({ ...r }))
 
 test('a healthy minute is recorded for every page and sends nothing', async () => {
   const db = d1()
@@ -495,7 +499,15 @@ test('settings default to the pages every Moneygun app has and reject mistakes',
   const bad = overrides => () => parseSettings({ BASE_URL: 'https://app.example.com', ...overrides })
   assert.throws(() => parseSettings({ BASE_URL: 'app.example.com' }), /BASE_URL/)
   assert.throws(bad({ PROBES: [{ name: 'Health', path: '/' }] }), /reserved/)
-  assert.throws(bad({ PROBES: [{ name: 'A b', path: '/' }, { name: 'a-b', path: '/x' }] }), /different/)
+  assert.throws(
+    bad({
+      PROBES: [
+        { name: 'A b', path: '/' },
+        { name: 'a-b', path: '/x' }
+      ]
+    }),
+    /different/
+  )
   assert.throws(bad({ PROBES: [{ name: 'Home', path: 'home' }] }), /start with \//)
   assert.throws(bad({ PROBES: [] }), /between 1 and/)
   assert.throws(bad({ PROBES: Array.from({ length: MAX_PROBES + 1 }, (_, i) => ({ name: `Page ${i}`, path: '/' })) }), /between 1 and/)
@@ -525,14 +537,23 @@ test('a probe keeps its history under a stable key when it is renamed', () => {
 })
 
 test('values reach the database as quoted SQL literals, so a summary cannot inject', () => {
-  assert.equal(bind('INSERT INTO maintenance (summary, n) VALUES (?, ?)', ["Bob's '); DROP TABLE maintenance; --", 3]), "INSERT INTO maintenance (summary, n) VALUES ('Bob''s ''); DROP TABLE maintenance; --', 3)")
+  assert.equal(
+    bind('INSERT INTO maintenance (summary, n) VALUES (?, ?)', ["Bob's '); DROP TABLE maintenance; --", 3]),
+    "INSERT INTO maintenance (summary, n) VALUES ('Bob''s ''); DROP TABLE maintenance; --', 3)"
+  )
   assert.throws(() => bind('SELECT ?', ['a\u0000b']), /Control characters/)
   assert.throws(() => bind('SELECT ?, ?', [1]), /Fewer/)
   assert.throws(() => bind('SELECT ?', [1, 2]), /More/)
 
   const sqlite = new DatabaseSync(':memory:')
   sqlite.exec(schema)
-  sqlite.exec(bind('INSERT INTO maintenance (starts_at, ends_at, summary) VALUES (?, ?, ?)', ['2026-12-20T03:00', '2026-12-20T03:30', "It's a test; DROP TABLE availability"]))
+  sqlite.exec(
+    bind('INSERT INTO maintenance (starts_at, ends_at, summary) VALUES (?, ?, ?)', [
+      '2026-12-20T03:00',
+      '2026-12-20T03:30',
+      "It's a test; DROP TABLE availability"
+    ])
+  )
   assert.equal(sqlite.prepare('SELECT summary FROM maintenance').get().summary, "It's a test; DROP TABLE availability")
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM availability').get().n, 0)
 })

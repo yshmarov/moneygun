@@ -55,7 +55,10 @@ export async function monitor({
   const minute = new Date(scheduledTime).toISOString().slice(0, 16)
   const notify = (text: string) => deliver(fetcher, alerts, `${settings.appName}: ${text}`)
   const excluded = await plannedMaintenance(db, minute, settings.noticeHours)
-  const labels = new Map<string, string>([[HEALTH, 'health checks'], ...settings.surfaces.map(surface => [surface.key, surface.name] as [string, string])])
+  const labels = new Map<string, string>([
+    [HEALTH, 'health checks'],
+    ...settings.surfaces.map(surface => [surface.key, surface.name] as [string, string])
+  ])
   // A failure during planned maintenance is no incident; a recovery still closes one.
   const record = async (target: string, probe: Probe) => {
     if (probe.ok || !excluded) await track(db, notify, labels.get(target) ?? target, target, minute, probe)

@@ -42,14 +42,14 @@ You need a Cloudflare account, the domain you want the status page on in that ac
 
 3. **Edit `wrangler.jsonc`.** Set the Worker `name`, the `routes` pattern (your status domain), and the `vars`:
 
-   | Setting | Meaning | Default |
-   | --- | --- | --- |
-   | `APP_NAME` | Shown on the page and in alerts | `Example App` in the file, `This app` if removed |
-   | `BASE_URL` | Your application's origin, no path | |
-   | `PROBES` | One to six pages: `name` (shown publicly), `path`, optional `contains` (text the page must hold), optional `about`, optional `key` (see below) | Home page `/`, sign-in page `/session/new` |
-   | `MAINTENANCE_NOTICE_HOURS` | Notice that keeps maintenance out of the uptime figure | `48` |
-   | `TARGET_PERCENT` | A day turns red above the downtime this allows | `99.5` (7 minutes a day) |
-   | `ALERT_EMAIL_TO`, `ALERT_EMAIL_FROM` | Same names as `bin/server-health-alert`; used with the email binding below | empty |
+   | Setting                              | Meaning                                                                                                                                        | Default                                          |
+   | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+   | `APP_NAME`                           | Shown on the page and in alerts                                                                                                                | `Example App` in the file, `This app` if removed |
+   | `BASE_URL`                           | Your application's origin, no path                                                                                                             |                                                  |
+   | `PROBES`                             | One to six pages: `name` (shown publicly), `path`, optional `contains` (text the page must hold), optional `about`, optional `key` (see below) | Home page `/`, sign-in page `/session/new`       |
+   | `MAINTENANCE_NOTICE_HOURS`           | Notice that keeps maintenance out of the uptime figure                                                                                         | `48`                                             |
+   | `TARGET_PERCENT`                     | A day turns red above the downtime this allows                                                                                                 | `99.5` (7 minutes a day)                         |
+   | `ALERT_EMAIL_TO`, `ALERT_EMAIL_FROM` | Same names as `bin/server-health-alert`; used with the email binding below                                                                     | empty                                            |
 
    The home page of a Moneygun app redirects to sign-in. A redirect counts as up, because the page answered; probes are not followed. Use `contains` for a check that the page really rendered, such as a form action, and choose text that is not translated.
 

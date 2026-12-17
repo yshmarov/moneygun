@@ -19,7 +19,8 @@ export function placeholders(config) {
   } catch {}
   if (!host || example(host)) found.push(`vars.BASE_URL is "${url}"`)
   const id = config.d1_databases?.[0]?.database_id ?? ''
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) found.push(`d1_databases: database_id is "${id}", not an ID from "wrangler d1 create"`)
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+    found.push(`d1_databases: database_id is "${id}", not an ID from "wrangler d1 create"`)
   return found
 }
 

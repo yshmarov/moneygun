@@ -129,7 +129,13 @@ export function renderStatus(status: Status): string {
   const headline = !status.lastCheck
     ? { tone: 'stale', text: 'Monitoring data is delayed' }
     : down.length
-      ? { tone: 'down', text: unavailableText(down.map(surface => surface.label), status.surfaces.length) }
+      ? {
+          tone: 'down',
+          text: unavailableText(
+            down.map(surface => surface.label),
+            status.surfaces.length
+          )
+        }
       : inProgress
         ? { tone: 'maintenance', text: 'Planned maintenance is in progress' }
         : { tone: 'up', text: 'All services are operational' }

@@ -40,7 +40,10 @@ export async function announce(query, [startsAt, endsAt, summary], { now = Date.
 
 export async function cancel(query, [id], now = Date.now()) {
   if (!/^\d+$/.test(id ?? '')) throw new Error('Give the number of the maintenance, as listed.')
-  const rows = await query('DELETE FROM maintenance WHERE id = ? AND starts_at > ? RETURNING id', [Number(id), new Date(now).toISOString().slice(0, 16)])
+  const rows = await query('DELETE FROM maintenance WHERE id = ? AND starts_at > ? RETURNING id', [
+    Number(id),
+    new Date(now).toISOString().slice(0, 16)
+  ])
   if (!rows.length) throw new Error(`No upcoming maintenance ${id}. Maintenance that has started stays on record.`)
   return `Cancelled ${id}.`
 }
