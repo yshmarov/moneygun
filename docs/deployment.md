@@ -131,7 +131,7 @@ Customize `website/hugo.yaml` first. The production values must describe the sam
 
 Secrets:
 
-- `CLOUDFLARE_API_TOKEN` with access only to the intended Pages project
+- `CLOUDFLARE_API_TOKEN` with Account > Cloudflare Pages > Edit, and Account > D1 > Edit as well once [website analytics](analytics.md) are set up
 - `CLOUDFLARE_ACCOUNT_ID`
 
 Variables:
