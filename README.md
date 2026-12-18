@@ -74,6 +74,7 @@ bin/ci
 | [Development](docs/development.md)                 | Tests, linting, and conventions                     |
 | [Linting and audits](docs/linting.md)              | Local quality gate and automated dependency checks  |
 | [Deployment](docs/deployment.md)                   | Production deployment with Kamal                    |
+| [Laravel Cloud](docs/laravel-cloud.md)             | Deploying without a server, and its limits          |
 | [Uptime monitor](docs/uptime.md)                   | Optional outside monitor and public status page     |
 | [Website analytics](docs/analytics.md)             | Cookie-free visit statistics in Cloudflare D1       |
 | [Website](website/README.md)                       | Main-domain Hugo site and app-subdomain convention  |
@@ -89,7 +90,7 @@ bin/ci
 
 ## Deployment
 
-Moneygun includes Kamal configuration. See the [deployment guide](docs/deployment.md). Configure production mail delivery, Stripe credentials, storage, and a stable `SECRET_KEY_BASE` before enabling authentication or encrypted MFA data.
+Moneygun includes Kamal configuration. See the [deployment guide](docs/deployment.md), or [Laravel Cloud](docs/laravel-cloud.md) to deploy without a server. Configure production mail delivery, Stripe credentials, storage, and a stable `SECRET_KEY_BASE` before enabling authentication or encrypted MFA data.
 
 ## License
 
