@@ -65,7 +65,7 @@ GOOD_JOB_MAX_THREADS=2
 RESEND_API_KEY=re_...
 ```
 
-Add the application credentials your features need (Stripe and the rest) as listed in the [deployment guide](deployment.md#configuration). Set `HOST` only once you use a custom domain (step 8).
+Add the application credentials your features need as listed in the [deployment guide](deployment.md#configuration). Stripe is optional: without `stripe.private_key` the billing pages and paywall links stay hidden, and everything else works. Set `HOST` only once you use a custom domain (step 8).
 
 The editor shows every value, the secret key included, once you click **Reveal secrets**. Don't share your screen while it is open.
 
@@ -123,7 +123,7 @@ Moneygun scans every upload with ClamAV and serves no file it could not scan. Cl
 
 ### Scheduled jobs and sleep
 
-GoodJob's cron runs inside the web process, so it runs only while the app is awake. With scale to zero, hourly and nightly jobs are skipped while nobody uses the app, and the "Scheduled jobs ran when they were due" check in `/health` fails.
+The gotcha most likely to bite: GoodJob's cron runs inside the web process, so it runs only while the app is awake. With scale to zero, hourly and nightly jobs are skipped while nobody uses the app, and the "Scheduled jobs ran when they were due" check in `/health` fails.
 
 Choose one:
 
