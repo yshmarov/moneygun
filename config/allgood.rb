@@ -51,11 +51,11 @@ check "Memory usage is below 90%", only: :production do
   make_sure usage < 90, "Using #{usage}% of the container's #{limit / 1.megabyte} MB"
 end
 
-check "ClamAV virus scanner is installed" do
+check "ClamAV virus scanner is installed", if: -> { UploadScanning.enabled } do
   make_sure system("which", "clamscan", out: File::NULL, err: File::NULL), "clamscan binary not found"
 end
 
-check "ClamAV signatures were refreshed in the past 25 hours", only: :production do
+check "ClamAV signatures were refreshed in the past 25 hours", only: :production, if: -> { UploadScanning.enabled } do
   refreshed_at = last_cron_success_at.call("ActiveStorageClamav::UpdateSignaturesJob")
   make_sure refreshed_at.present? && refreshed_at.to_time > 25.hours.ago, "ClamAV signatures are stale or missing"
 end

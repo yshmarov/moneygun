@@ -65,10 +65,11 @@ class DataExport::GenerateJob < ApplicationJob
     end
   end
 
-  # Only files the virus scan cleared leave the application.
+  # Only files the application would serve leave it: with scanning on, those
+  # the virus scan cleared.
   def write_files(zip, mini_app)
     mini_app.each_file do |name, attachment|
-      next unless ActiveStorageClamav.scan_status(attachment.blob) == "clean"
+      next unless ActiveStorageClamav.servable?(attachment.blob)
 
       zip.put_next_entry(name)
       attachment.blob.download { |chunk| zip.write(chunk) }

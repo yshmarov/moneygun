@@ -245,7 +245,7 @@ Solid Errors 0.11 also records the message an error was raised with, in each occ
 
 `GET /health` runs every check in `config/allgood.rb` and answers `200` or `503` with the names of the failing checks, never their details. Set `UPTIME_MONITOR_TOKEN` to a long random value (`openssl rand -hex 32`) and have a monitor outside this host call it at least every 5 minutes with the header `Authorization: Bearer <token>`. Without the token the endpoint does not exist. `/up` stays the cheap check that Kamal's proxy uses.
 
-The checks assume everything Moneygun ships with. Remove those for services you do not use, such as ClamAV, or `/health` will never be healthy. One of them fails when a scheduled job's last due run never finished, which catches a job that stopped being scheduled, something error tracking cannot see.
+The checks assume everything Moneygun ships with. Remove those for services you do not use, or `/health` will never be healthy. The ClamAV checks switch off by themselves with `CLAMAV_ENABLED=false`, which turns off upload scanning on a host that cannot run ClamAV. One of them fails when a scheduled job's last due run never finished, which catches a job that stopped being scheduled, something error tracking cannot see.
 
 Moneygun ships an optional monitor on Cloudflare that does this and serves a public status page: see [Uptime monitor and status page](uptime.md).
 

@@ -62,8 +62,11 @@ Cloud generates `SECRET_KEY_BASE` in **Custom environment variables**. Add:
 GOOD_JOB_EXECUTION_MODE=async
 GOOD_JOB_ENABLE_CRON=true
 GOOD_JOB_MAX_THREADS=2
+CLAMAV_ENABLED=false
 RESEND_API_KEY=re_...
 ```
+
+`CLAMAV_ENABLED=false` turns off upload scanning, which Cloud cannot run below the Enterprise plan (see [Upload scanning](#upload-scanning)).
 
 Add the application credentials your features need as listed in the [deployment guide](deployment.md#configuration). Stripe is optional: without `stripe.private_key` the billing pages and paywall links stay hidden, and everything else works. Set `HOST` only once you use a custom domain (step 8).
 
@@ -119,7 +122,9 @@ Cloud's error tracking (**Issues**) and Laravel Nightwatch support Laravel PHP a
 
 ### Upload scanning
 
-Moneygun scans every upload with ClamAV and serves no file it could not scan. Cloud's ClamAV build add-on needs the Enterprise plan and about 1 GB of memory per instance, so on other plans uploads are stored but never served. The two ClamAV checks in `/health` fail for the same reason.
+Moneygun scans every upload with ClamAV and serves no file it could not scan. Cloud's ClamAV build add-on needs the Enterprise plan and about 1 GB of memory per instance, so on other plans no scan can run, and without `CLAMAV_ENABLED=false` uploads are stored but never served.
+
+With `CLAMAV_ENABLED=false`, uploads serve straight away, unscanned. That also releases files uploaded while scanning was on and still waiting. The scanning cron jobs and the two ClamAV checks in `/health` are switched off with it. Anyone who can upload a file can then share it through the app, malware included, so keep it for demos and for apps whose uploaders you trust.
 
 ### Scheduled jobs and sleep
 
