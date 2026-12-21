@@ -121,7 +121,7 @@ gem "simple_form", "~> 5.4"
 
 # admin
 gem "allgood", "~> 0.3.0"
-gem "avo", "~> 4.4"
+gem "avo", "~> 4.5"
 gem "pghero"
 gem "solid_errors", "~> 0.11.0" # errors in our own database: config/initializers/solid_errors.rb
 # feature flags
