@@ -1,4 +1,4 @@
-FROM postgres:18.6-alpine
+FROM postgres:19.0-alpine
 
 ARG SUPERCRONIC_VERSION=v0.2.29
 ARG TARGETARCH=amd64
