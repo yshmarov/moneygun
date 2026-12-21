@@ -47,18 +47,23 @@ unless Rails.env.local?
   # Puma itself allows. Unset, one worker: a core count read inside a container
   # is the host's, and that many workers would not fit its memory limit.
   concurrency = ENV.fetch("WEB_CONCURRENCY", "1")
-  workers(concurrency == "auto" ? Concurrent.physical_processor_count : Integer(concurrency))
+  worker_count = concurrency == "auto" ? Concurrent.physical_processor_count : Integer(concurrency)
+  workers worker_count
 
-  # Compact the heap before forking so workers share as much memory as possible
-  # (copy-on-write), which is what keeps each worker's RSS low.
-  before_fork do
-    Process.warmup
-  end
+  # Zero workers is Puma's single mode, which Laravel Cloud runs by default:
+  # nothing forks, and Puma warns at boot about hooks that would never run.
+  if worker_count.positive?
+    # Compact the heap before forking so workers share as much memory as
+    # possible (copy-on-write), which is what keeps each worker's RSS low.
+    before_fork do
+      Process.warmup
+    end
 
-  # Skip full-mark GC while a request is running; out_of_band runs it between
-  # requests instead, when it costs no latency.
-  before_worker_boot do
-    GC.config(rgengc_allow_full_mark: false)
+    # Skip full-mark GC while a request is running; out_of_band runs it
+    # between requests instead, when it costs no latency.
+    before_worker_boot do
+      GC.config(rgengc_allow_full_mark: false)
+    end
   end
 
   out_of_band do

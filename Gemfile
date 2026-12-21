@@ -152,3 +152,6 @@ gem "lograge", "~> 0.16.0" # Single-line structured logs for production
 # Doorkeeper 6.0 final is not released yet; the release candidate carries OAuth 2.1 (PKCE, client ID metadata documents, resource indicators).
 gem "doorkeeper", "6.0.0.rc4"
 gem "mcp", "~> 1.13"
+
+# Email through Resend when RESEND_API_KEY is set, as Laravel Cloud's email resource does: config/initializers/resend.rb
+gem "resend", "~> 1.24"

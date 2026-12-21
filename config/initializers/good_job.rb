@@ -30,12 +30,17 @@ Rails.application.configure do
     purge_data_exports: { cron: "15 3 * * *", class: "DataExport::PurgeJob" },
     purge_unattached_blobs: { cron: "45 3 * * *", class: "ActiveStorage::PurgeUnattachedBlobsJob" },
     purge_soft_deleted_organizations: { cron: "30 4 * * *", class: "Organization::PurgeJob" },
-    sweep_unscanned_uploads: { cron: "10 * * * *", class: "ActiveStorageClamav::SweepJob" },
-    clamav_signature_update: { cron: "0 4 * * *", class: "ActiveStorageClamav::UpdateSignaturesJob" },
     capture_pghero_query_stats: { cron: "*/15 * * * *", class: "PgHero::CaptureQueryStatsJob" },
     capture_pghero_space_stats: { cron: "30 5 * * *", class: "PgHero::CaptureSpaceStatsJob" },
     clean_pghero_stats: { cron: "45 5 * * *", class: "PgHero::CleanStatsJob" }
   }
+
+  if UploadScanning.enabled
+    config.good_job.cron.merge!(
+      sweep_unscanned_uploads: { cron: "10 * * * *", class: "ActiveStorageClamav::SweepJob" },
+      clamav_signature_update: { cron: "0 4 * * *", class: "ActiveStorageClamav::UpdateSignaturesJob" }
+    )
+  end
 
   # On a fresh signature volume the daily 4am cron would leave uploads
   # unscannable until it first runs. Seed freshclam at worker boot when the
@@ -46,7 +51,7 @@ Rails.application.configure do
   # Kamal's handover (deploy_timeout), while the previous release's worker
   # still dequeues and would discard a renamed job class.
   config.after_initialize do
-    if GoodJob.cli? && boolean.cast(ENV.fetch("GOOD_JOB_ENABLE_CRON", false))
+    if UploadScanning.enabled && GoodJob.cli? && boolean.cast(ENV.fetch("GOOD_JOB_ENABLE_CRON", false))
       Rails.application.executor.wrap do
         recently_refreshed = ActiveRecord::Base.connection.select_value(<<~SQL.squish)
           SELECT 1 FROM good_jobs
