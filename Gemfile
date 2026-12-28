@@ -121,7 +121,7 @@ gem "simple_form", "~> 5.4"
 
 # admin
 gem "allgood", "~> 0.3.0"
-gem "avo", "~> 4.4"
+gem "avo", "~> 4.5"
 gem "pghero"
 gem "solid_errors", "~> 0.11.0" # errors in our own database: config/initializers/solid_errors.rb
 # feature flags
@@ -129,7 +129,7 @@ gem "flipper-active_record"
 gem "flipper-ui"
 
 # payments
-gem "pay", "~> 13.8"
+gem "pay", "~> 13.9"
 gem "stripe", "~> 21.1"
 
 # business logic
@@ -138,7 +138,7 @@ gem "agreements", "~> 1.0"
 gem "noticed"
 
 group :production do
-  gem "aws-sdk-s3", "~> 1.248", require: false
+  gem "aws-sdk-s3", "~> 1.249", require: false
 end
 
 gem "browser", "~> 6.2"
@@ -151,4 +151,4 @@ gem "lograge", "~> 0.16.0" # Single-line structured logs for production
 # OAuth 2.1 server and MCP endpoint for AI assistants
 # Doorkeeper 6.0 final is not released yet; the release candidate carries OAuth 2.1 (PKCE, client ID metadata documents, resource indicators).
 gem "doorkeeper", "6.0.0.rc4"
-gem "mcp", "~> 1.13"
+gem "mcp", "~> 1.14"
