@@ -7,7 +7,7 @@
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
-ARG RUBY_VERSION=4.0.10
+ARG RUBY_VERSION=4.1.0
 ARG CLAMAV_VERSION=1.4.7
 ARG CLAMAV_SHA256=3bbb8ac72e9f9238d51ec6d52d8c34ab78967061ce6d15908fcbe4c4fb2bea3a
 FROM public.ecr.aws/docker/library/ruby:$RUBY_VERSION-slim AS base
