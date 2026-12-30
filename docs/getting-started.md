@@ -2,9 +2,9 @@
 
 ## Prerequisites
 
-- Ruby 4.0
+- Ruby 4.1.0
 - PostgreSQL
-- Node.js 20+
+- Node.js 26
 - Hugo Extended 0.160+
 - Stripe CLI (for webhook testing)
 
