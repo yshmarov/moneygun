@@ -46,7 +46,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '24'
+          node-version: 26
 
       # Node's own test runner and node:sqlite: nothing to install.
       - name: Test analytics

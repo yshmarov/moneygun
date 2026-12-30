@@ -42,5 +42,5 @@ The check performs a production Hugo build and verifies the expected page, SEO, 
 The analytics collector, tracker and report script have Node tests that need no install:
 
 ```bash
-node --test 'website/test/*.test.mjs'   # from the repository root, Node 24
+node --test 'website/test/*.test.mjs'   # from the repository root, Node 26
 ```

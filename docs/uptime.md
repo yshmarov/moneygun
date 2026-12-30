@@ -20,7 +20,7 @@ The monitor uses the stable `wrangler` CLI and a plain `wrangler.jsonc`, pinned 
 
 ## Set it up
 
-You need a Cloudflare account, the domain you want the status page on in that account's DNS (for example `status.example.com` under a zone you manage there), and Node 24 locally. Run everything in `scripts/uptime/`.
+You need a Cloudflare account, the domain you want the status page on in that account's DNS (for example `status.example.com` under a zone you manage there), and Node 26 locally. Run everything in `scripts/uptime/`.
 
 1. **Install and test.**
 

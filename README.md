@@ -33,7 +33,7 @@ Moneygun contains no product-specific business domain. The example module is int
 
 ## Quick start
 
-Prerequisites are Ruby 4.0, PostgreSQL, Node.js, Hugo, and the Stripe CLI when developing billing.
+Prerequisites are Ruby 4.1.0, PostgreSQL, Node.js, Hugo, and the Stripe CLI when developing billing.
 
 ```bash
 git clone git@github.com:yshmarov/moneygun.git my-saas

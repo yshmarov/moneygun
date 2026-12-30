@@ -183,13 +183,13 @@ Every new field changes what you tell visitors, so do these together:
 ## Tests and checks
 
 ```bash
-node --test 'website/test/*.test.mjs'   # collector, tracker and report script; Node 24, no install
+node --test 'website/test/*.test.mjs'   # collector, tracker and report script; Node 26, no install
 website/bin/check                        # builds the site, with and without analytics enabled
 ```
 
 The tests run the real migration on SQLite (`node:sqlite`), the real tracker in a fake browser, and the tracker's output through the collector into the human views. The CI workflow for the website runs both.
 
-The collector is TypeScript that Node 24 runs directly and Cloudflare compiles; there is no type-check step in the repository. It was checked once with `tsc` and `@cloudflare/workers-types`, outside the repository.
+The collector is TypeScript that Node 26 runs directly and Cloudflare compiles; there is no type-check step in the repository. It was checked once with `tsc` and `@cloudflare/workers-types`, outside the repository.
 
 ## Forwarding to an outside service
 
