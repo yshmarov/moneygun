@@ -10,11 +10,28 @@ updates:
     open-pull-requests-limit: 5
     groups:
       minor-and-patch:
+        applies-to: version-updates
         patterns:
           - '*'
         update-types:
           - minor
           - patch
+      major:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - major
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+      # Git-ref and prerelease bumps are neither minor, patch nor major, so
+      # without an unfiltered group they arrive as one pull request each.
+      everything-else:
+        applies-to: version-updates
+        patterns:
+          - '*'
     cooldown:
       default-days: 3
       semver-minor-days: 7
@@ -32,6 +49,8 @@ updates:
       github-actions:
         patterns:
           - '*'
+    cooldown:
+      default-days: 3
 
   - package-ecosystem: npm
     directory: /scripts/uptime
@@ -43,6 +62,11 @@ updates:
     open-pull-requests-limit: 5
     groups:
       uptime:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      uptime-security:
+        applies-to: security-updates
         patterns:
           - '*'
     cooldown:
@@ -67,3 +91,9 @@ updates:
     # Docker tags aren't semantic versions, so Dependabot accepts only default-days here.
     cooldown:
       default-days: 3
+    # A newer pg_dump than the server makes dumps the server's own tools need not
+    # read. Move to a new major by hand, with the database.
+    ignore:
+      - dependency-name: postgres
+        update-types:
+          - version-update:semver-major

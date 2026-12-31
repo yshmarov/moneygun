@@ -305,7 +305,7 @@ Object-storage versioning, encryption, and access boundaries are provider respon
 
 - `infrastructure-scan.yml` builds the production image monthly and fails on fixed high or critical image/configuration findings.
 - `prune-registry.yml` is disabled until `GHCR_PRUNE_ENABLED=true`. Scheduled runs preserve the newest 20 tagged application releases and all child manifests they reference. Manual runs default to dry-run. Configure `GHCR_PACKAGE_NAME` and `GHCR_CACHE_PACKAGE_NAME` when package names differ from repository defaults.
-- `dependabot-auto-merge.yml` enables auto-merge only for eligible Dependabot patch and minor updates after required checks succeed.
+- `dependabot-auto-merge.yml` merges a Dependabot pull request, major updates included, once every check it started is green.
 
 These workflows are operational controls, not substitutes for watching the error list, GitHub Actions, backup age, disk consumption, and the actual provider dashboards.
 

@@ -1,13 +1,15 @@
 name: Dependabot auto-merge
 
+# Merges a Dependabot pull request once every workflow it started is green.
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, CI uptime monitor, CI website]
     types: [completed]
 
 permissions:
   contents: write
   pull-requests: write
+  checks: read
 
 jobs:
   merge:
@@ -32,4 +34,12 @@ jobs:
           head=$(jq -r '.headRefOid' <<<"$pr")
           [ "$author" = "app/dependabot" ] || [ "$author" = "dependabot" ] || exit 0
           [ "$head" = "$HEAD_SHA" ] || exit 0
+          # A pull request can start several workflows, and the first to finish must
+          # not merge past the others.
+          unfinished=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs?per_page=100" \
+            --jq '[.check_runs[] | select(.status != "completed" or (.conclusion | IN("success", "skipped", "neutral") | not))] | length')
+          if [ "$unfinished" != 0 ]; then
+            echo "#$number has $unfinished checks still running or not green; waiting for them."
+            exit 0
+          fi
           gh pr merge "$number" --repo "$REPO" --squash --delete-branch

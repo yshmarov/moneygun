@@ -35,5 +35,9 @@ jobs:
       - name: Audit JavaScript dependencies
         run: bin/importmap audit
 
+      - name: Audit the uptime monitor's packages
+        run: npm audit --audit-level=high --package-lock-only
+        working-directory: scripts/uptime
+
       - name: Audit Ruby dependencies
         run: bundle exec bundler-audit check --update
