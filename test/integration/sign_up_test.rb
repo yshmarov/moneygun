@@ -22,7 +22,7 @@ class SignUpTest < ActionDispatch::IntegrationTest
   end
 
   test "someone who already had an account gets no campaign" do
-    post session_path, params: { email_address: users(:one).email, utm_source: "newsletter" }
+    post session_path, params: { browser_check: "1", email_address: users(:one).email, utm_source: "newsletter" }
 
     assert_empty users(:one).reload.campaign_attribution
   end
@@ -75,7 +75,7 @@ class SignUpTest < ActionDispatch::IntegrationTest
 
     added = User.create!(email: "added@example.com")
     organizations(:one).memberships.create!(user: added)
-    post session_path, params: { email_address: added.email }
+    post session_path, params: { browser_check: "1", email_address: added.email }
     perform_enqueued_jobs
     post session_magic_link_path, params: { code: added.magic_links.sole.code }
     perform_enqueued_jobs
@@ -89,7 +89,7 @@ class SignUpTest < ActionDispatch::IntegrationTest
 
   def newcomer = User.find_by!(email: NEWCOMER)
 
-  def ask_for_code(**) = post(session_path, params: { email_address: NEWCOMER, ** })
+  def ask_for_code(**) = post(session_path, params: { browser_check: "1", email_address: NEWCOMER, ** })
 
   def enter_code(**) = post(session_magic_link_path, params: { code: newcomer.magic_links.sole.code, ** })
 

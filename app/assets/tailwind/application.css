@@ -205,6 +205,14 @@
   }
 }
 
+/* Tailwind paints placeholders at 50% of the text colour, about 4:1 on white (WCAG 1.4.3). 60% clears
+   4.5:1 on both themes and on base-200 cards. */
+input::placeholder,
+textarea::placeholder {
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  opacity: 1;
+}
+
 /* Soft badges tint their own colour at low strength, so the coloured text needs a
    darker shade on light surfaces and a lighter one on dark surfaces to clear
    4.5:1 (WCAG 1.4.3). Solid badges and buttons keep the theme palette. */

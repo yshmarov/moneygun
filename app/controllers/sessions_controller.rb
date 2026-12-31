@@ -1,9 +1,13 @@
 # frozen_string_literal: true
 
 class SessionsController < ApplicationController
+  include BrowserCheck
+
   require_unauthenticated_access except: :destroy
   skip_before_action :require_user_terms, :require_onboarding, only: :destroy
   invisible_captcha only: :create
+  require_browser_check only: :create
+  # Per-email bounds the mail one inbox can be made to receive, regardless of source IP.
   rate_limit to: 10, within: 3.minutes, only: :create, name: "ip",
              with: -> { redirect_to new_session_path, alert: t("shared.errors.rate_limit") }
   rate_limit to: 5, within: 15.minutes, only: :create, name: "email",
@@ -54,6 +58,11 @@ class SessionsController < ApplicationController
 
   def email_address
     params.expect(:email_address).strip.downcase
+  end
+
+  def browser_check_failed
+    session[:prefill_email_address] = params[:email_address].to_s.strip.presence
+    redirect_to new_session_path(CampaignAttribution.from(params)), alert: t("shared.browser_check.retry")
   end
 
   # Past the per-inbox cap nothing more is sent, but a stranger spending it must

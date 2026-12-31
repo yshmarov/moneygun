@@ -749,6 +749,9 @@ en:
     boolean:
       'no': 'No'
       'yes': 'Yes'
+    browser_check:
+      javascript_required: Turn on JavaScript in your browser to continue.
+      retry: The page did not finish loading. Please try again.
     danger_zone:
       label: Danger zone
     empty_state:

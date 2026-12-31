@@ -1,0 +1,20 @@
+<%# Inside a form. The inline script covers full page loads in any browser with JavaScript on; the
+    Stimulus controller covers Turbo renders, where a changed session nonce blocks the inline script. %>
+<div hidden data-controller="browser-check"></div>
+<script nonce="<%= content_security_policy_nonce %>" data-turbo-eval="false">
+  (function (form) {
+    while (form && form.tagName !== "FORM") form = form.parentNode;
+    if (!form || form.elements.browser_check) return;
+    var field = document.createElement("input");
+    field.type = "hidden";
+    field.name = "browser_check";
+    field.value = "1";
+    form.appendChild(field);
+  })(document.currentScript);
+</script>
+<noscript><p class="text-sm text-error text-center"><%= t("shared.browser_check.javascript_required") %></p></noscript>
+<% if local_assigns[:failed] %>
+  <div role="alert" class="alert alert-warning">
+    <span><%= t("shared.browser_check.retry") %></span>
+  </div>
+<% end %>

@@ -8,6 +8,25 @@ class AvatarHelperTest < ActionView::TestCase
                  avatar_src(organizations(:one).logo_thumbnail)
   end
 
+  test "avatars reuse the same signed path within five minutes and expire within the configured lifetime" do
+    thumbnail = organizations(:one).logo_thumbnail
+    travel_to Time.utc(2026, 12, 18, 12, 1)
+    path = avatar_src(thumbnail)
+    signed_id = Rails.application.routes.recognize_path(path).fetch(:signed_blob_id)
+
+    travel 3.minutes
+
+    assert_equal path, avatar_src(thumbnail)
+    assert_equal thumbnail.blob, ActiveStorage::Blob.find_signed(signed_id)
+
+    travel 1.minute
+
+    assert_not_equal path, avatar_src(thumbnail)
+    travel ActiveStorage.urls_expire_in - 4.minutes + 1.second
+
+    assert_nil ActiveStorage::Blob.find_signed(signed_id)
+  end
+
   test "renders an image when a source is present" do
     render html: avatar_tag(src: "https://example.com/photo.jpg", alt: "Jane")
 
