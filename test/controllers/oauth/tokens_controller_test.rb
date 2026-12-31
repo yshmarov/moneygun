@@ -186,7 +186,7 @@ class Oauth::TokensControllerTest < ActionDispatch::IntegrationTest
     tokens = connect
     post oauth_revoke_path, params: { token: tokens["refresh_token"], client_id: register }
 
-    assert_response :forbidden
+    assert_equal [400, "unauthorized_client"], [response.status, response.parsed_body["error"]]
     assert_predicate Oauth::Connection.sole, :usable?
     post oauth_revoke_path, params: { token: tokens["refresh_token"], token_type_hint: "refresh_token", client_id: }
 

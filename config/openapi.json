@@ -4770,19 +4770,19 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": ["personal", "organization"],
-            "description": "personal: acts as its user, with that user's current role, in each of their organizations. organization: belongs to one organization and ignores roles; its scopes alone apply."
+            "enum": ["personal", "organization", "connection"],
+            "description": "personal: acts as its user, with that user's current role, in each of their organizations. organization: belongs to one organization and ignores roles; its scopes alone apply. connection: an AI assistant connected through the MCP server, acting as its user in the organizations chosen at consent."
           },
           "name": {
             "type": "string",
             "maxLength": 100,
-            "description": "The name given to the token when it was created, as shown on the token list."
+            "description": "The name given to the token when it was created, as shown on the token list. For a connection, the assistant's name."
           },
           "last_four": {
-            "type": "string",
+            "type": ["string", "null"],
             "minLength": 4,
             "maxLength": 4,
-            "description": "The token's last four characters, as shown on the token list."
+            "description": "The token's last four characters, as shown on the token list. Null for a connection."
           },
           "scopes": {
             "type": "array",

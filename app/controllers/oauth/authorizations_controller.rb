@@ -70,12 +70,12 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
     render_error_response(refusal) if refusal
   end
 
-  # Only an MCP-audienced grant and a query-string redirect are supported.
+  # Only a query-string redirect is supported.
   def refusal_of(authorization)
     if authorization.authorizable?
-      return if authorization.resource_indicators.present? && authorization.response_mode == "query"
+      return if authorization.response_mode == "query"
 
-      authorization.error = authorization.resource_indicators.present? ? Doorkeeper::Errors::UnsupportedResponseMode : Doorkeeper::Errors::InvalidTarget
+      authorization.error = Doorkeeper::Errors::UnsupportedResponseMode
     end
     authorization.error_response
   end

@@ -21,6 +21,8 @@ class Mcp::Tool
   ID = /\A[A-Za-z0-9]{1,64}\z/
   ID_PATTERN = "^[A-Za-z0-9]{1,64}$"
 
+  NEXT_STEP = { "type" => "string", "description" => "What the person must do next, or what the assistant should do next." }.freeze
+
   class InvalidArguments < StandardError; end
 
   attr_reader :operation_id, :verb, :path, :scope
@@ -33,6 +35,7 @@ class Mcp::Tool
     @scope = personal_token_requirement(operation).first
     @parameters = operation.fetch("parameters", []).map { inline(it, document) }
     @body = operation.dig("requestBody", "content", "application/json", "schema")&.then { inline(it, document) }
+    @output_schema = success_schema(document)
     definition
   end
 
@@ -77,13 +80,23 @@ class Mcp::Tool
 
   def define
     tool = self
-    MCP::Tool.define(name:, title: @operation.fetch("summary"), description:, input_schema:, annotations:) do |server_context:, **arguments|
+    MCP::Tool.define(name:, title: @operation.fetch("summary"), description:, input_schema:, output_schema: @output_schema, annotations:) do |server_context:, **arguments|
       server_context[:server].run(tool, arguments)
     end
   end
 
   def description
     @operation.fetch("description")
+  end
+
+  # The shape of a successful result, so an assistant writing code against a
+  # tool knows the fields. A tool that can answer without JSON has none.
+  def success_schema(document)
+    schemas = @operation.fetch("responses").filter_map { |status, response| response.dig("content", "application/json", "schema") || :none if status.start_with?("2") }
+    return if schemas.empty? || schemas.include?(:none)
+
+    schema = inline(schemas.uniq.sole, document)
+    schema.merge("properties" => schema.fetch("properties").merge("next_step" => NEXT_STEP))
   end
 
   def annotations
