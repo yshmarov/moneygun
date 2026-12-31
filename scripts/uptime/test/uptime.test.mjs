@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { monitor } from '../src/monitor.ts'
 import { parseSettings, DEFAULT_PROBES, MAX_PROBES } from '../src/config.ts'
-import { loadStatus, renderStatus, allowedDownMinutes } from '../src/status.ts'
+import { loadStatus, renderFeed, renderStatus, allowedDownMinutes } from '../src/status.ts'
 import { summarize } from '../report.mjs'
 import { announce, cancel } from '../maintenance.mjs'
 import { bind, parseJsonc, readConfig } from '../query.mjs'
@@ -333,9 +333,9 @@ test('a day turns red only past the target minutes, however little of it is meas
 
   const html = renderStatus(await loadStatus(db, at('00:30'), settings))
 
-  assert.match(html, /class="brief" title="5 Dec 2026: 7 min down/)
-  assert.match(html, /class="down" title="6 Dec 2026: 8 min down/)
-  assert.match(html, /class="brief" title="7 Dec 2026: 1 min down/)
+  assert.match(html, /class="brief" tabindex="-1"><span class="tip"><strong>5 Dec 2026<\/strong>7 min down/)
+  assert.match(html, /class="down" tabindex="-1"><span class="tip"><strong>6 Dec 2026<\/strong>8 min down/)
+  assert.match(html, /class="brief" tabindex="-1"><span class="tip"><strong>7 Dec 2026<\/strong>1 min down/)
   assert.match(html, /Up to 7 min down/)
 })
 
@@ -431,7 +431,31 @@ test('the response chart averages answered checks and leaves failed ones out', a
   const html = renderStatus(await loadStatus(db, at('10:05'), settings))
 
   assert.match(html, /200 ms on average/)
-  assert.match(html, /<title>10:00 UTC: 200 ms<\/title>/)
+  assert.match(html, /<span class="readout">10:00 UTC: <strong>200 ms<\/strong><\/span>/)
+})
+
+test('the feed carries outages and planned maintenance, and an outage entry updates when it ends', async () => {
+  const db = d1()
+  const state = { home: 502 }
+  const { fetcher } = network(state)
+  plan(db, '2026-12-07T09:00', '2026-12-10T03:00', '2026-12-10T03:30', 'Database <upgrade>')
+
+  for (const minute of ['10:00', '10:01', '10:02']) await run(db, fetcher, minute)
+  const ongoing = renderFeed(await loadStatus(db, at('10:03'), settings), 'https://status.test')
+
+  assert.match(ongoing, /<title>Home page: unavailable<\/title>/)
+  assert.match(ongoing, /<updated>2026-12-07T10:00:00Z<\/updated>/)
+  assert.match(ongoing, /<title>Planned maintenance: Database &#60;upgrade&#62;<\/title>/)
+  assert.match(ongoing, /10 Dec 2026, 03:00 to 03:30 UTC \(30 min\)/)
+  const id = ongoing.match(/<id>(tag:status\.test,2026:outage\/\d+)<\/id>/)[1]
+
+  state.home = 200
+  for (const minute of ['10:03', '10:04']) await run(db, fetcher, minute)
+  const resolved = renderFeed(await loadStatus(db, at('10:05'), settings), 'https://status.test')
+
+  assert.match(resolved, /<title>Home page: outage resolved<\/title>/)
+  assert.ok(resolved.includes(`<id>${id}</id>`))
+  assert.doesNotMatch(resolved, /Home page: unavailable/)
 })
 
 test('maintenance summaries and configured names are escaped', async () => {
@@ -475,7 +499,11 @@ test('the page is served with a strict policy, from the cache for a minute', asy
   assert.equal(first.headers.get('Cache-Control'), 'no-cache')
   assert.match(await second.text(), /<title>Acme status<\/title>/)
   assert.equal(reads, readsForOnePage, 'the second view reads nothing from D1')
-  assert.doesNotMatch(await (await get()).text(), /<script|<link|<img/)
+  assert.doesNotMatch(await (await get()).text(), /<script|<link rel="stylesheet"|<img/)
+
+  const feed = await get('/feed.atom')
+  assert.match(feed.headers.get('Content-Type'), /^application\/atom\+xml/)
+  assert.match(await feed.text(), /<title>Acme status<\/title>/)
   assert.equal((await get('/other')).status, 404)
   assert.equal((await get('/', 'POST')).status, 405)
 })
