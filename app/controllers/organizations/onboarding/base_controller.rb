@@ -6,6 +6,9 @@ class Organizations::Onboarding::BaseController < Organizations::BaseController
 
   private
 
+  # The person is signed in and onboarded, but these steps have no app bar to switch language from.
+  def centered_locale_select? = true
+
   def authorize_onboarding
     authorize @organization, :edit?
   end
