@@ -4,7 +4,9 @@ OmniAuth.config.logger = Rails.logger
 OmniAuth.config.path_prefix = "/auth"
 # Host authorization already refuses forged hosts before this middleware runs;
 # repeating its list keeps SAML callback URLs safe if that check is ever loosened.
-OmniAuth.config.allowed_hosts = Rails.application.config.hosts.presence
+# Development keeps Rails' default hosts, whose IP ranges and ".localhost"
+# wildcard OmniAuth cannot match, so the list is repeated in production only.
+OmniAuth.config.allowed_hosts = Rails.application.config.hosts.presence if Rails.env.production?
 
 class SamlRequestTracking < OmniAuth::Strategies::SAML
   def request_phase

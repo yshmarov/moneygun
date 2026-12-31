@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "resolv"
 
 class Webhooks::TransportTest < ActiveSupport::TestCase
   # From the Standard Webhooks reference suite. Kept apart from the whsec_

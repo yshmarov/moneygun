@@ -14,3 +14,9 @@ Rails.application.config.filter_parameters << /\Acode\z/
 
 # A webhook URL often carries the receiver's own key in its path or query.
 Rails.application.config.filter_parameters += %w[webhook_endpoint.url webhook.url]
+
+# Searches put whatever was typed, often a name or an email address, in "query", and Avo's in "q".
+Rails.application.config.filter_parameters += [/\Aq\z/, /\Aquery\z/]
+
+# Some MCP clients put the end user's location in the request's _meta object.
+Rails.application.config.filter_parameters << :_meta
