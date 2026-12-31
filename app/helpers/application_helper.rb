@@ -76,6 +76,26 @@ module ApplicationHelper
         icon: "⚙️"
       },
       {
+        name: "Errors",
+        path: "/errors",
+        icon: "🐞"
+      },
+      {
+        name: "Performance",
+        path: "/pulse",
+        icon: "⏱️"
+      },
+      {
+        name: "Database",
+        path: "/pghero",
+        icon: "🗄️"
+      },
+      {
+        name: "Console audits",
+        path: "/console_audits",
+        icon: "🕵️"
+      },
+      {
         name: "Healthcheck",
         path: "/healthcheck",
         icon: "🟢"

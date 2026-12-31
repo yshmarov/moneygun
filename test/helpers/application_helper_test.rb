@@ -35,4 +35,8 @@ class ApplicationHelperTest < ActionView::TestCase
   test "empty_state requires an icon" do
     assert_raises(ArgumentError) { empty_state }
   end
+
+  test "the account page links every tool the admin sidebar does" do
+    assert_empty Admin::Tools::LINKS.values - admin_links.pluck(:path)
+  end
 end
