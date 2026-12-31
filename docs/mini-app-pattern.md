@@ -30,7 +30,7 @@ A module is removable only while the core does not call into it, so the places o
 - `config/routes/organizations.rb` draws the module's route file;
 - `Organization` and `Membership` each include one concern with its associations;
 - `User#retained_footprint?` keeps the account of someone who created records;
-- the sidebar and the organization tabs link to it;
+- `organization_tabs` links to it, which the sidebar, the top bar and the mobile dashboard all read;
 - `DataExport::GenerateJob::MINI_APPS` lists its export;
 - `ApiAccess#api_organization_links` tells API clients where it is;
 - `Integrations::AuditLogRepresentation` names its records in the API's audit trail;

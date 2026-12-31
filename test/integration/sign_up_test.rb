@@ -12,7 +12,7 @@ class SignUpTest < ActionDispatch::IntegrationTest
 
     assert_select "input[type=hidden][name=utm_source][value=newsletter]"
     assert_select "input[type=hidden][name=utm_campaign][value=launch]"
-    assert_select "input[name=unknown]", count: 0
+    assert_select "form[action=?] input[name=unknown]", session_path, count: 0
     ask_for_code utm_source: "newsletter", utm_campaign: "launch"
     ask_for_code utm_source: "different"
     enter_code

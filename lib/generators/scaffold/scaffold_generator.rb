@@ -5,11 +5,10 @@ class ScaffoldGenerator < Rails::Generators::NamedBase
 
   hook_for :scaffold, in: :rails, default: true, type: :boolean
 
+  # The sidebar, the mobile dashboard and the top bar all read this list.
   def add_to_navigation
-    append_to_file "app/views/shared/_sidebar_links.html.erb" do
-      <<~ERB
-        <%= nav_link("#{plural_table_name.titleize}", #{index_helper(type: :path)}, icon: "svg/question-mark-circle.svg") %>
-      ERB
+    inject_into_file "app/helpers/organizations_helper.rb", before: /^      \{ key: :organization,/ do
+      %(      { key: :#{plural_table_name}, label: "#{plural_table_name.titleize}", path: #{index_helper(type: :path)}, icon: "svg/list-bullet.svg" },\n)
     end
   end
 end

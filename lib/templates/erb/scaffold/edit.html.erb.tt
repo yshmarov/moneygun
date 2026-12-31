@@ -1,8 +1,5 @@
 <%% content_for :title, "Editing <%= human_name.downcase %>" %>
 
-<%%= modal do %>
-  <%%= render SectionComponent.new(title: "Editing <%= human_name.downcase %>") do %>
-    <%%= render "form", <%= singular_table_name %>: @<%= singular_table_name %> %>
-    <%%= link_to "Cancel", <%= model_resource_name(prefix: "@") %>, class: "btn btn-secondary" %>
-  <%% end %>
+<%%= modal title: "Editing <%= human_name.downcase %>", close_on_submit: false do %>
+  <%%= render "form", <%= singular_table_name %>: @<%= singular_table_name %> %>
 <%% end %>

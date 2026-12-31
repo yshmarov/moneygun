@@ -49,8 +49,8 @@ class ApiTokensSystemTest < ApplicationSystemTestCase
     assert_axe_clean
   end
 
-  test "an organization administrator sees the organization token card on the settings page" do
-    visit edit_organization_path(organizations(:one))
+  test "an organization administrator sees the organization tokens on the organization page" do
+    visit organization_path(organizations(:one))
 
     assert_text I18n.t("integrations.tokens.organization_title")
   end

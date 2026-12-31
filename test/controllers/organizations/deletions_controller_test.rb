@@ -42,8 +42,8 @@ class Organizations::DeletionsControllerTest < ActionDispatch::IntegrationTest
 
     get organization_deletion_path(@organization)
 
-    assert_redirected_to edit_organization_path(@organization)
-    assert_equal I18n.t("organizations.destroy.has_active_subscription"), flash[:alert]
+    assert_redirected_to organization_path(@organization)
+    assert_equal I18n.t("organizations.edit.destroy_disabled.has_active_subscription"), flash[:alert]
   end
 
   test "only the owner can open it" do
@@ -58,7 +58,7 @@ class Organizations::DeletionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the edit page links to it instead of deleting on click" do
-    get edit_organization_path(@organization)
+    get organization_path(@organization)
 
     assert_select "a[href=?]", organization_deletion_path(@organization)
     assert_select "a[data-turbo-method=delete][href=?]", organization_path(@organization), count: 0

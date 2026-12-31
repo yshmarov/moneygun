@@ -60,7 +60,6 @@ class ConventionsTest < ActiveSupport::TestCase
     app/models/membership.rb
     app/models/organization.rb
     app/models/user.rb
-    app/views/shared/_sidebar_links.html.erb
     config/routes/organizations.rb
   ].freeze
 

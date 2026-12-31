@@ -10,8 +10,8 @@ class WebhooksSystemTest < ApplicationSystemTestCase
   end
 
   test "an administrator registers a webhook after step-up, sees its secret once, sends a test event and deletes it" do
-    visit edit_organization_path(@organization)
-    within(find("section section", text: I18n.t("integrations.webhooks.hint"))) { click_on I18n.t("integrations.tokens.manage") }
+    visit organization_path(@organization)
+    within("main") { click_on I18n.t("integrations.webhooks.title") }
 
     assert_selector "[data-blank-slate]"
     assert_axe_clean

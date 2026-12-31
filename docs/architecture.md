@@ -23,7 +23,6 @@ The `Current` class provides request-scoped context throughout the application:
 Current.organization   # Current organization being accessed
 Current.membership     # Current user's membership in the organization
 Current.user           # Current authenticated user (via membership)
-Current.organizations  # All organizations the user belongs to
 ```
 
 **Always scope queries to the organization:**

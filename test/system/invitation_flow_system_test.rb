@@ -36,9 +36,14 @@ class InvitationFlowSystemTest < ApplicationSystemTestCase
       page.driver.browser.execute_async_script("Promise.all(document.querySelector('dialog').getAnimations({subtree: true}).map(a => a.finished.catch(() => {}))).then(arguments[0])")
 
       assert_axe_clean
-      send_keys :escape
+      dismiss_confirm(I18n.t("shared.forms.unsaved_changes")) { send_keys :escape }
 
-      assert_no_selector "dialog[open]"
+      assert_selector "dialog[open] [aria-invalid=true]"
+      accept_confirm(I18n.t("shared.forms.unsaved_changes")) { send_keys :escape }
+
+      # The frame is cleared on the dialog's close event, a task after focus
+      # returns; pressing Enter before then loses the next dialog to it.
+      assert_no_selector "#modal dialog", visible: :all
       assert_selector "#{trigger}:focus"
     end
   end

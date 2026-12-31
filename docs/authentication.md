@@ -31,7 +31,7 @@ A dangerous action that is a button on a page must ask for the code before the p
 
 ### Requiring two-factor for an organization
 
-An organization admin who has two-factor on their own account can require it of every member from the organization's edit page (`organizations.require_two_factor`, audited). The switch opens a confirmation page that asks for sudo and lists the members who have not set it up yet. Once required, a member without two-factor is sent to set it up when they open the organization, then lands on the page they asked for; bearer-token requests from such a member get `403`. Two-factor cannot be turned off while an organization the person belongs to requires it. A member whose session came from the organization's own enabled SSO connection is not asked again, on the assumption that the identity provider enforces its own MFA; other organizations' providers never count.
+An organization admin who has two-factor on their own account can require it of every member from the organization page (`organizations.require_two_factor`, audited). The switch opens a confirmation page that asks for sudo and lists the members who have not set it up yet. Once required, a member without two-factor is sent to set it up when they open the organization, then lands on the page they asked for; bearer-token requests from such a member get `403`. Two-factor cannot be turned off while an organization the person belongs to requires it. A member whose session came from the organization's own enabled SSO connection is not asked again, on the assumption that the identity provider enforces its own MFA; other organizations' providers never count.
 
 ## Email changes and sessions
 

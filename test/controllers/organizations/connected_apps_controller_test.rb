@@ -55,7 +55,7 @@ class Organizations::ConnectedAppsControllerTest < ActionDispatch::IntegrationTe
   test "ordinary members can neither see nor remove connections" do
     connection = connect(@member, [@organization])
     sign_in @member
-    get edit_organization_path(@organization)
+    get organization_path(@organization)
 
     assert_select "a[href=?]", organization_connected_apps_path(@organization), count: 0
     get organization_connected_apps_path(@organization)
@@ -69,7 +69,7 @@ class Organizations::ConnectedAppsControllerTest < ActionDispatch::IntegrationTe
 
   test "administrators can reach the policy setting during a pause even without connections" do
     Flipper.enable(:mcp_paused)
-    get edit_organization_path(@organization)
+    get organization_path(@organization)
 
     assert_select "a[href=?]", organization_connected_apps_path(@organization)
     get organization_connected_apps_path(@organization)
@@ -82,7 +82,7 @@ class Organizations::ConnectedAppsControllerTest < ActionDispatch::IntegrationTe
   test "while paused a live connection is still listed and can be removed" do
     connection = connect(@member, [@organization])
     Flipper.enable(:mcp_paused)
-    get edit_organization_path(@organization)
+    get organization_path(@organization)
 
     assert_select "a[href=?]", organization_connected_apps_path(@organization)
     get organization_connected_apps_path(@organization)

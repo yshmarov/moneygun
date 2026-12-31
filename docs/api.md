@@ -8,15 +8,15 @@ Everything the API does is the web application's own behavior, reached with a to
 
 There are two kinds of token. Both are sent as `Authorization: Bearer <token>`, both expire after 90 days, and both show the secret exactly once, at creation. Only a SHA-256 digest is stored, so a lost token is replaced, not recovered.
 
-|                        | Personal token                                          | Organization token               |
-| ---------------------- | ------------------------------------------------------- | -------------------------------- |
-| Prefix                 | `mg_pat_`                                               | `mg_oat_`                        |
-| Belongs to             | A user                                                  | One organization                 |
-| Created at             | Account menu, API tokens (`/me/access_tokens`)          | The organization's settings page |
-| Created by             | The user                                                | An organization administrator    |
-| Acts as                | The user, with their current role in each organization  | No one: its scopes alone decide  |
-| Survives staff changes | No: it stops when the user is banned, deleted or leaves | Yes                              |
-| Limit                  | 20 active per user                                      | 20 active per organization       |
+|                        | Personal token                                          | Organization token                |
+| ---------------------- | ------------------------------------------------------- | --------------------------------- |
+| Prefix                 | `mg_pat_`                                               | `mg_oat_`                         |
+| Belongs to             | A user                                                  | One organization                  |
+| Created at             | Account menu, API tokens (`/me/access_tokens`)          | The organization page, API tokens |
+| Created by             | The user                                                | An organization administrator     |
+| Acts as                | The user, with their current role in each organization  | No one: its scopes alone decide   |
+| Survives staff changes | No: it stops when the user is banned, deleted or leaves | Yes                               |
+| Limit                  | 20 active per user                                      | 20 active per organization        |
 
 Creating or revoking a token asks for sudo (a fresh confirmation of the person's identity). Revocation takes effect on the next request.
 

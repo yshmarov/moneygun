@@ -10,7 +10,7 @@ class Organizations::Onboarding::TeamsControllerTest < ActionDispatch::Integrati
     get organization_onboarding_team_url(organization)
 
     assert_response :success
-    assert_select "a[href=?]", new_organization_invitation_path(organization)
+    assert_select "a[href=?]", new_organization_invitation_path(organization, return_to: "onboarding")
     assert_select "a[href=?]", organization_onboarding_subscription_path(organization)
   end
 end

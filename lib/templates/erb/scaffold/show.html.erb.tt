@@ -1,18 +1,20 @@
-<%%= render SectionComponent.new(title: "<%= human_name %>") do |component| %>
+<%% content_for :title, "<%= human_name %>" %>
+
+<%%= render SectionComponent.new do |component| %>
+  <%% component.with_page_title "<%= human_name %>", back_to: <%= index_helper(type: :path) %> %>
   <%% component.with_action_list do %>
-    <%%= link_to "Edit", edit_<%= singular_table_name %>_path(@<%= singular_table_name %>), class: "btn btn-secondary" if policy(@<%= singular_table_name %>).edit? %>
+    <%%= link_to "Edit", edit_<%= singular_table_name %>_path(@<%= singular_table_name %>), data: { turbo_frame: :modal }, class: "btn btn-soft" if policy(@<%= singular_table_name %>).edit? %>
     <div class="inline-block">
-      <%%= button_to "Destroy", @<%= singular_table_name %>, method: :delete, data: { turbo_confirm: "Are you sure?" }, class: "btn btn-error" if policy(@<%= singular_table_name %>).destroy? %>
+      <%%= button_to "Destroy", @<%= singular_table_name %>, method: :delete, data: { turbo_confirm: "Are you sure?" }, class: "btn btn-soft btn-error" if policy(@<%= singular_table_name %>).destroy? %>
     </div>
   <%% end %>
-<%% end %>
 
-<div class="card shadow">
-  <div class="card-body">
+  <dl class="flex flex-col gap-4 rounded-box bg-base-200 p-5">
 <% attributes.each do |attribute| -%>
-    <b><%= attribute.human_name %>:</b>
-    <%%= @<%= singular_table_name %>.<%= attribute.name %> %>
-    <br>
+    <div>
+      <dt class="text-sm text-base-content/70"><%%= <%= class_name %>.human_attribute_name(:<%= attribute.name %>) %></dt>
+      <dd><%%= @<%= singular_table_name %>.<%= attribute.name %> %></dd>
+    </div>
 <% end -%>
-  </div>
-</div>
+  </dl>
+<%% end %>

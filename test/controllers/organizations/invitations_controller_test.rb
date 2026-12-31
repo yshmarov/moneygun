@@ -17,6 +17,24 @@ class Organizations::InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "admin", Invitation.find_by!(email: "invitee@example.com").role
   end
 
+  test "an invitation sent from onboarding returns to the onboarding step" do
+    post organization_invitations_path(@organization), params: { return_to: "onboarding", invitation: { email: "invitee@example.com", role: "member" } }
+
+    assert_redirected_to organization_onboarding_team_path(@organization)
+  end
+
+  test "return_to only knows the onboarding step" do
+    post organization_invitations_path(@organization), params: { return_to: "https://evil.example", invitation: { email: "invitee@example.com", role: "member" } }
+
+    assert_redirected_to organization_memberships_path(@organization, tab: "pending")
+  end
+
+  test "the list of invitations is for the API only" do
+    get organization_invitations_path(@organization)
+
+    assert_response :not_acceptable
+  end
+
   test "cannot invite an active member" do
     assert_no_difference "Invitation.count" do
       post organization_invitations_path(@organization), params: { invitation: { email: users(:one).email, role: "member" } }
