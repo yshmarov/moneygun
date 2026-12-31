@@ -130,7 +130,7 @@ gem "flipper-ui"
 
 # payments
 gem "pay", "~> 13.9"
-gem "stripe", "~> 21.1"
+gem "stripe", "~> 22.0"
 
 # business logic
 gem "refer"
