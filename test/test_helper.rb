@@ -19,7 +19,9 @@ require "mocha/minitest"
 require "webmock/minitest"
 require "agreements/test_helper"
 
-WebMock.disable_net_connect!(allow_localhost: true)
+# The paid Avo add-ons check their licence on every admin page, in tests too, and offer no stub.
+avo_licence_hosts = Rails.application.config.x.avo_pro ? %w[clerk-1.avohq.io clerk-2.avohq.io reports.avohq.io] : []
+WebMock.disable_net_connect!(allow_localhost: true, allow: avo_licence_hosts)
 
 # Every tool call a test makes checks its result against the output schema the tool publishes.
 Mcp::Server::CONFIGURATION.validate_tool_call_results = true
@@ -73,6 +75,13 @@ module ActiveSupport
 
     def enable_two_factor(user)
       user.enable_two_factor!(ROTP::Base32.random)
+    end
+
+    # For what only the paid Avo add-ons do. As a class macro, declare it before any other setup.
+    def self.requires_avo_pro = setup { requires_avo_pro }
+
+    def requires_avo_pro
+      skip "Needs the paid Avo add-ons and a licence key (docs/admin-panel.md)" unless Rails.application.config.x.avo_pro
     end
 
     def sign_in_as_admin(user = users(:one))

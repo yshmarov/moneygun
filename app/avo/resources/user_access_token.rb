@@ -3,6 +3,7 @@
 # Read-only: a token is created and revoked by its owner, and its secret exists
 # nowhere but in the digest, which is never shown.
 class Avo::Resources::UserAccessToken < Avo::BaseResource
+  self.authorization_policy = Admin::ReadOnlyPolicy
   self.model_class = ::User::AccessToken
   self.includes = [:user]
   self.title = :name
@@ -14,13 +15,13 @@ class Avo::Resources::UserAccessToken < Avo::BaseResource
       field :name, as: :text, disabled: true
       field :token_last_four, as: :text, disabled: true
       field :scopes, as: :text, disabled: true, format_using: -> { Array(value).join(", ") }
-      field :expires_at, as: :date_time, disabled: true, format: "DDDD, T"
-      field :revoked_at, as: :date_time, disabled: true, format: "DDDD, T"
-      field :last_used_at, as: :date_time, disabled: true, format: "DDDD, T"
+      field :expires_at, as: :date_time, disabled: true
+      field :revoked_at, as: :date_time, disabled: true
+      field :last_used_at, as: :date_time, disabled: true
       field :last_refusal_code, as: :text, disabled: true
 
       sidebar do
-        field :created_at, as: :date_time, disabled: true, format: "DDDD, T"
+        field :created_at, as: :date_time, disabled: true
       end
     end
   end

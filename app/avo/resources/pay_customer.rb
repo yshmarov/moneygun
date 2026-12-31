@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Avo::Resources::PayCustomer < Avo::BaseResource
+  self.authorization_policy = Admin::ReadOnlyPolicy
   self.title = :processor_id
   self.includes = [:owner]
   self.model_class = ::Pay::Customer

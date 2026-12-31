@@ -6,13 +6,19 @@ require "rails/all"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
-Bundler.require(*Rails.groups)
+# Bundler skips the paid Avo add-ons unless their optional group is installed.
+Bundler.require(*Rails.groups, :avo_pro)
 
 module Moneygun
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
     config.generators.template_engine = :erb
+
+    # Whether the paid Avo add-ons are installed (docs/admin-panel.md).
+    config.x.avo_pro = Gem.loaded_specs.key?("avo-mcp_server")
+    # Their superclasses come from avo-mcp_server.
+    Rails.autoloaders.main.ignore("#{config.root}/app/tools", "#{config.root}/app/policies/avo") unless config.x.avo_pro
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.

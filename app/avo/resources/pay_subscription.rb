@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Avo::Resources::PaySubscription < Avo::BaseResource
+  self.authorization_policy = Admin::ReadOnlyPolicy
   self.title = :processor_id
   self.includes = [:customer]
   self.model_class = ::Pay::Subscription
@@ -16,6 +17,10 @@ class Avo::Resources::PaySubscription < Avo::BaseResource
       }
     }
   }
+
+  def filters
+    filter Avo::Filters::SubscriptionStatus
+  end
 
   def fields
     panel do

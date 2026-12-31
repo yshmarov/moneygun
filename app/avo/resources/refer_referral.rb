@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Avo::Resources::ReferReferral < Avo::BaseResource
+  self.authorization_policy = Admin::ResourcePolicy
   # self.includes = []
   # self.attachments = []
   self.model_class = ::Refer::Referral

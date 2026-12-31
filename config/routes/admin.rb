@@ -9,4 +9,8 @@ constraints AdminConstraint.new do
   mount SolidErrors::Engine, at: "/errors", as: :solid_errors
 end
 
+# An AI client sends an admin here to approve it. The gate above answers 404, so
+# someone signed out gets the sign-in page instead.
+get "admin/avo/mcp_server/authorize", to: "admin/mcp_sign_ins#show"
+
 mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?

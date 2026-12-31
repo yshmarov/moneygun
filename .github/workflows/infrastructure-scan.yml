@@ -22,8 +22,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # The image that ships: with the paid Avo add-ons where both secrets are set.
       - name: Build production image
-        run: docker build -t moneygun:scan .
+        env:
+          BUNDLE_PACKAGER__DEV: ${{ secrets.BUNDLE_PACKAGER__DEV }}
+          BUNDLE_WITH: ${{ secrets.BUNDLE_PACKAGER__DEV != '' && secrets.AVO_LICENSE_KEY != '' && 'avo_pro' || '' }}
+        run: docker build --build-arg BUNDLE_WITH --secret id=BUNDLE_PACKAGER__DEV -t moneygun:scan .
 
       - name: Scan image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
