@@ -36,13 +36,18 @@ export function period({ from, to, now = new Date() } = {}) {
   return { from: start, to: end }
 }
 
+// Ends up inside SQL text too.
+export function siteHost(value) {
+  if (!HOST.test(value)) throw new Error(`--site must be a host name, got "${value}"`)
+  return value
+}
+
 // `query(sql)` runs one statement and returns its rows. The default runs it on
 // D1; tests pass a function over SQLite.
 export function report({ query, from, to, site, includeBots = false }) {
-  if (site && !HOST.test(site)) throw new Error(`--site must be a host name, got "${site}"`)
   const hits = includeBots ? 'hits' : 'human_hits'
   const engagements = includeBots ? 'engagements' : 'human_engagements'
-  const where = `at >= '${from}' AND at < '${to}'${site ? ` AND site = '${site}'` : ''}`
+  const where = `${site ? `site = '${siteHost(site)}' AND ` : ''}at >= '${from}' AND at < '${to}'`
   const rows = sql => query(sql)
 
   const [totals] = rows(`SELECT count(DISTINCT visitor) AS visitors, coalesce(sum(name = 'pageview'), 0) AS pageviews FROM ${hits} WHERE ${where}`)
