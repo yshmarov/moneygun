@@ -10,6 +10,7 @@ class StripeSetup
   # out: it is the old name of automatically_updated and Stripe rejects it.
   WEBHOOK_EVENTS = %w[
     account.updated
+    charge.captured
     charge.refunded
     charge.succeeded
     charge.updated

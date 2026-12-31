@@ -57,14 +57,14 @@ GEM
     active_link_to (1.1.1)
       actionpack
       addressable
-    active_storage_authorization (1.0.0)
+    active_storage_authorization (1.0.2)
       activestorage (>= 7.2, < 9)
       railties (>= 7.2, < 9)
-    active_storage_clamav (1.0.0)
+    active_storage_clamav (1.0.1)
       activejob (>= 7.2, < 9)
       activestorage (>= 7.2, < 9)
       railties (>= 7.2, < 9)
-    active_storage_metadata_stripper (1.0.0)
+    active_storage_metadata_stripper (1.0.1)
       activestorage (>= 7.2, < 9)
       marcel (>= 1.0)
       railties (>= 7.2, < 9)
@@ -113,7 +113,7 @@ GEM
     allgood (0.3.0)
       rails (>= 6.0.0)
     ast (2.4.3)
-    avo (4.5.19)
+    avo (4.5.27)
       actionview (>= 6.1)
       active_link_to
       activerecord (>= 6.1)
@@ -129,11 +129,11 @@ GEM
       turbo_power (>= 0.6.0)
       view_component (>= 3.7.0)
       zeitwerk (>= 2.6.12)
-    avo-icons (1.4.0)
+    avo-icons (1.5.0)
       inline_svg
     aws-eventstream (1.4.1)
-    aws-partitions (1.1320.0)
-    aws-sdk-core (3.276.0)
+    aws-partitions (1.1327.0)
+    aws-sdk-core (3.278.1)
       aws-eventstream (~> 1, >= 1.4.1)
       aws-partitions (~> 1, >= 1.992.0)
       aws-sigv4 (~> 1.9)
@@ -142,11 +142,11 @@ GEM
       jmespath (~> 1, >= 1.6.1)
       logger
       rexml (~> 3.4, >= 3.4.2)
-    aws-sdk-kms (1.147.0)
-      aws-sdk-core (~> 3, >= 3.276.0)
+    aws-sdk-kms (1.149.0)
+      aws-sdk-core (~> 3, >= 3.278.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-s3 (1.248.0)
-      aws-sdk-core (~> 3, >= 3.276.0)
+    aws-sdk-s3 (1.250.0)
+      aws-sdk-core (~> 3, >= 3.278.0)
       aws-sdk-kms (~> 1)
       aws-sigv4 (~> 1.5)
     aws-sigv4 (1.12.1)
@@ -193,10 +193,10 @@ GEM
       bigdecimal
       rexml
     crass (1.0.10)
-    csv (3.3.7)
-    date (3.7.0)
-    debug (1.11.2)
-      irb (~> 1.10)
+    csv (3.4.0)
+    date (3.7.1)
+    debug (1.13.3)
+      irb (~> 1.17)
       reline (>= 0.3.8)
     diff-lcs (2.1.0)
     docile (1.4.1)
@@ -206,7 +206,7 @@ GEM
     dotenv-rails (3.2.0)
       dotenv (= 3.2.0)
       railties (>= 6.1)
-    drb (2.3.0)
+    drb (2.3.2)
     dumb_delegator (1.1.0)
     ed25519 (1.4.0)
     erb (6.1.0)
@@ -252,7 +252,7 @@ GEM
       railties (>= 8.1)
     globalid (1.5.0)
       activesupport (>= 6.1)
-    good_job (4.24.2)
+    good_job (4.24.3)
       activejob (>= 6.1.0)
       activerecord (>= 6.1.0)
       concurrent-ruby (>= 1.3.1)
@@ -260,7 +260,7 @@ GEM
       railties (>= 6.1.0)
       thor (>= 1.0.0)
     hana (1.3.7)
-    hashdiff (1.3.0)
+    hashdiff (2.0.1)
     hashie (6.0.0)
       logger
     herb (0.11.3)
@@ -284,7 +284,7 @@ GEM
       rainbow (>= 2.2.2, < 4.0)
       ruby-progressbar (~> 1.8, >= 1.8.1)
       terminal-table (>= 1.5.1)
-    image_processing (2.3.1)
+    image_processing (2.3.4)
     importmap-rails (2.2.3)
       actionpack (>= 6.0.0)
       activesupport (>= 6.0.0)
@@ -304,7 +304,7 @@ GEM
       actionview (>= 7.0.0)
       activesupport (>= 7.0.0)
     jmespath (1.7.0)
-    json (3.3.0)
+    json (3.3.2)
     json_schemer (2.5.0)
       bigdecimal
       hana (~> 1.3)
@@ -357,7 +357,7 @@ GEM
       net-smtp
     marcel (1.2.1)
     matrix (0.4.3)
-    mcp (1.13.1)
+    mcp (1.14.0)
       json_schemer (>= 2.4)
     meta-tags (2.25.0)
       actionpack (>= 6.1.0)
@@ -372,8 +372,8 @@ GEM
       base64
       logger
       ruby-saml (~> 1.17)
-    msgpack (1.8.7)
-    net-imap (0.6.9)
+    msgpack (1.8.8)
+    net-imap (0.7.0)
       date
       net-protocol
     net-pop (0.1.2)
@@ -388,7 +388,7 @@ GEM
       net-protocol
     net-ssh (7.3.10)
       logger
-    nio4r (2.7.5)
+    nio4r (2.8.1)
     nokogiri (1.20.0)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
@@ -402,7 +402,7 @@ GEM
       racc (~> 1.4)
     nondisposable (0.6.2)
       rails (>= 7.0.0)
-    noticed (3.2.0)
+    noticed (3.3.0)
       rails (>= 7.1.0)
     omniauth (2.4.3)
       hashie (>= 3.5.2)
@@ -416,7 +416,7 @@ GEM
       omniauth (~> 2.1)
       ruby-saml (~> 1.18)
     ostruct (0.6.3)
-    pagy (43.8.9)
+    pagy (43.8.17)
       json
       uri
       yaml
@@ -424,13 +424,13 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    pay (13.8.1)
+    pay (13.9.5)
       rails (>= 7.1.0)
     pg (1.7.1)
     pg (1.7.1-aarch64-linux)
     pg (1.7.1-arm64-darwin)
     pg (1.7.1-x86_64-linux)
-    pghero (4.1.0)
+    pghero (4.1.1)
       activerecord (>= 7.2)
     pp (0.6.4)
       prettyprint
@@ -448,7 +448,7 @@ GEM
       rack
     pstore (0.3.0)
     public_suffix (7.1.0)
-    puma (8.2.0)
+    puma (8.2.1)
       nio4r (~> 2.0)
     pundit (2.5.2)
       activesupport (>= 3.0.0)
@@ -507,7 +507,7 @@ GEM
       activerecord (>= 8.1)
       activesupport (>= 8.1)
       i18n
-    rbs (4.3.0)
+    rbs (4.4.0)
       logger
       prism (>= 1.6.0)
       tsort
@@ -519,12 +519,12 @@ GEM
     redcarpet (3.6.1)
     refer (1.1.0)
       rails (>= 7.1.0)
-    regexp_parser (2.13.4)
+    regexp_parser (2.14.0)
     reline (0.8.0)
       io-console (~> 0.9)
     request_store (1.7.0)
       rack (>= 1.4)
-    rexml (3.4.7)
+    rexml (3.5.3)
     rotp (6.4.0)
     rqrcode (3.2.0)
       chunky_png (~> 1.0)
@@ -596,7 +596,7 @@ GEM
       activejob (>= 7.2)
       activerecord (>= 7.2)
       railties (>= 7.2)
-    solid_errors (0.11.0)
+    solid_errors (0.12.0)
       actionpack (>= 7.1)
       actionview (>= 7.1)
       activerecord (>= 7.1)
@@ -613,12 +613,12 @@ GEM
     stackprof (0.2.28)
     stimulus-rails (1.3.4)
       railties (>= 6.0.0)
-    stripe (21.1.0)
+    stripe (22.0.0)
       bigdecimal
       logger
     strong_migrations (3.0.0)
       activerecord (>= 8)
-    tailwindcss-rails (4.7.0)
+    tailwindcss-rails (4.7.1)
       railties (>= 7.0.0)
       tailwindcss-ruby (~> 4.0)
     tailwindcss-ruby (4.3.5)
@@ -628,10 +628,10 @@ GEM
     terminal-table (4.1.0)
       unicode-display_width (>= 1.1.1, < 4)
     thor (1.5.0)
-    thruster (0.1.29)
-    thruster (0.1.29-aarch64-linux)
-    thruster (0.1.29-arm64-darwin)
-    thruster (0.1.29-x86_64-linux)
+    thruster (0.1.30)
+    thruster (0.1.30-aarch64-linux)
+    thruster (0.1.30-arm64-darwin)
+    thruster (0.1.30-x86_64-linux)
     timeout (0.6.1)
     tsort (0.2.0)
     turbo-rails (2.0.23)
@@ -644,7 +644,7 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    uri (1.1.3)
+    uri (1.1.4)
     useragent (0.16.11)
     view_component (4.25.0)
       actionview (>= 7.1.0)
@@ -654,11 +654,11 @@ GEM
       actionview (>= 8.0.0)
       bindex (>= 0.4.0)
       railties (>= 8.0.0)
-    webmock (5.1.0)
+    webmock (5.1.1)
       addressable (>= 2.8.0)
       crack (>= 0.4.6)
       diff-lcs (>= 1.3, < 3)
-      hashdiff (>= 0.4.0, < 2.0.0)
+      hashdiff (>= 0.4.0, < 3)
     websocket (1.2.11)
     websocket-driver (0.9.2)
       base64
@@ -685,8 +685,8 @@ DEPENDENCIES
   active_storage_validations
   agreements (~> 1.0)
   allgood (~> 0.3.0)
-  avo (~> 4.4)
-  aws-sdk-s3 (~> 1.248)
+  avo (~> 4.5)
+  aws-sdk-s3 (~> 1.250)
   axe-core-capybara
   bootsnap
   brakeman (~> 8.0)
@@ -704,7 +704,7 @@ DEPENDENCIES
   good_job
   herb
   i18n-tasks
-  image_processing (~> 2.1)
+  image_processing (~> 2.3)
   importmap-rails
   invisible_captcha (~> 2.3)
   jbuilder
@@ -715,7 +715,7 @@ DEPENDENCIES
   letter_opener_web
   lexxy (~> 1.0.4)
   lograge (~> 0.16.0)
-  mcp (~> 1.13)
+  mcp (~> 1.14)
   mocha
   mock_saml_idp (~> 1.0)
   msgpack
@@ -724,7 +724,7 @@ DEPENDENCIES
   omniauth-rails_csrf_protection (~> 2.0)
   omniauth-saml (~> 2.2)
   pagy (~> 43.8)
-  pay (~> 13.8)
+  pay (~> 13.9)
   pg (~> 1.1)
   pghero
   propshaft
@@ -749,11 +749,11 @@ DEPENDENCIES
   simplecov
   solid_cable
   solid_cache
-  solid_errors (~> 0.11.0)
+  solid_errors (~> 0.12.0)
   sqids
   stackprof
   stimulus-rails
-  stripe (~> 21.1)
+  stripe (~> 22.0)
   strong_migrations (~> 3.0)
   tailwindcss-rails
   thruster
@@ -773,9 +773,9 @@ CHECKSUMS
   actionview (8.1.4.1) sha256=d25b4d9cf8d0c0195ffcfe8b2cf3fcbe6fea54fd7c17f1a9cb8182881463f12b
   active_link_to (1.1.1) sha256=1cd8cd8e16735bf4688fa966d9d3a981ccf5eb96821791b1a958ef9baca87e99
   active_record_doctor (2.1.0)
-  active_storage_authorization (1.0.0) sha256=fc9f0653eb4e2e77a2fcf7949392a278133d14f3c5d195d963ecef837c5e7a64
-  active_storage_clamav (1.0.0) sha256=62ea432bd431961b05eb5ef23ec7eebfb6358761fa45d76766422b170d9d4665
-  active_storage_metadata_stripper (1.0.0) sha256=53de5379e8db6d04c29d1b410b45a4ed35f38553ad85b395114f349f1f0461bd
+  active_storage_authorization (1.0.2) sha256=6a9a512ca16cf70894fad7ee7065298f09d08b6a4a378b72314f69c792217222
+  active_storage_clamav (1.0.1) sha256=71fb2fb823da84bc9dc8ee7902dc2f6e09696756929efface8e6c672d66ca8d2
+  active_storage_metadata_stripper (1.0.1) sha256=2e56b7d39d005d2fa8a01563bd868b097a3062cd97ad64b25657c4afb2c30829
   active_storage_validations (4.1.1) sha256=0975eb88921bf6095b4b9ea9f9cd1187e873f8952c2b77132bb362bd0f3d6a0f
   activejob (8.1.4.1) sha256=82c4c9311ea1016d5f7f134a0c5f9b6527cad5a6237f5f3f60aa17984ef36229
   activemodel (8.1.4.1) sha256=063caf105372fbc98b2d789e4be23de63ac5c043f7d9330f04e2caddb7012805
@@ -786,13 +786,13 @@ CHECKSUMS
   agreements (1.0.0) sha256=6eb232a83b0595bac5099764815a208f10efd3d50b63c3a7180d84554852329c
   allgood (0.3.0) sha256=228fc4456557b04cbf7c313cbc3c25ab457337d51404bd7984dd4286463ad1a5
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
-  avo (4.5.19) sha256=1cc343932434e96f9a2c3cfbe9635d09ac53ae4960302c98b9a9a7597d056f0b
-  avo-icons (1.4.0) sha256=13368fbadcfe746cacc1fe39cae426b36618ea37d03d8055d71b227383583285
+  avo (4.5.27) sha256=54675c9c054c998e92adb247b49b1279ea2463f3c9faa4339e1eabc587f2cfdb
+  avo-icons (1.5.0) sha256=d40ba40370726a25c37968fd2efb913eab18385e3c9ef4c23711ae70d29d641e
   aws-eventstream (1.4.1) sha256=ceb6a99c61df4bb00344e54aed0351574beca24f87a0d1487d1d2ed80929ce96
-  aws-partitions (1.1320.0) sha256=dcb9ab51367b2a6147d0389f591bd274843a355264666c27328b62a1f2eaf0a5
-  aws-sdk-core (3.276.0) sha256=afc105ba3a816c414b5df3d1c30ae4b38d8bb64783d425859fa51f4e06bd1108
-  aws-sdk-kms (1.147.0) sha256=017484dbac75d7f4dac621b6e3ca6e1cb60fe052e72a00bc17abca60a7fcfd0d
-  aws-sdk-s3 (1.248.0) sha256=ef989d3e484977852e34d93201614e9d7611fc588fafab746c9ecc2d5aceb91a
+  aws-partitions (1.1327.0) sha256=08760611a3a7a530e3206ce01d2caa2aac4fdeefa0c83363313dde10764d74f9
+  aws-sdk-core (3.278.1) sha256=d402c4cec887983b2ac00b05f315f32a3075ab1fa48635c3951bc81d782d7b8c
+  aws-sdk-kms (1.149.0) sha256=3e245e309b7403b19046f1546f425a24d83ae1f94928e9e49df6d6569fa04661
+  aws-sdk-s3 (1.250.0) sha256=013492ff30cf160f759cfeb271d377c9db464fcb04112b9b289efc85dd71abdf
   aws-sigv4 (1.12.1) sha256=6973ff95cb0fd0dc58ba26e90e9510a2219525d07620c8babeb70ef831826c00
   axe-core-api (4.14.0) sha256=61fa8065b6643d3faa82527220fafff5b80d3beed4a19c198782f415d8ad8ac0
   axe-core-capybara (4.14.0) sha256=1b84bbc63f24e4cb28157c533840c9caebc920fc08a2c56217f8e650dddf5128
@@ -813,15 +813,15 @@ CHECKSUMS
   connection_pool (3.0.3) sha256=e0f8ee3ee0039396753e06e8a2dde0ef028e40f7df29e97f57da7577c489cb5e
   crack (1.0.1) sha256=ff4a10390cd31d66440b7524eb1841874db86201d5b70032028553130b6d4c7e
   crass (1.0.10) sha256=2265b74cc2ed5ebce23a0253fc51041ed37049bd48ad9669d330fd1b036306f1
-  csv (3.3.7) sha256=15a3f16f6628da8664d455eb634e7f22031bcf53044923caf56975109e71b9f8
-  date (3.7.0) sha256=8676f1f164308c4c8f93d7123559f3b7ac05663e91d19787b1b511d7fa78cbd0
-  debug (1.11.2) sha256=8f124b8f1811a1f02b28087fea6febd663176311ff378e148fbdffbcf001b894
+  csv (3.4.0) sha256=b5f6653536dc787c8c8b9fe10ca6b8b9d2a8382ff93ee147662b3a085c7a21b2
+  date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
+  debug (1.13.3) sha256=21dacdbe35bcfca030f47f3c6c1888f20524e5afbf4195911f295e6e4eb218dd
   diff-lcs (2.1.0) sha256=dbb79800bf020b1c864a045e12fae8901b4986559f4078b79fe0541975506a7a
   docile (1.4.1) sha256=96159be799bfa73cdb721b840e9802126e4e03dfc26863db73647204c727f21e
   doorkeeper (6.0.0.rc4) sha256=5a33085494776cd1181edbb860272c1ee678fb722483757a68a9f3771a79fa1c
   dotenv (3.2.0) sha256=e375b83121ea7ca4ce20f214740076129ab8514cd81378161f11c03853fe619d
   dotenv-rails (3.2.0) sha256=657e25554ba622ffc95d8c4f1670286510f47f2edda9f68293c3f661b303beab
-  drb (2.3.0) sha256=f9565086a6f73af41499c3ccc051dc5211a8e085816eaae61802105cb42e6118
+  drb (2.3.2) sha256=14c535ddc25c0a3eebace5b61d30697bd55762d6accf53fa95bca18109e318ef
   dumb_delegator (1.1.0) sha256=1ad255e5b095a2206a574c62b40c678f3d5c9151f1b3d0bae1b0463f7e40188e
   ed25519 (1.4.0) sha256=16e97f5198689a154247169f3453ef4cfd3f7a47481fde0ae33206cdfdcac506
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
@@ -841,9 +841,9 @@ CHECKSUMS
   fugit (1.14.0) sha256=e311a9cc85a54bb67649df45060e721282a1e2c8ebad40e41874a3a7d576f37e
   fx (0.13.0) sha256=c3cb44e7e8bd6e6c8d616b4fe6c646287a6a0463b9e5335d31839d1a6953a220
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
-  good_job (4.24.2) sha256=a65374f4a75634d3951fc28e2ee84ffac80bc2cfe36043b2cfa6441a3021e1e6
+  good_job (4.24.3) sha256=8d3017a0a1135c930457bdbcf1ffbfba564bc83eba8ea4f8b727efbde2b40ccc
   hana (1.3.7) sha256=5425db42d651fea08859811c29d20446f16af196308162894db208cac5ce9b0d
-  hashdiff (1.3.0) sha256=0b6724b8f3fef3961acc09489b175698ce0b7fd22c9cc5aa559d280cc6b65649
+  hashdiff (2.0.1) sha256=3c87c4ab7991b7481de66616081821f4785246c49bc3e40e7aed014e041cf55d
   hashie (6.0.0) sha256=0896391e9fc7a259bfe02abbb1a026b3e142e2f464e10255261d50a0eda18e3e
   herb (0.11.3) sha256=9a7e18732354a44fb40e009522243fb24b882346f184c9df411a56cc44e91cd1
   herb (0.11.3-aarch64-linux-gnu) sha256=cf0ff5ea95df4709c4afe6f5f0c574c5943a7c3eff1b4eee745af77359d2d8b0
@@ -853,7 +853,7 @@ CHECKSUMS
   highline (3.1.2) sha256=67cbd34d19f6ef11a7ee1d82ffab5d36dfd5b3be861f450fc1716c7125f4bb4a
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   i18n-tasks (1.2.1) sha256=509b0061ecceeedbc0a28d1d9c0faecaf373982f5e087d2bc05d554fd3e26a07
-  image_processing (2.3.1) sha256=e945d18561dfef020ab4e8c1b672bd682642581313605db91332b95f2c7d5f74
+  image_processing (2.3.4) sha256=dc65dda203047d8d8ff563b7214c75eabdbd99377a649b0174406d1f9bc891e7
   importmap-rails (2.2.3) sha256=7101be2a4dc97cf1558fb8f573a718404c5f6bcfe94f304bf1f39e444feeb16a
   inline_svg (1.10.0) sha256=5b652934236fd9f8adc61f3fd6e208b7ca3282698b19f28659971da84bf9a10f
   invisible_captcha (2.3.0) sha256=309ee5a5e891ecfb732c85b12f1aa9252a648df6f2761b3b41205e824e30ff15
@@ -861,7 +861,7 @@ CHECKSUMS
   irb (1.19.0) sha256=55ee56acbdd6c9fe06a2e6909f46a24e5c41f45f16906bab04e8049cf46f1d27
   jbuilder (2.15.1) sha256=2430bec28fb0cebacb5875b1009cf9d8bc3c303ccb810c4c8b062a4b51457637
   jmespath (1.7.0) sha256=bc157b11bf3fd676b1156d64370f62c65d9d5a9b5dd827360957f42321d76ca7
-  json (3.3.0) sha256=94cf56d788d6c3f7728e8e8d8d1a33f6423f8497a65239c0710dd6a3320f4a0a
+  json (3.3.2) sha256=c0bb984ea82012f44b89384d10769b0898030c1068acc5f1cd1b4f2d7ff17759
   json_schemer (2.5.0) sha256=2f01fb4cce721a4e08dd068fc2030cffd0702a7f333f1ea2be6e8991f00ae396
   kamal (2.13.0) sha256=8ba4c3833bfc6e19dd17d4a2fe7c02f2badfaeb32250e5fc4f4460d51821f257
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
@@ -877,42 +877,42 @@ CHECKSUMS
   mail (2.9.1) sha256=06574eca475253d6c18145dd70af80d0eb970182d55053497c5f4d797ea160e8
   marcel (1.2.1) sha256=1678e9360e32f9eafa917c80029e2f6d10b2715c66a4b87b6d0da9b9cd1f859f
   matrix (0.4.3) sha256=a0d5ab7ddcc1973ff690ab361b67f359acbb16958d1dc072b8b956a286564c5b
-  mcp (1.13.1) sha256=3039afe5da1b4d76f222db2336eb91458495099ccb4bbc86e324e0d559ed4012
+  mcp (1.14.0) sha256=957baa22ead8a9cfd05bb9e27d1be2f1208804f24ee876ed96bad7884c4a3674
   meta-tags (2.25.0) sha256=4abddb8e45ef0112135db56c79e86bb9955a7ffdbd4fca8f5092c7733bedf901
   mini_mime (1.1.5) sha256=8681b7e2e4215f2a159f9400b5816d85e9d8c6c6b491e96a12797e798f8bccef
   mini_portile2 (2.8.9) sha256=0cd7c7f824e010c072e33f68bc02d85a00aeb6fce05bb4819c03dfd3c140c289
   minitest (6.1.0) sha256=ff373595aa8888631e8a5463986a76b3845346ae6d7fa46e139c1633d418076e
   mocha (3.1.0) sha256=75f42d69ebfb1f10b32489dff8f8431d37a418120ecdfc07afe3bc183d4e1d56
   mock_saml_idp (1.0.0) sha256=0d9885871d98094bc4283caa3d6d1b71bcc36b9d68e34797b707112c8fa9ded1
-  msgpack (1.8.7) sha256=dfefec761b5f9047e6e8d95d2c7f8af4b3725d984a01942adc533aa819a2df33
-  net-imap (0.6.9) sha256=1972c1ea679fd01b6fe340163ddfb5706ea75f57e3c7f207b94d6c3cf00950bc
+  msgpack (1.8.8) sha256=c7eab4ba08d2b272bf1d8bf1c2f9342b90d8e7a230efd2bf66389052f123320e
+  net-imap (0.7.0) sha256=9ae3951a7a293678b7270496024354c8aae77e1040a2bc78f7245439fe35c5f7
   net-pop (0.1.2) sha256=848b4e982013c15b2f0382792268763b748cce91c9e91e36b0f27ed26420dff3
   net-protocol (0.4.0) sha256=f9f90c8c6f64794a45160bf422177a336db12809de3beeeaa26b88fcd2e8c853
   net-scp (4.2.2) sha256=af26fa536fb1fe5a3e77e0095d00685eca58fa49c28968f4fabc52fea21d35a2
   net-sftp (4.2.1) sha256=6336d9ab10420b231cd698c7bc968173630a36982aef1fb11715952874e8b0b2
   net-smtp (0.5.2) sha256=35103cc04d6b2d94632f9928ede07483c24b70b9c0db1f231fea43909b678f3c
   net-ssh (7.3.10) sha256=8b54591acc8f9dbb63cd906add66a816c302f950cf92137b14155e809abea472
-  nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
+  nio4r (2.8.1) sha256=7ca970108771a5e390395774201714678765f8f7d887dfdc460c517cad465709
   nokogiri (1.20.0) sha256=7bf9df9f77579df2bb055b9dbf047ab1cdf3a5bc5e4d344f88c0b525959aea9e
   nokogiri (1.20.0-aarch64-linux-gnu) sha256=373f9d2e4cae6369758d952cde1b148152d1f154870a8e0ca9e7d642c02dab26
   nokogiri (1.20.0-arm-linux-gnu) sha256=a0e279c9489d0cbc034765fd6ca4ec13828c31fca915c64e3b31e8d02edc3e40
   nokogiri (1.20.0-arm64-darwin) sha256=754e5efe015fe36479de7199f6d52d9c4a8fe948307bdb132079bdae74c7a56a
   nokogiri (1.20.0-x86_64-linux-gnu) sha256=541725837c5a65f43346eb557b2df7b4dbb5f30957c8b8d762fdcb2c1e513f56
   nondisposable (0.6.2) sha256=82507f9802491bd1e36a146d6de61f51a9476f82cc355d062ca538c769532e6c
-  noticed (3.2.0) sha256=a62fdda04e94ce59743f7c45039de5ab11f5bfd6e10b56d3a4d4c9b9b27ad489
+  noticed (3.3.0) sha256=fbe150b5f0ca85e863be4c6bd646d8732af2ab374ae2ae7552306bfd6d07f963
   omniauth (2.4.3) sha256=c71ae97f1efaa14aca180d2a5c4bc062ec2ead1c062b4d6f01f381c084d8ce1d
   omniauth-rails_csrf_protection (2.0.1) sha256=c6e3204d7e3925bb537cb52d50fdfc9f05293f1a9d87c5d4ab4ca3a39ba8c32d
   omniauth-saml (2.2.5) sha256=552ad464564d711f0dfd169e0ad801de809cf3ac71c4bc9094f152d5a0d7ab59
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
-  pagy (43.8.9) sha256=fe8545b54417d6e344b02bf1ef62cee7597987b551f724e547fa465a96394457
+  pagy (43.8.17) sha256=1ab6240641554e0ef6ba8978ab1cf7b37058ecbfe9a70a29a6cdbb6416794af1
   parallel (2.3.0) sha256=f75a3e904101ce6a1ccb6b8dc800cbafd42166d83330192438dcf29395167a6f
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
-  pay (13.8.1) sha256=d9d788466aae1a03b0ef588c919da42e686f5dd811345ba5ab587dbe3158b6bc
+  pay (13.9.5) sha256=a4a96e8d1b2eecd3553fb397a45da4fc23387bc63ead96fd2d04c4b0a70468f0
   pg (1.7.1) sha256=e03adf331a67554b3123289a562878089f630d434a00c6980098ef54c2a70f42
   pg (1.7.1-aarch64-linux) sha256=0f948a6a3d9d2efe22bbcd85a41d43b7dc2e576da18f6348c014fece0fed6c5b
   pg (1.7.1-arm64-darwin) sha256=5b50373b222910a1020da446e1536c6628824b6588644dcc29e070cb245d5502
   pg (1.7.1-x86_64-linux) sha256=38fb454ea0858eb76585c93807bfc4c7660d8edca7f098cdb422368511ba5c2f
-  pghero (4.1.0) sha256=e8000515afa825171c27648a1deae267864e054348efe2720d9186c2d2dac3de
+  pghero (4.1.1) sha256=8a5d4f7b628eb677d7abf606239e40f40d1756db526835503b0618e61622751f
   pp (0.6.4) sha256=dfcb0fce700c41456265922884f9fe195d7fbb0674a3578e6c0f69588e82b570
   prettyprint (0.2.1) sha256=d555d57ea6d7cf001d4774b693546a6bd88bec1e778ddffb5c60b68ceec4b7d4
   prism (2.3.0) sha256=1a12f07cfc8627ae13036759d3b02347752badaadd596a2e98b88d12f38d3ad3
@@ -924,7 +924,7 @@ CHECKSUMS
   propshaft (1.3.2) sha256=1d56a3e56a92c21bfc29caf07406b5386b00d4c47ddf357cf989a5a234b1389e
   pstore (0.3.0) sha256=97888d57cdc8b99b3587dde5e1d01fc5ca4a9124dfeb2afb84e3dd982e78f829
   public_suffix (7.1.0) sha256=065ce917c650e71ed3b79f29f950cc64bcec8bf360baf664e0d850a8f3d79db9
-  puma (8.2.0) sha256=236da0618bbdfeca3e386cbe62ec186f712ec6f1227a8569a531392dcd9f8fde
+  puma (8.2.1) sha256=cc7dd32aa23331099407b3337600bc6e51612e6f7a0cc7d413f0e1e1fafed7b0
   pundit (2.5.2) sha256=e374152baa24f90b630428293faf4b4c5468fc3cc010165f7d8fcb44ce108bbd
   raabro (1.5.0) sha256=3f998a7bc84f9c84df3ab580634d2e0a5bda4f0841168d56035f529c9877440a
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
@@ -942,14 +942,14 @@ CHECKSUMS
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
   ransack (6.1.3) sha256=6bf2bef444a2498c1e919c131e0c957fb0ad924ea8f4cf940c940f025e110d93
-  rbs (4.3.0) sha256=b8d2b93b10b13599251ffc47545773b10856ca42be83b1339c743e28ed4c9ee0
+  rbs (4.4.0) sha256=4e33e5fb6735a0a0bae8acc726c34f0cc404c47dd0895ec27c0b317f59b5463a
   rdoc (8.2.0) sha256=c5dd59a5bec8d5eb2fda9e1de9fa9613576039ee42eaf73d209e2fb6cc67d70c
   redcarpet (3.6.1) sha256=d444910e6aa55480c6bcdc0cdb057626e8a32c054c29e793fa642ba2f155f445
   refer (1.1.0) sha256=004d3ada0fc8af54d156e8f8881f66826fa1536a3574e3820218f6dbce5d970f
-  regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b
+  regexp_parser (2.14.0) sha256=60e5a6d8b164c8d679f4526682ebcba51d6c8e2cd0f372d2999885d46704c476
   reline (0.8.0) sha256=20788797551cb692dfb7a6b7e2b7e4de8560f31ba96c13582b359c5851f59837
   request_store (1.7.0) sha256=e1b75d5346a315f452242a68c937ef8e48b215b9453a77a6c0acdca2934c88cb
-  rexml (3.4.7) sha256=b54f660eccf6bde386725e01292b2e9552d522a14750021034656444b8f31618
+  rexml (3.5.3) sha256=ba00c7031849b0b8a9f5d950da713c806fef2aee7e74e8f44f1320d9b261d510
   rotp (6.4.0) sha256=e2de8e0dfda5729b430f384e6233432bf0402c4f57ca270fa0cc1b5a42ed49f2
   rqrcode (3.2.0) sha256=64c1494ca6bb67d731330f38b50e3fd09eeab4f5dcd04b608e21218d1d0b9542
   rqrcode_core (2.1.0) sha256=f303b85df89c1b8fc5ee8dc19808c9dc4330e6329b660d99d4a8cbb36ca13051
@@ -973,24 +973,24 @@ CHECKSUMS
   smart_properties (1.17.0) sha256=f9323f8122e932341756ddec8e0ac9ec6e238408a7661508be99439ca6d6384b
   solid_cable (4.1.0) sha256=828e3d509207b82b4f05f4e9c85f696994710679b52d511aa7f97ebd212d3226
   solid_cache (1.0.10) sha256=bc05a2fb3ac78a6f43cbb5946679cf9db67dd30d22939ededc385cb93e120d41
-  solid_errors (0.11.0) sha256=520f6f148a15d81d9f6cb01d5f4add3181a8c16471ecaa0e2f7881aa9ce89fce
+  solid_errors (0.12.0) sha256=c07e36b44b73e00d50d7e74f2cb8c704e6e12847ce2499c28d5d8f2bd06eeff3
   sqids (0.2.2) sha256=c2d31e0dfb6c32d17c10b59df059a299af93bef716d700ff70d77156df702d36
   sshkit (1.25.1) sha256=be3f10b9d6eb0b44d5eaba3f7cbe41bc6bb894bce4339688ac20124391455b78
   stackprof (0.2.28) sha256=4ec2ace02f386012b40ca20ef80c030ad711831f59511da12e83b34efb0f9a04
   stimulus-rails (1.3.4) sha256=765676ffa1f33af64ce026d26b48e8ffb2e0b94e0f50e9119e11d6107d67cb06
-  stripe (21.1.0) sha256=6186d4621b054621f418cf8e51fc222938ed4b0dd0bd1e61af460c6d412d423d
+  stripe (22.0.0) sha256=c0cb0cc006b03536a60e2961384d3d2b253b909e0187105c5fcb345dcb07ce49
   strong_migrations (3.0.0) sha256=7d38cd76b675079153215f459b000b653431c8bb8150fdd3a6e995fc4aecfcbe
-  tailwindcss-rails (4.7.0) sha256=9b09bd677d7cd226fc8ff3f7d2d91c6dc6c3da75dd74dc4cab5f94711f69ba41
+  tailwindcss-rails (4.7.1) sha256=20c29eddd8bdd3b82c768a95b2bad6b096457b53a540248f6ae618a6f767417f
   tailwindcss-ruby (4.3.5) sha256=e5f6fb317ea5db194671a56aee49ee13316b24a3f9da067ec4decaf9c40518cd
   tailwindcss-ruby (4.3.5-aarch64-linux-gnu) sha256=aae5e9440d0502ece1ddef1624dfe279e9493acf1f3ce1cc7d87542df3c982e8
   tailwindcss-ruby (4.3.5-arm64-darwin) sha256=de0e242baa47e42dd1dc364b94034cedfbbffa1a5832c6519f16ec5890f81e97
   tailwindcss-ruby (4.3.5-x86_64-linux-gnu) sha256=500cd9659df2b4bdeaee30db317c913295eab23ef0d2d85e80f963814a5b6f5a
   terminal-table (4.1.0) sha256=420b206116f1c8c68719814100ed760c57c61e12ae250f973a904b55f45c3266
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
-  thruster (0.1.29) sha256=807330f97566180e1d27ac94d500a237d6c257eee1bd38108c953e9d0b0b09c5
-  thruster (0.1.29-aarch64-linux) sha256=94823188a75b06219fdc0fced29abe78495c708f44849533a8f137c413c512e2
-  thruster (0.1.29-arm64-darwin) sha256=8345b69af1149bccfecd6e6eba48ff65d480c66d1e38661eafdf3998ddaf0283
-  thruster (0.1.29-x86_64-linux) sha256=8559f4a6a2b898c3b33a7bf22871b3317d8af90804ea6e55f53a767b3590c8ce
+  thruster (0.1.30) sha256=745ccb0ca3ec2b975295ed02d021acde1ddc9393e09e0a49036fd4ed29d00f5d
+  thruster (0.1.30-aarch64-linux) sha256=39afb17798449c339945bc01ed16db1da35e398bc1639d51ec3dc837fdf209b7
+  thruster (0.1.30-arm64-darwin) sha256=e42d547ad009351b547591baa647c113a19ea43a7e20170bf1eee00967dc6d06
+  thruster (0.1.30-x86_64-linux) sha256=c08260ac7f097ef27ac5383438b9f835244e36d69a59b27e7f718072199f28f1
   timeout (0.6.1) sha256=78f57368a7e7bbadec56971f78a3f5ecbcfb59b7fcbb0a3ed6ddc08a5094accb
   tsort (0.2.0) sha256=9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f
   turbo-rails (2.0.23) sha256=ee0d90733aafff056cf51ff11e803d65e43cae258cc55f6492020ec1f9f9315f
@@ -998,11 +998,11 @@ CHECKSUMS
   tzinfo (2.0.6) sha256=8daf828cc77bcf7d63b0e3bdb6caa47e2272dcfaf4fbfe46f8c3a9df087a829b
   unicode-display_width (3.3.0) sha256=4b7aa66a4b11db50f6f7e98411215cd0dd10eaecb665d36eec5bcacb3fa0b613
   unicode-emoji (4.3.0) sha256=11c02fa73290378c066bb0562cd4c87d8e1b706fbbe0059ca12746a4244de8ce
-  uri (1.1.3) sha256=7b986f923a60080ee7ca286604c8649f22a9f29a96792e1d18e72fab40cef1bc
+  uri (1.1.4) sha256=06e7fcaad4d0798128e6e083cd41f73fcfcc2e287b69bbcdabd8a61b01dc5099
   useragent (0.16.11) sha256=700e6413ad4bb954bb63547fa098dddf7b0ebe75b40cc6f93b8d54255b173844
   view_component (4.25.0) sha256=c6acf5d257dded3c9afc3b3c4d10c92e06ec1ba42d382028d1f30e3efc41b1f5
   web-console (4.3.0) sha256=e13b71301cdfc2093f155b5aa3a622db80b4672d1f2f713119cc7ec7ac6a6da4
-  webmock (5.1.0) sha256=d4d7928fb967d85dee6180c26a7e671424ca8f26e2d37341555ae680ae5aac17
+  webmock (5.1.1) sha256=66aad1e67f1dc14de0cce6ab1f078c6f1f5ebf4da6f22299994ef226ad5e94bf
   websocket (1.2.11) sha256=b7e7a74e2410b5e85c25858b26b3322f29161e300935f70a0e0d3c35e0462737
   websocket-driver (0.9.2) sha256=e209b7fc987347ece48aec8ef724f6281ae8d3c540bf018f2cfb84923339f576
   websocket-extensions (0.3.0) sha256=1492aabd79218294b564e67e9ee6a90abdac1a2981d35a49848bbc39754f0752
