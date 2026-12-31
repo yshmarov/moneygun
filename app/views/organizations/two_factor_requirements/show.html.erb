@@ -3,7 +3,7 @@
 <% content_for :title, title %>
 
 <%= render SectionComponent.new do |component| %>
-  <% component.with_page_title title, back_to: edit_organization_path(@organization) %>
+  <% component.with_page_title title, back_to: organization_path(@organization) %>
 
   <div class="max-w-2xl flex flex-col gap-6 min-w-0">
     <% if required %>

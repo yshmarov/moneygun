@@ -1,5 +1,7 @@
-<%= modal do %>
-  <%= render SectionComponent.new(title: t("organizations.transfers.show.title")) do %>
-    <%= render "organizations/transfers/form" %>
-  <% end %>
+<% content_for :title, t(".title") %>
+
+<%= render SectionComponent.new do |component| %>
+  <% component.with_page_title t(".title"), back_to: organization_path(@organization) %>
+
+  <%= render "form" %>
 <% end %>

@@ -24,7 +24,8 @@ class Users::TwoFactorController < ApplicationController
 
   def new
     @otp_secret = session[:otp_setup_secret] ||= ROTP::Base32.random
-    @qr_code = RQRCode::QRCode.new(current_user.otp_provisioning_uri(@otp_secret))
+    @otp_uri = current_user.otp_provisioning_uri(@otp_secret)
+    @qr_code = RQRCode::QRCode.new(@otp_uri)
   end
 
   def edit

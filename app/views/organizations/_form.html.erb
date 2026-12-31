@@ -1,28 +1,9 @@
-<%= simple_form_for organization, html: { class: "flex flex-col gap-4", data: { controller: "auto-submit", action: "keydown.ctrl+enter->auto-submit#submit keydown.meta+enter->auto-submit#submit" } } do |f| %>
+<%= simple_form_for organization, html: { class: "flex flex-col gap-4",
+                                          data: { controller: "auto-submit",
+                                                  action: "keydown.ctrl+enter->auto-submit#submit keydown.meta+enter->auto-submit#submit" } } do |f| %>
   <%= render "shared/errors", object: f.object %>
 
   <%= render "organizations/organization_fields", f: f %>
 
-  <div class="min-w-0">
-    <fieldset class="min-w-0 flex flex-col gap-3">
-      <legend class="sr-only"><%= Organization.human_attribute_name(:privacy_setting) %></legend>
-      <% Organization.privacy_settings.each do |key, value| %>
-        <div class="flex items-center gap-3">
-          <%= f.radio_button :privacy_setting, value, class: "radio mt-1" %>
-
-          <%= f.label :"privacy_setting_#{value}", class: "flex flex-col cursor-pointer" do %>
-            <span class="font-medium"><%= privacy_setting_options(key)[:display_text] %></span>
-
-            <span class="text-sm text-base-content opacity-70"><%= privacy_setting_options(key)[:description_text] %></span>
-          <% end %>
-        </div>
-      <% end %>
-    </fieldset>
-  </div>
-
-  <% if organization.new_record? %>
-    <%= f.button :button, class: "btn btn-primary btn-block" %>
-  <% else %>
-    <div class="flex justify-end"><%= f.button :button, class: "btn btn-primary" %></div>
-  <% end %>
+  <%= f.button :button, organization.new_record? ? t("organizations.new.title") : t("shared.actions.save_changes"), class: "btn btn-primary btn-block" %>
 <% end %>

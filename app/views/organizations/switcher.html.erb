@@ -1,0 +1,14 @@
+<%= turbo_frame_tag turbo_frame_request_id do %>
+  <% if @organizations.any? %>
+    <ul class="menu w-full p-0 pb-1 mb-1 border-b border-base-content/10">
+      <% @organizations.each do |candidate| %>
+        <li>
+          <%= link_to @switch.path_for(candidate), class: "flex items-center gap-2" do %>
+            <%= organization_avatar(candidate, alt: "", classes: "size-5 shrink-0", loading: "lazy") %>
+            <span class="min-w-0 wrap-anywhere"><%= candidate.name %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

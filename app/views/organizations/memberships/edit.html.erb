@@ -1,15 +1,13 @@
-<% content_for :title, t("organizations.memberships.edit.title", email: @membership.user.email) %>
+<% content_for :title, t("organizations.memberships.edit.title") %>
 
-<%= modal title: t("organizations.memberships.edit.title", email: @membership.user.email), size: :narrow do %>
+<%= modal title: t("organizations.memberships.edit.title"), subtitle: @membership.user.display_email || @membership.display_name, size: :narrow do %>
   <%= simple_form_for [@organization, @membership], html: { class: "flex flex-col gap-4" } do |f| %>
     <%= render "shared/errors", object: f.object %>
 
     <%= f.input :role,
-                as: :radio_buttons,
-                collection: Membership.roles.map { |role, _value| [role.humanize, role] },
-                label_method: :first,
-                value_method: :last %>
+                as: :radio_cards,
+                collection: membership_role_card_options %>
 
-    <div class="flex justify-end"><%= f.button :button, class: "btn btn-primary" %></div>
+    <div class="flex justify-end"><%= f.button :button, t("shared.actions.save_changes"), class: "btn btn-primary" %></div>
   <% end %>
 <% end %>

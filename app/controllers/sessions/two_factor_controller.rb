@@ -19,7 +19,7 @@ class Sessions::TwoFactorController < ApplicationController
       established ? redirect_after_sign_in : redirect_after_withdrawn_access(authentication_pending_two_factor)
     else
       AuditLog.log_for_memberships!(@user.memberships, action: "user.two_factor_failed", actor_kind: "system")
-      redirect_to new_session_two_factor_path, alert: t("sessions.two_factor.invalid_code")
+      redirect_to new_session_two_factor_path(backup_code: params[:backup_code].presence), alert: t("sessions.two_factor.invalid_code")
     end
   end
 

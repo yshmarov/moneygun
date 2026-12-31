@@ -4,16 +4,15 @@ class UsersController < ApplicationController
   before_action :set_user, only: %i[show edit update destroy]
   before_action -> { require_sudo(:delete_account) }, only: :destroy
 
-  def show; end
+  def show
+    @pending_invitations_count = current_user.received_invitations.pending.count
+  end
 
   def edit; end
 
   def update
     if @user.update(user_params)
-      respond_to do |format|
-        format.html { redirect_to user_path }
-        format.turbo_stream { render turbo_stream: turbo_stream.visit(user_path) }
-      end
+      recede_or_redirect_to user_path
     else
       render :edit, status: :unprocessable_content
     end

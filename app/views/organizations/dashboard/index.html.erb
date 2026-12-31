@@ -1,4 +1,27 @@
 <% content_for :title, t("organizations.dashboard.index.title") %>
 
-<%= render SectionComponent.new(title: t("organizations.dashboard.index.title")) do %>
-<% end %>
+<% page_tabs = organization_tabs.reject { |tab| tab[:condition] == false || tab[:key] == :dashboard } %>
+
+<div class="flex flex-col gap-6">
+  <h1 class="sr-only"><%= t("organizations.dashboard.index.title") %></h1>
+
+  <%# Mobile has no sidebar, so the dashboard carries the switcher and the organization's pages. %>
+  <div class="lg:hidden flex flex-col gap-4">
+    <%= render "shared/organization_switcher", organization: Current.organization, variant: :mobile %>
+
+    <ul class="menu menu-lg menu-grouped bg-base-200 rounded-box w-full divide-y divide-base-content/10">
+      <% page_tabs.each do |tab| %>
+        <%= nav_link tab[:label], tab[:path], icon: tab[:icon], badge: tab[:badge_count].to_i.nonzero?, chevron: true, active: false %>
+      <% end %>
+    </ul>
+  </div>
+
+  <%# Your product's overview goes here. %>
+  <%= render SectionComponent.new do %>
+    <%= render "shared/empty_state",
+               icon: "svg/grip.svg",
+               title: t("organizations.dashboard.index.empty_title"),
+               subtitle: t("organizations.dashboard.index.empty_subtitle"),
+               actions: nil %>
+  <% end %>
+</div>

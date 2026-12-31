@@ -1,5 +1,5 @@
 <% content_for :title, t("integrations.tokens.title") %>
-<%= render SectionComponent.new(full_width: false) do |component| %>
+<%= render SectionComponent.new do |component| %>
   <% component.with_page_title t("integrations.tokens.title"), back_to: user_path %>
   <% component.with_action_list do %>
     <%= render "integrations/api_reference_link" %>
@@ -8,13 +8,10 @@
     <% end %>
   <% end %>
   <p><%= t("integrations.tokens.intro") %></p>
-  <% if @tokens.any? %>
-    <ul class="list bg-base-200 rounded-box">
-      <% @tokens.each do |token| %>
-        <%= render "integrations/token", token:, revoke_path: user_access_token_path(token) %>
-      <% end %>
-    </ul>
-  <% else %>
-    <%= empty_state icon: "svg/link.svg" %>
-  <% end %>
+  <ul class="list bg-base-200 rounded-box">
+    <% @tokens.each do |token| %>
+      <%= render "integrations/token", token:, revoke_path: user_access_token_path(token) %>
+    <% end %>
+  </ul>
+  <%= empty_state icon: "svg/link.svg" %>
 <% end %>

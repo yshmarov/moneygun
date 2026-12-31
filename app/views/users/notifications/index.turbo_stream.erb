@@ -1,0 +1,16 @@
+<%= turbo_stream.append "notifications" do %>
+  <%= render partial: "users/notifications/notification", collection: @notifications %>
+<% end %>
+
+<%= turbo_stream.replace "notifications_page_#{@pagy.page}" do %>
+  <% if @pagy.next %>
+    <%= turbo_frame_tag "notifications_page_#{@pagy.next}",
+        src: user_notifications_path(page: @pagy.next, format: :turbo_stream),
+        loading: :lazy do %>
+      <p class="py-4 text-center">
+        <span class="loading loading-dots loading-sm text-base-content/70" aria-hidden="true"></span>
+        <span class="sr-only"><%= t("shared.pagination.loading") %></span>
+      </p>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,7 +1,7 @@
 <% content_for :title, t("organizations.project_management.projects.index.title") %>
 
-<%= render SectionComponent.new do |component| %>
-  <% component.with_page_title t("organizations.project_management.projects.index.title"), back_to: organization_path(@organization) %>
+<%= render SectionComponent.new(full_width: true) do |component| %>
+  <% component.with_page_title t("organizations.project_management.projects.index.title"), back_to: organization_dashboard_path(@organization), top_level: true %>
   <% component.with_action_list do %>
     <%= link_to t("shared.actions.new"), new_organization_project_management_project_path(@organization), data: { turbo_frame: :modal }, class: "btn btn-primary" %>
   <% end %>
@@ -23,13 +23,11 @@
           </tr>
         </thead>
 
-        <tbody id="projects">
+        <tbody id="projects" data-controller="visitable" data-action="click->visitable#visit auxclick->visitable#visit">
           <% @projects.each do |project| %>
             <tr
               class="cursor-pointer"
-              data-controller="visitable"
-              data-action="click->visitable#visit"
-              data-url="<%= organization_project_management_project_path(@organization, project) %>"
+              data-href="<%= organization_project_management_project_path(@organization, project) %>"
             >
               <td data-label="<%= ProjectManagement::Project.human_attribute_name(:name) %>">
                 <%= project.name %>
@@ -60,11 +58,11 @@
               </td>
 
               <td data-label="<%= ProjectManagement::Project.human_attribute_name(:is_active) %>">
-                <%= project.is_active? ? t("shared.boolean.yes") : t("shared.boolean.no") %>
+                <%= yes_no_icon(project.is_active?) %>
               </td>
 
               <td>
-                <%= link_to t("shared.actions.show"), [@organization, :project_management, project], class: "btn btn-sm btn-secondary" %>
+                <%= link_to t("shared.actions.show"), [@organization, :project_management, project], class: "btn btn-sm btn-soft" %>
               </td>
             </tr>
           <% end %>

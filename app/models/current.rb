@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Current < ActiveSupport::CurrentAttributes
-  attribute :session, :user, :membership, :organizations, :organization, :request_context, :actor_kind,
+  attribute :session, :user, :membership, :organization, :request_context, :actor_kind,
             :scim_connection, :sso_connection, :access_token
 
   def session=(value)

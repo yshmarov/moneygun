@@ -1,10 +1,7 @@
+<%# locals: (organization:) -%>
 <% case organization.membership_status_for(current_user) %>
 <% when :member %>
-  <% if controller.controller_path == "organizations" && action_name == "show" %>
-    <%= link_to t("shared.actions.edit"), edit_organization_path(organization), class: "btn btn-sm btn-primary", data: { turbo_frame: "_top" } %>
-  <% else %>
-    <%= link_to t("public.organizations.show.actions.open"), organization_path(organization), class: "btn btn-sm btn-primary", data: { turbo_frame: "_top" } %>
-  <% end %>
+  <%= link_to t("public.organizations.show.actions.open"), organization_dashboard_path(organization), class: "btn btn-sm btn-primary", data: { turbo_frame: "_top" } %>
 <% when :pending_join_request %>
   <%= button_to t("public.organizations.show.actions.cancel_request"), user_organizations_sent_join_request_path(organization.pending_join_request_for(current_user)), method: :delete, data: { turbo_confirm: t("shared.actions.confirm") }, class: "btn btn-sm btn-error btn-outline" %>
 <% when :invited %>

@@ -3,9 +3,8 @@
       [organization, :project_management, project],
       html: { class: "flex flex-col gap-6" },
       data: {
-        controller: "auto-submit unsaved-changes",
-        action: "keydown.ctrl+enter->auto-submit#submit keydown.meta+enter->auto-submit#submit input->unsaved-changes#markDirty change->unsaved-changes#markDirty beforeunload@window->unsaved-changes#beforeUnload turbo:before-visit@document->unsaved-changes#beforeVisit turbo:submit-start->unsaved-changes#submitStart turbo:submit-end->unsaved-changes#submitEnd",
-        unsaved_changes_message_value: t("shared.forms.unsaved_changes")
+        controller: "auto-submit",
+        action: "keydown.ctrl+enter->auto-submit#submit keydown.meta+enter->auto-submit#submit"
       }
     ) do |f| %>
   <%= render "shared/errors", object: f.object %>
@@ -119,5 +118,5 @@
               label: "Attachments",
               hint: "File input with has_many_attached (multiple files)" %>
 
-  <div class="flex justify-end"><%= f.button :button %></div>
+  <div class="flex justify-end"><%= f.button :button, t("shared.actions.save_changes"), class: "btn btn-primary" %></div>
 <% end %>

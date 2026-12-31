@@ -1,10 +1,19 @@
-<% content_for :title, t("sessions.sso.show.title") %>
+<% content_for :title, t(".title") %>
 <% content_for :robots, "noindex" %>
-<% content_for :head do %><meta name="turbo-visit-control" content="reload"><% end %>
+<%= render "shared/header_close", url: brand_home_url %>
+<%# Full load so this response's CSP (form-action for the tenant's IdP)
+    governs the document; a Turbo visit would keep the previous page's. %>
+<% turbo_page_requires_reload %>
 
-<div class="w-full max-w-md mx-auto flex flex-col gap-6 text-center">
-  <h1 class="text-xl font-semibold"><%= t("sessions.sso.show.title") %></h1>
-  <p class="text-base-content/70"><%= t("sessions.sso.show.explanation", organization: @connection.organization.name) %></p>
-  <%= button_to t("sessions.sso.show.continue"), "/auth/saml", method: :post,
-                class: "btn btn-primary btn-block", data: { turbo: false } %>
+<div class="flex flex-col gap-6 text-center min-w-0">
+  <h1 class="text-2xl font-bold wrap-break-word"><%= t(".title") %></h1>
+  <p class="text-base-content/70"><%= t(".explanation", organization: @connection.organization.name) %></p>
+
+  <%# OmniAuth's request phase requires a CSRF-protected POST, and its response
+      redirects off-site, which a Turbo fetch can't follow. %>
+  <%= button_to t(".continue"), "/auth/saml", method: :post, class: "btn btn-primary btn-block", data: { turbo: false } %>
+
+  <p class="text-sm">
+    <%= link_to t("sessions.sso.new.use_magic_link"), new_session_path %>
+  </p>
 </div>

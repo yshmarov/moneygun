@@ -1,6 +1,6 @@
 <%# locals: (token:, back_to:) %>
 <% content_for :title, t("integrations.tokens.created") %>
-<%= render SectionComponent.new(full_width: false) do |component| %>
+<%= render SectionComponent.new do |component| %>
   <% component.with_page_title t("integrations.tokens.created"), back_to: back_to %>
   <p><%= t("integrations.secret_once") %></p>
   <%= render "shared/copy_field", value: token.token %>

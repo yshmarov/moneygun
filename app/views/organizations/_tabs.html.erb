@@ -1,3 +1,5 @@
+<%# locals: (active_tab:) -%>
+<%# The four lists of organizations a person can reach, as one page with tabs. %>
 <% tabs = [
      {
        key: :my_organizations,
@@ -23,19 +25,24 @@
      }
    ] %>
 
-<%= render SectionComponent.new(title: t("shared.navigation.organizations")) do |component| %>
+<%= render SectionComponent.new do |component| %>
+  <%# No back_to: this is the top of the user context, there is nowhere above it. %>
+  <% component.with_page_title t("shared.navigation.organizations") %>
+
   <% component.with_action_list do %>
-    <%= link_to t("shared.actions.create"), new_organization_path, data: { turbo_frame: :modal }, class: "btn btn-primary" %>
+    <%= link_to t("organizations.new.title"), new_organization_path, class: "btn btn-primary" %>
   <% end %>
 
-  <nav class="tabs tabs-border w-full overflow-x-auto mb-4" aria-label="<%= t("shared.navigation.organizations") %>">
+  <nav class="tabs tabs-border w-full flex-nowrap overflow-x-auto" aria-label="<%= t("shared.navigation.organizations") %>">
     <% tabs.each do |tab| %>
-      <%= link_to tab[:path], class: "tab #{'tab-active' if active_tab == tab[:key]}", aria: { current: ("page" if active_tab == tab[:key]) } do %>
+      <%= link_to tab[:path], class: "tab whitespace-nowrap #{'tab-active' if active_tab == tab[:key]}", aria: { current: ("page" if active_tab == tab[:key]) } do %>
         <%= tab[:label] %>
         <% if tab[:badge_count].to_i.positive? %>
-          <span class="badge badge-sm badge-warning ml-1"><%= tab[:badge_count] %></span>
+          <span class="badge badge-sm badge-soft badge-warning ml-1"><%= tab[:badge_count] %></span>
         <% end %>
       <% end %>
     <% end %>
   </nav>
+
+  <%= yield %>
 <% end %>

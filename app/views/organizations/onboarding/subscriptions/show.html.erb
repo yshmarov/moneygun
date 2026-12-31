@@ -6,9 +6,12 @@
     <h1 class="text-2xl font-bold"><%= t("organizations.onboarding.subscription.title") %></h1>
     <p class="text-base-content/70"><%= @trial_eligible ? t("organizations.onboarding.subscription.subtitle", trial_days: @organization.trial_days) : t("organizations.onboarding.subscription.subtitle_no_trial") %></p>
   </div>
-  <%= render "organizations/subscriptions/pricing", organization: @organization %>
-  <div class="flex justify-between">
-    <%= link_to t("shared.navigation.back"), organization_onboarding_team_path(@organization), class: "py-2 link link-hover text-sm text-base-content/60" %>
-    <%= link_to t("organizations.onboarding.skip"), organization_dashboard_path(@organization), class: "py-2 link link-hover text-sm text-base-content/60" %>
+  <%= render "organizations/subscriptions/pricing", organization: @organization, trial_eligible: @trial_eligible %>
+  <div class="flex items-center justify-between">
+    <%= link_to organization_onboarding_team_path(@organization), class: "inline-flex items-center gap-1 py-2 link link-hover text-sm text-base-content/70" do %>
+      <%= icon_tag "chevron-left", class: "size-4" %>
+      <%= t("shared.navigation.back") %>
+    <% end %>
+    <%= link_to t("organizations.onboarding.skip"), organization_dashboard_path(@organization), class: "py-2 link link-hover text-sm text-base-content/70" %>
   </div>
 </div>

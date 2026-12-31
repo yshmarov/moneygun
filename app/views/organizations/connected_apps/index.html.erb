@@ -16,5 +16,5 @@
                  end_confirm: t(".remove_confirm", app: connection.application.name, person:, organization: @organization.name) %>
     <% end %>
   </ul>
-  <%= empty_state icon: "svg/link.svg", title: t(".empty_title"), subtitle: t(".empty_subtitle") if Mcp.enabled?(@organization) %>
+  <%= empty_state icon: "svg/sparkles.svg", title: t(".empty_title"), subtitle: t(".empty_subtitle") if Mcp.enabled?(@organization) %>
 <% end %>

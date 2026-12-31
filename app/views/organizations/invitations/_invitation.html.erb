@@ -1,18 +1,45 @@
-<%# locals: (invitation:, organization:) -%>
 <li class="list-row items-center">
-  <div class="list-col-grow min-w-0">
-    <div class="font-semibold truncate"><%= invitation.email %></div>
-    <div class="flex flex-wrap items-center mt-1 gap-2">
-      <span class="badge badge-xs badge-warning"><%= t("organizations.invitations.pending") %></span>
-      <span class="badge badge-xs"><%= t("organizations.memberships.roles.#{invitation.role}.label") %></span>
-      <span class="text-xs text-base-content/70"><%= local_time_tag invitation.expires_at, format: :short_time %></span>
+  <div class="list-col-grow flex items-center min-w-0 gap-3">
+    <%= avatar_tag alt: invitation.email, initials: invitation.email, classes: "size-10 shrink-0" %>
+    <div class="min-w-0">
+      <div class="font-semibold truncate"><%= invitation.email %></div>
+      <div class="flex flex-wrap items-center mt-1 gap-x-2 gap-y-1">
+        <span class="badge badge-xs badge-soft badge-warning"><%= t("organizations.invitations.pending.badge") %></span>
+        <span class="badge badge-xs"><%= t("organizations.memberships.roles.#{invitation.role}.label") %></span>
+        <span class="text-xs text-base-content/70">
+          <%= t("organizations.invitations.row.invited_html", time_ago: time_ago_in_words(invitation.created_at)) %>
+        </span>
+        <span class="text-xs text-base-content/50" aria-hidden="true">·</span>
+        <span class="text-xs text-base-content/70">
+          <%= t("organizations.invitations.row.expires_html", time_ago: distance_of_time_in_words(Time.current, invitation.expires_at)) %>
+        </span>
+      </div>
     </div>
   </div>
 
   <% if policy(invitation).destroy? %>
     <%= render "shared/action_menu" do %>
-      <li><%= link_to t("organizations.invitations.index.resend"), resend_organization_invitation_path(organization, invitation), data: { turbo_method: :post }, role: "menuitem" %></li>
-      <li><%= link_to t("organizations.invitations.index.revoke"), organization_invitation_path(organization, invitation), data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") }, class: "text-error", role: "menuitem" %></li>
+      <li role="none">
+        <%= link_to resend_organization_invitation_path(invitation.organization, invitation),
+                    data: { turbo_method: :post, turbo_confirm: t("organizations.invitations.resend.confirm") },
+                    role: "menuitem" do %>
+          <%= t("organizations.invitations.resend.action") %>
+        <% end %>
+      </li>
+      <%= tag.li role: "none", data: clipboard_data(success_content: t("shared.actions.copied")) do %>
+        <input type="hidden" value="<%= user_invitation_url(invitation) %>" data-clipboard-target="source">
+        <button type="button" data-action="clipboard#copy" data-clipboard-target="button" role="menuitem">
+          <%= t("organizations.invitations.copy_link.action") %>
+        </button>
+      <% end %>
+      <li role="none">
+        <%= link_to organization_invitation_path(invitation.organization, invitation),
+                    data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") },
+                    class: "text-error hover:bg-error/10",
+                    role: "menuitem" do %>
+          <%= t("organizations.invitations.destroy.revoke") %>
+        <% end %>
+      </li>
     <% end %>
   <% end %>
 </li>

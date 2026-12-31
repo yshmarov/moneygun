@@ -1,0 +1,31 @@
+<% is_current = session.id == Current.session.id %>
+<% icon = session.mobile? ? "svg/phone.svg" : "svg/computer-desktop.svg" %>
+<% browser_name = session.browser_name %>
+<% platform_name = session.platform_name %>
+<% device_label = [browser_name, platform_name].compact.join(" · ").presence || t("users.sessions.unknown_device") %>
+<% last_active_at = session.last_seen_at || session.created_at %>
+
+<li class="list-row items-center">
+  <%= icon_tag icon, class: "size-5 shrink-0 text-base-content/70" %>
+
+  <div class="list-col-grow min-w-0">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="font-medium truncate"><%= device_label %></span>
+      <% if is_current %>
+        <span class="badge badge-soft badge-success badge-sm"><%= t("users.sessions.current_device") %></span>
+      <% end %>
+    </div>
+    <div class="text-xs text-base-content/70 mt-0.5">
+      <% if session.ip_address.present? %><%= session.ip_address %> · <% end %>
+      <%= t("users.sessions.last_active_html", time_ago: time_ago_in_words(last_active_at)) %>
+    </div>
+  </div>
+
+  <% unless is_current %>
+    <%= button_to t("users.sessions.revoke"),
+                  user_session_path(session),
+                  method: :delete,
+                  class: "btn btn-soft btn-error shrink-0",
+                  data: { turbo_confirm: t("users.sessions.revoke_confirm") } %>
+  <% end %>
+</li>

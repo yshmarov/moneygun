@@ -33,7 +33,13 @@ fr:
         name: Nom
         url: Destination
     errors:
+      messages:
+        same_organization: doit appartenir à la même organisation
       models:
+        invitation:
+          attributes:
+            email:
+              already_member: est déjà membre de cette organisation
         sso_connection:
           attributes:
             base:
@@ -89,6 +95,7 @@ fr:
       delivering: En cours de remise
       failed: Échouée
       pending: En attente
+    title: Intégrations
     tokens:
       create: Créer un jeton d’API
       created: Jeton d’API créé
@@ -103,9 +110,7 @@ fr:
       last_used: Dernière utilisation
       lifetime: Les jetons expirent après 90 jours. Créez un remplaçant avant l’expiration.
       limit: Vous pouvez avoir jusqu’à %{limit} jetons d’API non expirés et non révoqués.
-      manage: Gérer
       never_used: Jamais
-      organization_hint: Des jetons pour vos scripts et services, qui continuent de fonctionner quand l’équipe change.
       organization_intro: Les jetons d’API de l’organisation lui appartiennent et continuent de fonctionner quand l’équipe change. Seuls les administrateurs peuvent les créer ou les révoquer.
       organization_title: Jetons d’API de l’organisation
       permissions_summary: 'Autorisations accordées : %{granted} sur %{total}'
@@ -141,7 +146,6 @@ fr:
       failure_message: Une remise de webhook a définitivement échoué ou a épuisé ses nouvelles tentatives. Consultez l’historique des remises.
       failure_subject: Échec de remise d’un webhook
       failure_warning: 'Une remise a échoué. Ce webhook reste activé ; consultez son historique de remises. Échec enregistré :'
-      hint: Envoyez des événements signés à vos propres systèmes lorsque des projets changent.
       intro: Recevez un événement à une adresse HTTPS publique lorsqu’un projet est créé, modifié ou supprimé. Les administrateurs gèrent les webhooks, qui continuent de fonctionner quand l’équipe change.
       limit: Une organisation peut avoir jusqu’à %{limit} webhooks.
       next_retry: Prochaine tentative prévue le
@@ -273,7 +277,6 @@ fr:
       fields:
         require_two_factor: Authentification à deux facteurs obligatoire
     connected_apps:
-      hint: Les assistants IA que des membres ont connectés, et le droit d’en connecter.
       index:
         connected_by: Connectée par %{person}
         empty_subtitle: Les membres connectent un assistant IA depuis l’assistant lui-même et choisissent les organisations auxquelles il accède. Chaque connexion qui accède à cette organisation figure ici.
@@ -285,9 +288,16 @@ fr:
         title: Applications connectées
     dashboard:
       index:
+        empty_subtitle: L'aperçu de votre produit s'affichera ici.
+        empty_title: Rien ici pour l'instant
         title: Tableau de bord
       paywalled_page:
         title: Page payante
+    data_exports:
+      index:
+        empty_subtitle: Demandez un export pour recevoir par e-mail une copie complète des données de votre organisation.
+        expires_html: Disponible jusqu'au %{date}
+        requested_by: Demandé par
     deletions:
       show:
         consequences_html: "<p>Vous êtes sur le point de supprimer <strong>%{name}</strong>.</p><p>Chaque membre perd immédiatement l'accès, les invitations en attente sont annulées et toute connexion d'authentification unique ou SCIM est supprimée. L'organisation et ses données sont conservées %{days} jours, puis supprimées définitivement.</p>"
@@ -298,28 +308,53 @@ fr:
       error: Impossible de supprimer l'organisation
       success: Organisation détruite
     edit:
+      change_logo: Changer le logo
       title: Modifier l'organisation
     index:
       title: Mes organisations
+    invitations:
+      copy_link:
+        action: Copier le lien d'invitation
+      destroy:
+        revoke: Révoquer
+      pending:
+        badge: En attente
+      resend:
+        action: Renvoyer l'invitation
+        confirm: Renvoyer cette invitation ?
+      row:
+        expires_html: Expire dans %{time_ago}
+        invited_html: Invité il y a %{time_ago}
     memberships:
       actions:
         leave: Quitter
+        remove_confirm: Retirer l'accès de ce membre ?
         remove_member: Retirer le membre
       destroy:
         failed_to_remove_user_from_organization: Échec de la suppression de l'utilisateur de l'organisation
         user_removed_from_organization: Utilisateur retiré de l'organisation
         you_have_left_the_organization: Vous avez quitté l'organisation
       index:
+        filters:
+          clear: Réinitialiser les filtres
+        tabs:
+          requests: Demandes
         title: Camarades d'équipe
       new:
         title: Inviter un camarade d'équipe
       roles:
         admin:
+          description: Gère l'organisation, ses membres, la facturation et les intégrations.
           label: Administrateur
         member:
+          description: Travaille sur le contenu de l'organisation. Ne gère ni les membres ni la facturation.
           label: Membre
         viewer:
+          description: Accès en lecture seule, journal d'audit compris.
           label: Lecteur
+      two_factor:
+        disabled: 2FA non activée
+        enabled: 2FA activée
       update:
         success: Utilisateur mis à jour
     new:
@@ -340,7 +375,7 @@ fr:
         token_ending: Le jeton actuel se termine par %{last_four}.
         token_once: Copiez ce jeton maintenant. Il ne sera plus affiché.
     show:
-      title: Paramètres
+      title: Organisation
     sso_connections:
       show:
         acs: URL du service consommateur d'assertions
@@ -383,10 +418,20 @@ fr:
         update_payment_method: Mettre à jour le moyen de paiement
         you_will_lose_access_in: Vous perdrez l'accès dans %{distance_of_time_in_words}
       pricing:
+        billed_yearly: Facturé %{amount}/an
         cancel_security: "🛡️ Annulez à tout moment. Sécurisé par Stripe."
         current_plan: Plan actuel
         excluding_tax: Prix hors taxes. Vous pouvez ajouter votre numéro de TVA lors du paiement.
+        free_trial: "%{trial_days} jours d'essai gratuit"
+        intervals:
+          month: Mensuel
+          one_time: Paiement unique
+          year: Annuel
+        per_month: "/mois"
+        purchase: Acheter
+        save_amount: économisez %{amount}/an
         save_yearly: Meilleure valeur
+        start_trial: Commencer l'essai gratuit
         subscribe: Commencer
         title: Tarification
     transfers:
@@ -398,6 +443,7 @@ fr:
     two_factor_requirements:
       hint: Les membres doivent configurer une application d'authentification avant de pouvoir ouvrir cette organisation. Les membres qui se connectent via l'authentification unique de l'organisation ne sont pas sollicités à nouveau.
       label: Exiger l'authentification à deux facteurs
+      section: Sécurité
       show:
         own_two_factor_first: Configurez d'abord l'authentification à deux facteurs pour votre propre compte.
         turn_off:
@@ -410,10 +456,12 @@ fr:
           members_without: 'Ces membres ne l''ont pas encore configurée et seront invités à le faire :'
           submit: Exiger l'authentification à deux facteurs
           title: Exiger l'authentification à deux facteurs
+    update:
+      success: Modifications enregistrées
   public:
     organizations:
       index:
-        title: "🌎 Découvrir les organisations"
+        title: Découvrir les organisations
       show:
         actions:
           accept_invitation: Accepter l'invitation
@@ -428,6 +476,8 @@ fr:
     user: moi
   search:
     index:
+      no_results: Aucun résultat
+      no_results_hint: Essayez une autre recherche.
       title: Rechercher...
   sessions:
     create:
@@ -449,14 +499,21 @@ fr:
         title: Continuer avec l'authentification unique
   shared:
     actions:
+      answer_no: Non
+      answer_yes: Oui
       confirm: Êtes-vous sûr?
       copied: "✅ Copié!"
       copy: "📋 Copier"
+      copy_failed: La copie a échoué. Veuillez le copier manuellement.
       create: Créer
       destroy: Détruire
       edit: Modifier
       new: Nouveau
+      search: Rechercher
+      share: Partager
       show: Afficher
+    aria:
+      mobile_navigation: Navigation mobile
     browser_check:
       javascript_required: Activez JavaScript dans votre navigateur pour continuer.
       retry: La page ne s'est pas entièrement chargée. Veuillez réessayer.
@@ -464,19 +521,28 @@ fr:
       not_authorized: Vous n'êtes pas autorisé à effectuer cette action.
       not_subscribed: Vous devez vous abonner pour accéder à cette page.
       rate_limit: Réessayez plus tard.
+    filter_menu:
+      no_matches: Aucun résultat
     footer:
       all_rights_reserved: Tous droits réservés.
     navigation:
-      edit_profile: Modifier le profil
+      admin: Admin
+      back_to_website: Retour au site
       home: Accueil
       login: Se connecter
       logout: Se déconnecter
       organizations: Organisations
       register: Commencer
     open_email: Ouvrir %{provider}
+    pagination:
+      loading: Chargement...
     past_due_banner:
       description: Vous gardez votre accès pendant que nous réessayons le paiement. Mettez à jour votre moyen de paiement pour ne pas le perdre.
       title: Votre dernier paiement a échoué
+    sidebar:
+      administration: Administration
+      enterprise_identity: Identité d'entreprise
+      switch_organization: Changer d'organisation
     terms_update_banner:
       cta: Consulter et accepter
       organization_member: Le propriétaire de cette organisation doit accepter la nouvelle version. Votre travail n'est pas affecté.
@@ -484,6 +550,15 @@ fr:
       organization_title: Accord de traitement des données mis à jour
       title: Conditions d'utilisation mises à jour
       user: Consultez et acceptez la nouvelle version pour votre compte. D'ici là, la version que vous avez acceptée auparavant reste applicable.
+    theme_picker:
+      dark: Sombre
+      label: Apparence
+      light: Clair
+      system: Système
+    two_factor_code:
+      backup_code_label: Code de secours
+      use_authenticator: Utiliser l'application d'authentification
+      use_backup_code: Utiliser un code de secours
   static:
     index:
       title: Bienvenue dans l'application !
@@ -526,6 +601,10 @@ fr:
         organizations: 'Vous quitterez : %{organizations}.'
         submit: Supprimer mon compte
         title: Supprimer mon compte
+    edit:
+      change_photo: Changer la photo
+      remove_photo: Supprimer la photo
+      remove_photo_confirm: Supprimer votre photo ?
     email_changes:
       sso_domain_of_other_organization: Cette adresse appartient à un domaine pour lequel une autre organisation exige l'authentification unique, et vous n'en êtes pas membre.
       sso_domain_required: Votre organisation exige l'authentification unique pour votre domaine e-mail ; vous ne pouvez donc passer qu'à une autre adresse de ce domaine.
@@ -547,22 +626,69 @@ fr:
         unavailable: Cette invitation n'est plus disponible.
     notifications:
       index:
+        empty:
+          subtitle: Vous êtes à jour
+          title: Aucune notification
         title: Notifications
+      notification:
+        unread: Non lu
     referrals:
       index:
+        activity: Activité
         clicks: Clics sur les liens
-        clicks_description: Combien de fois votre lien unique a été cliqué.
         completed: Références complètes
-        completed_description: Amis qui se sont inscrits et ont effectué leur premier achat.
-        referral_link_label: Lien de parrainage
-        referrals: Inscriptions réussies
-        referrals_description: Amis qui ont rejoint en utilisant votre lien.
-        subtitle: Partagez votre lien de parrainage unique et gagnez des récompenses lorsque vos amis s'inscrivent et effectuent leur premier achat.
+        intro: Partagez votre lien et voyez qui s'est inscrit grâce à lui.
+        no_sign_ups_subtitle: Partagez votre lien pour commencer à recommander des organisations.
+        no_sign_ups_title: Aucune inscription pour le moment
+        qr_code: Code QR
+        sign_ups: Inscriptions
         title: Programme D'affiliation
+        your_link: Votre lien de parrainage
+      qr_code:
+        description: Scannez pour ouvrir le site avec votre lien de parrainage.
+        title: Code QR de parrainage
+    security:
+      change_email: Modifier l’adresse e-mail
+      sessions: Sessions actives
+      two_factor:
+        disable: Désactiver
+        label: Authentification à deux facteurs
+        setup: Configurer
+    sessions:
+      current_device: Cet appareil
+      index:
+        intro: Appareils actuellement connectés à votre compte. Déconnectez ceux que vous ne reconnaissez pas.
+        sign_out_others_confirm: Se déconnecter de tous les autres appareils ?
+      last_active_html: actif il y a %{time_ago}
+      revoke: Se déconnecter
+      revoke_confirm: Se déconnecter de cet appareil ?
+      unknown_device: Appareil inconnu
+    show:
+      marketing_label: E-mails marketing
+      section_preferences: Préférences
+      section_security: Sécurité
     sudo:
       new:
-        email_instructions_html: Saisissez le code envoyé à %{email}.
-        two_factor_instructions_html: Saisissez le code de votre application d'authentification pour %{email}.
+        cancel: Annuler
+        code_label: Code de confirmation
+        help_two_factor_html: Ouvrez votre application d'authentification et saisissez le code actuel pour %{email}.
+        sent_to_html: Nous avons envoyé un code à %{email}.
+      reasons:
+        change_email: Vous êtes sur le point de modifier l'adresse e-mail de votre compte.
+        delete_account: Vous êtes sur le point de supprimer votre compte.
+        delete_organization: Vous êtes sur le point de supprimer une organisation.
+        enable_two_factor: Vous êtes sur le point d'activer l'authentification à deux facteurs pour votre compte.
+        export_data: Vous êtes sur le point d'exporter les données de cette organisation.
+        manage_identity: Vous êtes sur le point de modifier les paramètres d'identité de cette organisation.
+        transfer_organization: Vous êtes sur le point de transférer la propriété de cette organisation.
     two_factor:
       edit:
+        code_label: Code de vérification
         required_by: L'authentification à deux facteurs ne peut pas être désactivée tant qu'elle est exigée par %{organizations}.
+      new:
+        add_to_password_manager: Ajouter au gestionnaire de mots de passe
+        code_hint: Entrez le code à 6 chiffres de votre application d'authentification
+        code_label: Code de vérification
+        manual_key: Impossible de scanner ? Entrez cette clé manuellement
+      show:
+        copy_all: Tout copier

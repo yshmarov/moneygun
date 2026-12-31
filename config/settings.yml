@@ -11,7 +11,7 @@ shared:
     og_image: logo.png
     website_url: 'https://example.com'
   pro_features:
-    - ✅ Access the paywalled page
+    - Access the paywalled page
   free_trial_days: 14
   organization_purge_after_days: 30
   # Keyed by Stripe lookup key, amounts in cents. Changes take effect after

@@ -16,7 +16,7 @@
     <% if @connection&.persisted? %>
       <div class="flex items-center gap-2">
         <%= connection_status_badge(@connection) %>
-        <span class="text-sm text-base-content/60">
+        <span class="text-sm text-base-content/70">
           <% if @connection.last_request_at %>
             <%= t("organizations.scim_connections.show.last_request") %> <%= local_time_tag @connection.last_request_at, format: :short %>
           <% else %>

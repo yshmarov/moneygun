@@ -1,16 +1,37 @@
-<%# locals: (data_export:, organization:) -%>
 <% if data_export %>
   <div class="list bg-base-200 rounded-box">
     <div class="list-row items-center">
-      <div class="list-col-grow">
-        <div class="font-semibold"><%= l(data_export.created_at, format: :short) %></div>
-        <span class="badge badge-sm <%= data_export.completed? ? 'badge-soft badge-success' : data_export.failed? ? 'badge-error' : 'badge-ghost' %>"><%= t("organizations.data_exports.index.statuses.#{data_export.expired? ? 'expired' : data_export.status}") %></span>
+      <span class="grid rounded-full size-10 shrink-0 place-items-center bg-base-300">
+        <%= icon_tag "arrow-down-tray", class: "size-5" %>
+      </span>
+
+      <div class="list-col-grow min-w-0">
+        <div class="font-semibold truncate"><%= local_time_tag(data_export.created_at, format: :short_time) %></div>
+        <div class="flex flex-wrap items-center gap-2 mt-0.5">
+          <% if data_export.completed? && data_export.expired? %>
+            <span class="badge badge-ghost badge-sm"><%= t("organizations.data_exports.index.statuses.expired") %></span>
+          <% elsif data_export.completed? %>
+            <span class="badge badge-soft badge-success badge-sm"><%= t("organizations.data_exports.index.statuses.completed") %></span>
+          <% elsif data_export.failed? %>
+            <span class="badge badge-soft badge-error badge-sm"><%= t("organizations.data_exports.index.statuses.failed") %></span>
+          <% else %>
+            <span class="badge badge-sm"><%= t("organizations.data_exports.index.statuses.pending") %></span>
+          <% end %>
+          <span class="text-xs truncate text-base-content/70"><%= t("organizations.data_exports.index.requested_by") %> <%= data_export.membership.user.display_email || data_export.membership.display_name %></span>
+        </div>
       </div>
+
       <% if data_export.downloadable? %>
-        <%= link_to t("organizations.data_exports.index.download"), organization_data_export_path(organization, data_export), class: "btn btn-outline btn-sm" %>
+        <div class="flex flex-col items-end gap-1 shrink-0">
+          <%= link_to organization_data_export_path(data_export.organization, data_export), class: "btn btn-outline btn-sm" do %>
+            <%= icon_tag "arrow-down-tray", class: "size-4" %>
+            <%= t("organizations.data_exports.index.download") %>
+          <% end %>
+          <span class="text-xs text-base-content/70"><%= t("organizations.data_exports.index.expires_html", date: local_time_tag(data_export.expires_at, format: :short_time)) %></span>
+        </div>
       <% end %>
     </div>
   </div>
 <% else %>
-  <%= empty_state icon: "svg/arrow-down-tray.svg", title: t("organizations.data_exports.index.empty") %>
+  <%= empty_state icon: "svg/arrow-down-tray.svg", title: t("organizations.data_exports.index.empty"), subtitle: t("organizations.data_exports.index.empty_subtitle") %>
 <% end %>

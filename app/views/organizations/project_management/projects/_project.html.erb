@@ -86,7 +86,7 @@
       <%= ProjectManagement::Project.human_attribute_name(:is_active) %>:
     </strong>
 
-    <p><%= project.is_active? ? t("shared.boolean.yes") : t("shared.boolean.no") %></p>
+    <p><%= yes_no_icon(project.is_active?) %></p>
   </div>
 
   <% if project.tags.present? %>

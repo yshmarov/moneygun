@@ -1,10 +1,27 @@
 <% content_for :title, t("organizations.invitations.new.title") %>
 
+<%# close_on_submit: false keeps the modal open to show validation errors; on
+    success the create action redirects to the Invitees tab. %>
 <%= modal title: t("organizations.invitations.new.title"), size: :narrow, close_on_submit: false do %>
   <%= simple_form_for @invitation, url: organization_invitations_path(@organization), html: { class: "flex flex-col gap-4" } do |f| %>
+    <%= hidden_field_tag :return_to, params[:return_to] if params[:return_to].present? %>
     <%= render "shared/errors", object: f.object %>
-    <%= f.input :email, placeholder: "hello@example.com", required: true, input_html: { autocomplete: "off", autocorrect: "off", autocapitalize: "off", spellcheck: "false", autofocus: !turbo_native_app? } %>
-    <%= f.input :role, collection: Membership.roles.keys.map { |role| [role.humanize, role] }, include_blank: false %>
+
+    <%= f.input :email,
+                placeholder: "hello@example.com",
+                required: true,
+                input_html: {
+                  autocomplete: "off",
+                  autocorrect: "off",
+                  autocapitalize: "off",
+                  spellcheck: "false",
+                  autofocus: !hotwire_native_app?
+                } %>
+
+    <%= f.input :role,
+                as: :radio_cards,
+                collection: membership_role_card_options %>
+
     <div class="flex justify-end"><%= f.button :button, t("organizations.invitations.new.submit"), class: "btn btn-primary" %></div>
   <% end %>
 <% end %>

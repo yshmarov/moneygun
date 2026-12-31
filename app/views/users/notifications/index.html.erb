@@ -6,19 +6,25 @@
 
 <%= turbo_stream_from "notifications_index_list_#{current_user.id}" %>
 
-<%= render SectionComponent.new(title: t(".title")) do %>
-  <%= turbo_frame_tag :notifications, target: "_top" do %>
-    <% if @notifications.any? %>
-      <div class="table-responsive">
-        <table>
-          <tbody id="notifications">
-            <%= render partial: "users/notifications/notification", collection: @notifications %>
-          </tbody>
-        </table>
-      </div>
-      <%= render "shared/pagination", pagy: @pagy %>
-    <% else %>
-      <%= empty_state icon: "svg/bell.svg" %>
+<%= render SectionComponent.new do |component| %>
+  <% component.with_page_title t(".title") %>
+
+  <div id="notifications" class="list bg-base-200 rounded-box">
+    <%= render partial: "users/notifications/notification", collection: @notifications %>
+  </div>
+
+  <%= empty_state icon: "svg/bell.svg",
+                  title: t(".empty.title"),
+                  subtitle: t(".empty.subtitle") %>
+
+  <% if @notifications.any? && @pagy.next %>
+    <%= turbo_frame_tag "notifications_page_#{@pagy.next}",
+        src: user_notifications_path(page: @pagy.next, format: :turbo_stream),
+        loading: :lazy do %>
+      <p class="py-4 text-center">
+        <span class="loading loading-dots loading-sm text-base-content/70" aria-hidden="true"></span>
+        <span class="sr-only"><%= t("shared.pagination.loading") %></span>
+      </p>
     <% end %>
   <% end %>
 <% end %>

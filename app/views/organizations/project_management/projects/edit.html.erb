@@ -1,7 +1,5 @@
 <% content_for :title, t("organizations.project_management.projects.edit.title") %>
 
-<%= modal title: t("organizations.project_management.projects.edit.title") do %>
-  <%= render SectionComponent.new do %>
-    <%= render "form", project: @project, organization: @organization %>
-  <% end %>
+<%= modal title: t("organizations.project_management.projects.edit.title"), close_on_submit: false do %>
+  <%= render "form", project: @project, organization: @organization %>
 <% end %>

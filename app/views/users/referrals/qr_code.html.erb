@@ -1,0 +1,18 @@
+<% content_for :title, t("users.referrals.qr_code.title") %>
+
+<%= modal title: t("users.referrals.qr_code.title"), size: :narrow do %>
+  <div class="flex flex-col items-center gap-4 text-center">
+    <div class="flex items-center gap-2">
+      <%= image_tag "svg/logo.svg", alt: "", class: "size-6 shrink-0" %>
+      <span class="font-semibold"><%= Rails.application.config_for(:settings).dig(:site, :name) %></span>
+    </div>
+
+    <p class="text-sm text-base-content/70"><%= t("users.referrals.qr_code.description") %></p>
+
+    <div class="bg-white rounded-box p-4 [&>svg]:w-full [&>svg]:h-full size-70" aria-hidden="true">
+      <%= qr_code_svg(@referral_url) %>
+    </div>
+
+    <p class="font-mono text-xs break-all text-base-content/70"><%= @referral_url %></p>
+  </div>
+<% end %>

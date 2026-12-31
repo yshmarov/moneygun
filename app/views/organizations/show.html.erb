@@ -1,5 +1,145 @@
-<% content_for :title, t("organizations.show.title") %>
+<% content_for :title, @organization.name %>
 
-<%= render SectionComponent.new(full_width: false) do %>
-  <%= render "organizations/table", organizations: [@organization], pagy: @pagy %>
+<% can_edit = policy(@organization).edit? %>
+<% can_require_two_factor = policy(@organization).update? %>
+<% can_manage_team = policy(Membership).index? %>
+<% can_review_requests = policy(Membership).create? && (@organization.privacy_setting_restricted? || pending_join_requests_count.positive?) %>
+<% can_data_export = policy(DataExport).index? %>
+<% can_audit = policy(AuditLog).index? %>
+<% can_billing = StripePrice.configured? && policy(:subscription).index? %>
+<% can_scim = policy(ScimConnection).show? %>
+<% can_sso = policy(SsoConnection).show? %>
+<% can_integrations = Integrations.organization_settings_visible_to?(Current.membership) %>
+<% can_connected_apps = policy(Oauth::Connection).index? %>
+<% can_transfer = @organization.owner?(current_user) %>
+<% can_destroy = policy(@organization).destroy? %>
+
+<%= render SectionComponent.new do |component| %>
+  <% component.with_page_title back_to: organization_dashboard_path(@organization), top_level: true %>
+
+  <header class="px-4 pt-4">
+    <div class="flex flex-wrap items-center gap-3 min-w-0">
+      <span class="shrink-0" aria-hidden="true"><%= organization_avatar(@organization, classes: "size-12") %></span>
+      <div class="min-w-0 flex-1 basis-48">
+        <h1 class="text-xl font-semibold leading-tight wrap-anywhere"><%= @organization.name %></h1>
+        <p class="mt-1 text-sm text-base-content/70">
+          <%= t("organizations.memberships.roles.#{Current.membership.role}.label") %>
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <%# Team: any member can view the roster. %>
+  <% if can_manage_team %>
+    <%= render "users/profile_nav_group" do %>
+      <%= nav_link t("organizations.memberships.index.title"),
+                   organization_memberships_path(@organization),
+                   icon: "svg/user-group.svg",
+                   chevron: true %>
+      <% if can_review_requests %>
+        <%= nav_link t("join_requests.index.title"),
+                     organization_received_join_requests_path(@organization),
+                     icon: "svg/envelope.svg",
+                     badge: pending_join_requests_count.nonzero?,
+                     chevron: true %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if can_edit || can_billing || can_audit || can_data_export %>
+    <%= render "users/profile_nav_group", label: t("shared.sidebar.administration") do %>
+      <% if can_edit %>
+        <%= nav_link t("organizations.edit.title"), edit_organization_path(@organization),
+                     icon: "svg/pencil-square.svg", chevron: true, wrap: true %>
+      <% end %>
+      <% if can_billing %>
+        <%= nav_link t("organizations.subscriptions.index.title"),
+                     organization_subscriptions_path(@organization),
+                     icon: subscription_status_label(@organization),
+                     chevron: true %>
+      <% end %>
+      <% if can_audit %>
+        <%= nav_link t("organizations.audit_logs.index.title"),
+                     organization_audit_logs_path(@organization),
+                     icon: "svg/eye.svg",
+                     chevron: true %>
+      <% end %>
+      <% if can_data_export %>
+        <%= nav_link t("organizations.data_exports.index.title"),
+                     organization_data_exports_path(@organization),
+                     icon: "svg/arrow-down-tray.svg",
+                     chevron: true %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if can_require_two_factor %>
+    <%= render "two_factor_requirement", organization: @organization %>
+  <% end %>
+
+  <%# Enterprise identity: SSO authenticates logins, SCIM provisions accounts.
+      Grouped apart from day-to-day admin since both wire up an external IdP. %>
+  <% if can_scim || can_sso %>
+    <%= render "users/profile_nav_group", label: t("shared.sidebar.enterprise_identity") do %>
+      <% if can_sso %>
+        <%= nav_link t("organizations.sso_connections.show.title"),
+                     organization_sso_connection_path(@organization),
+                     icon: "svg/lock-closed.svg",
+                     chevron: true %>
+      <% end %>
+      <% if can_scim %>
+        <%= nav_link t("organizations.scim_connections.show.title"),
+                     organization_scim_connection_path(@organization),
+                     icon: "svg/shield-check.svg",
+                     chevron: true %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if can_integrations || can_connected_apps %>
+    <%= render "users/profile_nav_group", label: t("integrations.title") do %>
+      <% if can_integrations %>
+        <%= nav_link t("integrations.tokens.organization_title"), organization_access_tokens_path(@organization), icon: "svg/link.svg", chevron: true %>
+        <%= nav_link t("integrations.webhooks.title"), organization_webhooks_path(@organization), icon: "svg/link.svg", chevron: true %>
+      <% end %>
+      <% if can_connected_apps %>
+        <%= nav_link t("organizations.connected_apps.index.title"), organization_connected_apps_path(@organization), icon: "svg/sparkles.svg", chevron: true %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# Ownership: owner-only. Transfer and delete dead-end while blocked, so we
+      disable them with the reason rather than letting the action fail. %>
+  <% if can_transfer || can_destroy %>
+    <%= render "shared/danger_zone" do %>
+      <% if can_transfer %>
+        <% transfer_reasons = @organization.non_transferable_reasons %>
+        <% if transfer_reasons.any? %>
+          <%= tag.li data: tooltip_data(blocking_reasons_sentence(transfer_reasons, scope: "organizations.edit.transfer_disabled"), touch: true) do %>
+            <span class="text-base-content/70 cursor-not-allowed"><%= t("organizations.transfers.show.title") %></span>
+          <% end %>
+        <% else %>
+          <%= nav_link t("organizations.transfers.show.title"),
+                       organization_transfer_path(@organization),
+                       icon: "svg/handshake.svg",
+                       chevron: true %>
+        <% end %>
+      <% end %>
+
+      <% if can_destroy %>
+        <% destroy_reasons = @organization.undeletable_reasons %>
+        <% if destroy_reasons.any? %>
+          <%= tag.li data: tooltip_data(blocking_reasons_sentence(destroy_reasons, scope: "organizations.edit.destroy_disabled"), touch: true) do %>
+            <span class="text-base-content/70 cursor-not-allowed justify-center"><%= t("organizations.edit.delete_organization") %></span>
+          <% end %>
+        <% else %>
+          <li>
+            <%= link_to organization_deletion_path(@organization), class: "text-error justify-center" do %>
+              <%= t("organizations.edit.delete_organization") %>
+            <% end %>
+          </li>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
 <% end %>

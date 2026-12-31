@@ -1,10 +1,32 @@
 <% content_for :title, t("users.two_factor.show.title") %>
 
-<%= render SectionComponent.new(full_width: false) do |component| %>
+<%= render SectionComponent.new do |component| %>
+  <%# No back_to: these codes are shown once, so the page keeps you here until
+      you have saved them and pressed Done. %>
   <% component.with_page_title t("users.two_factor.show.title") %>
-  <p class="alert alert-warning"><%= t("users.two_factor.show.warning") %></p>
-  <div class="grid grid-cols-2 gap-2 font-mono">
-    <% @backup_codes.each do |code| %><code class="p-2 bg-base-200 rounded text-center"><%= code %></code><% end %>
+
+  <div class="flex flex-col gap-6">
+    <div class="alert alert-warning">
+      <p><%= t("users.two_factor.show.warning") %></p>
+    </div>
+
+    <%= tag.div data: clipboard_data do %>
+      <input type="hidden" value="<%= @backup_codes.join("\n") %>" data-clipboard-target="source">
+
+      <div class="grid grid-cols-2 gap-2">
+        <% @backup_codes.each do |code| %>
+          <div class="font-mono text-center py-2 px-3 bg-base-200 rounded-box select-all">
+            <%= code %>
+          </div>
+        <% end %>
+      </div>
+
+      <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="btn btn-soft w-full mt-3">
+        <%= icon_tag "document-duplicate", class: "size-4" %>
+        <%= t("users.two_factor.show.copy_all") %>
+      </button>
+    <% end %>
+
+    <%= link_to t("users.two_factor.show.done"), @done_path, class: "btn btn-primary w-full" %>
   </div>
-  <%= link_to t("users.two_factor.show.done"), @done_path, class: "btn btn-primary w-full" %>
 <% end %>

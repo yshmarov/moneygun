@@ -1,42 +1,20 @@
-<%# locals: (active_tab:, organization:) -%>
+<%# locals: (organization:, active_tab:, counts: {}, role: nil) -%>
+<%# Tabs of the members page. Everyone sees the roster; the others are management views, hidden while they are empty. %>
+<% admin = Current.membership.admin? %>
 <% tabs = [
-     {
-       key: :memberships,
-       path: organization_memberships_path(organization),
-       icon: "🤝",
-       label: t("organizations.memberships.index.title")
-     },
-     {
-       key: :invitations,
-       path: organization_invitations_path(organization),
-       label: t("organizations.invitations.index.title"),
-       badge_count: organization.invitations.pending.count,
-       condition: policy(Membership).create?
-     },
-     {
-       key: :requests,
-       path: organization_received_join_requests_path(organization),
-       label: t("join_requests.index.title"),
-       badge_count: organization.received_join_requests.pending.count,
-       condition: policy(Membership).create? && organization.privacy_setting_restricted?
-     }
+     { key: "members", path: organization_memberships_path(organization, role: role.presence), count: counts.fetch(:members) { organization.memberships.active.count }, badge: "badge-ghost" },
+     { key: "pending", path: organization_memberships_path(organization, tab: "pending", role: role.presence), count: counts.fetch(:pending) { admin ? organization.invitations.pending.count : 0 }, badge: "badge-soft badge-warning" },
+     { key: "requests", path: organization_received_join_requests_path(organization), count: pending_join_requests_count, badge: "badge-soft badge-warning" },
+     { key: "deactivated", path: organization_memberships_path(organization, tab: "deactivated", role: role.presence), count: counts.fetch(:deactivated) { admin ? organization.memberships.deactivated.count : 0 }, badge: "badge-ghost" }
    ] %>
 
-<%= render SectionComponent.new(title: t("organizations.memberships.index.title")) do |component| %>
-  <% component.with_action_list do %>
-    <%= link_to t("organizations.invitations.new.title"), new_organization_invitation_path(organization), data: { turbo_frame: :modal }, class: "btn btn-primary" if policy(Invitation).create? %>
-  <% end %>
-
-  <nav class="tabs tabs-border w-full overflow-x-auto" aria-label="<%= t("organizations.memberships.index.title") %>">
-    <% tabs.each do |tab| %>
-      <% next if tab[:condition] == false %>
-      <%= link_to tab[:path], class: "tab #{'tab-active' if active_tab == tab[:key]}", aria: { current: ("page" if active_tab == tab[:key]) } do %>
-        <%= tab[:label] %>
-        <% if tab[:badge_count].to_i.positive? %>
-          <span class="badge badge-sm badge-warning ml-1"><%= tab[:badge_count] %></span>
-        <% end %>
-      <% end %>
+<nav class="tabs tabs-border w-fit" aria-label="<%= t("organizations.memberships.index.title") %>">
+  <% tabs.each do |tab| %>
+    <% active = tab[:key] == active_tab %>
+    <% next unless active || tab[:key] == "members" || tab[:count].positive? %>
+    <%= link_to tab[:path], aria: { current: ("page" if active) }, class: class_names("tab", "tab-active": active) do %>
+      <%= t("organizations.memberships.index.tabs.#{tab[:key]}") %>
+      <span class="badge badge-sm ml-1 <%= tab[:badge] %>"><%= tab[:count] %></span>
     <% end %>
-  </nav>
-  <br>
-<% end %>
+  <% end %>
+</nav>

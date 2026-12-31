@@ -8,7 +8,21 @@
 
 <%= simple_form_for current_user, url: update_profile_onboarding_path, method: :patch, html: { class: "flex flex-col gap-4" } do |f| %>
   <%= render "shared/errors", object: current_user %>
-  <%= f.input :avatar, as: :dropzone, input_html: { accept: "image/png, image/jpeg, image/gif" } %>
-  <%= f.input :name, input_html: { autofocus: true, autocomplete: "name" } %>
-  <%= f.button :button, t("onboarding.profile.continue"), class: "btn btn-primary btn-block" %>
+
+  <%= f.input :avatar,
+              as: :avatar,
+              initials: current_user.email,
+              alt: current_user.name,
+              change_label: t("users.edit.change_photo") %>
+
+  <%= f.input :name,
+              input_html: {
+                autofocus: true,
+                value: current_user.name,
+                autocomplete: "name"
+              } %>
+
+  <div class="pt-2">
+    <%= f.button :button, t("onboarding.profile.continue"), class: "btn btn-primary btn-block" %>
+  </div>
 <% end %>

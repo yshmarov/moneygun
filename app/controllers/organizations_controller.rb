@@ -13,13 +13,24 @@ class OrganizationsController < ApplicationController
   before_action :set_organization, only: %i[show edit update destroy]
   before_action :require_organization_two_factor, only: %i[show edit update destroy]
   before_action :require_organization_agreement, only: %i[show edit update destroy]
-  before_action -> { require_sudo(:destroy_organization) }, only: :destroy
+  before_action -> { require_sudo(:delete_organization) }, only: :destroy
 
   def index
     organizations = current_user.active_organizations
-    @pagy, @organizations = pagy(organizations.with_logo.includes(:users, :memberships, :invitations, :received_join_requests))
+    @pagy, @organizations = pagy(organizations.with_logo.includes(:memberships))
   end
 
+  # Lazy frame inside the switcher menu, so listing organizations costs nothing until it opens.
+  def switcher
+    return head :not_found unless turbo_frame_request?
+
+    from = params.expect(:from) if params[:from].present?
+    @switch = OrganizationSwitch.new(from: from)
+    @organizations = current_user.active_organizations.with_logo.reject { |organization| organization.to_param == @switch.current_id }
+    render layout: false
+  end
+
+  # The hub: who the organization is, and links to everything that manages it.
   def show; end
 
   def new
@@ -52,6 +63,7 @@ class OrganizationsController < ApplicationController
 
   def update
     if @organization.update(organization_params)
+      flash[:temporary_notice] = t(".success")
       respond_to do |format|
         format.html { redirect_to edit_organization_path(@organization) }
       end
@@ -61,12 +73,13 @@ class OrganizationsController < ApplicationController
   end
 
   def destroy
-    if @organization.undeletable_reasons.any?
-      redirect_to edit_organization_path(@organization), alert: t(".has_active_subscription")
+    reasons = @organization.undeletable_reasons
+    if reasons.any?
+      redirect_to organization_path(@organization), alert: helpers.blocking_reasons_sentence(reasons, scope: "organizations.edit.destroy_disabled")
     elsif @organization.erase!
       redirect_to organizations_path
     else
-      redirect_to edit_organization_path(@organization), alert: t(".error")
+      redirect_to organization_path(@organization), alert: t(".error")
     end
   end
 

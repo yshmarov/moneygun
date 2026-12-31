@@ -1,0 +1,29 @@
+<%# Light / dark / system color scheme picker. Renders as a labelled row inside the
+    Account menu. The choice is client-only (localStorage + <html data-theme>), so
+    the active option is highlighted by the theme Stimulus controller, not the server. %>
+<% segmented_control = capture do %>
+  <div class="relative inline-flex shrink-0"
+       data-controller="theme"
+       role="group"
+       aria-label="<%= t("shared.theme_picker.label") %>">
+    <span class="absolute inset-x-0 inset-y-1.5 rounded-field bg-base-300" aria-hidden="true"></span>
+    <% [["light", "svg/sun.svg"], ["system", "svg/computer-desktop.svg"], ["dark", "svg/moon.svg"]].each do |scheme, icon| %>
+      <button type="button"
+              class="group relative inline-flex size-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              data-theme-target="option"
+              data-action="theme#select"
+              data-theme-scheme-param="<%= scheme %>"
+              aria-label="<%= t("shared.theme_picker.#{scheme}") %>"
+              title="<%= t("shared.theme_picker.#{scheme}") %>">
+        <span class="flex h-7 w-9 items-center justify-center rounded-selector text-base-content/70 group-hover:text-base-content group-aria-pressed:bg-base-100 group-aria-pressed:text-base-content group-aria-pressed:shadow-sm" aria-hidden="true">
+          <%= icon_tag icon, class: "size-4" %>
+        </span>
+      </button>
+    <% end %>
+  </div>
+<% end %>
+
+<%= render "users/profile_action_row",
+           icon: "svg/sun.svg",
+           label: t("shared.theme_picker.label"),
+           action_content: segmented_control %>

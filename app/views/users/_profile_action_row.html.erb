@@ -1,0 +1,23 @@
+<%# locals: (icon:, label:, value: nil, action_label: nil, action_path: nil, action_class: nil, action_data: {}, action_content: nil) %>
+<%# Info row inside `_profile_nav_group` ul. Renders icon + label + optional secondary value
+    and a trailing action link. Overrides daisyUI menu hover so the row reads as informational,
+    not clickable; only the trailing link is interactive. %>
+<li class="min-w-0">
+  <div class="flex flex-wrap items-center gap-2 w-full min-w-0 hover:bg-transparent! cursor-default">
+    <%= icon_tag icon, class: "size-6 shrink-0" %>
+    <span class="flex-1 min-w-24 whitespace-normal wrap-break-word text-base-content/80">
+      <%= label %>
+      <% if value.present? %>
+        <span class="text-base-content/50" aria-hidden="true">·</span>
+        <span class="text-base-content/70 text-sm"><%= value %></span>
+      <% end %>
+    </span>
+    <% if action_content.present? %>
+      <%= action_content %>
+    <% else %>
+      <%= link_to action_label, action_path,
+                  data: action_data,
+                  class: ["link text-sm shrink-0", action_class].compact.join(" ") %>
+    <% end %>
+  </div>
+</li>

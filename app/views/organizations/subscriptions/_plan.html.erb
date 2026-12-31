@@ -1,7 +1,7 @@
 <% if Current.organization.complimentary_access? %>
   <% monthly_plan = plans.find { |plan| plan[:interval].to_s == "month" } %>
 
-  <%= render SectionComponent.new(full_width: false) do |component| %>
+  <%= render SectionComponent.new do |component| %>
     <% component.with_page_title t(".title"), back_to: organization_path(Current.organization) %>
 
     <div class="rounded-box bg-base-200 p-6 flex flex-col gap-4">
@@ -19,6 +19,8 @@
                 interval: t("organizations.subscriptions.intervals.#{monthly_plan[:interval]}", default: monthly_plan[:interval])) %>
         </p>
       <% end %>
+
+      <div class="border-t border-base-content/10 pt-4"><%= render "organizations/subscriptions/features" %></div>
     </div>
   <% end %>
 <% elsif subscription %>
@@ -26,7 +28,7 @@
   <% current_plan = plan_for(subscription) %>
   <% grace_period = subscription.on_grace_period? || subscription.past_due? %>
 
-  <%= render SectionComponent.new(full_width: false) do |component| %>
+  <%= render SectionComponent.new do |component| %>
     <% component.with_page_title t(".title"), back_to: organization_path(Current.organization) %>
     <% unless grace_period %>
       <% component.with_action_list do %>
@@ -47,19 +49,21 @@
           </p>
           <p class="text-base-content/70 text-sm mt-1"><%= t(".excluding_tax") %></p>
         <% else %>
-          <p class="text-base-content/60 mt-1"><%= subscription.processor_plan %></p>
+          <p class="text-base-content/70 mt-1"><%= subscription.processor_plan %></p>
         <% end %>
       </div>
 
       <% if grace_period %>
-        <div class="rounded-box bg-warning/10 px-4 py-3">
-          <p class="text-sm font-medium text-warning"><%= labels[:access] %></p>
+        <div class="alert">
+          <%= icon_tag "exclamation-triangle", class: "size-6 shrink-0 text-warning" %>
+          <p><%= labels[:access] %></p>
         </div>
+
         <%= button_to labels[:button], organization_subscriptions_billing_portal_path(Current.organization), data: { turbo: false }, class: "btn btn-warning btn-block" %>
       <% else %>
         <div class="border-t border-base-content/10 pt-4">
           <div class="flex items-center justify-between gap-4 text-sm">
-            <span class="text-base-content/60"><%= labels[:access] %></span>
+            <span class="text-base-content/70"><%= labels[:access] %></span>
             <span class="font-medium"><%= local_time_tag(labels[:date], format: :short) %></span>
           </div>
         </div>

@@ -1,5 +1,3 @@
-# Refund Policy
-
 ## Cancellations
 
 You can cancel your subscription at any time. **No questions asked.**
