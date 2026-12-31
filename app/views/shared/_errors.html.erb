@@ -1,8 +1,11 @@
+<%# locals: (object:) %>
 <% if object.errors.any? %>
   <div
     id="error_explanation"
     class="alert alert-error"
     role="alert"
+    tabindex="-1"
+    data-controller="focus"
     data-turbo-cache="false"
   >
     <div>

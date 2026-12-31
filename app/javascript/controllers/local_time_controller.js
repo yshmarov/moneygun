@@ -37,6 +37,16 @@ export default class extends Controller {
       })
     }
 
+    if (this.formatValue === 'weekday') {
+      return date.toLocaleString(locale, {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      })
+    }
+
     if (this.formatValue === 'short_time') {
       return date.toLocaleString(locale, {
         month: 'short',

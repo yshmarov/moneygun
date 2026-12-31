@@ -12,11 +12,17 @@ export default class extends Controller {
   static values = {
     title: String,
     url: { type: String, default: '' },
-    successText: { type: String, default: '\u2713' }
+    successText: { type: String, default: '\u2713' },
+    failureText: String
+  }
+
+  connect() {
+    this.defaultLabelContent = this.hasLabelTarget ? this.labelTarget.innerHTML : null
   }
 
   disconnect() {
     clearTimeout(this.resetTimeout)
+    if (this.hasLabelTarget) this.labelTarget.innerHTML = this.defaultLabelContent
   }
 
   async share() {
@@ -30,15 +36,22 @@ export default class extends Controller {
         // User cancelled or share failed — ignore
       }
     } else {
-      await navigator.clipboard.writeText(url)
-      if (this.hasLabelTarget) {
-        const original = this.labelTarget.innerHTML
-        this.labelTarget.textContent = this.successTextValue
-        clearTimeout(this.resetTimeout)
-        this.resetTimeout = setTimeout(() => {
-          this.labelTarget.innerHTML = original
-        }, 2000)
+      try {
+        await navigator.clipboard.writeText(url)
+        this.#showLabel(this.successTextValue)
+      } catch {
+        this.#showLabel(this.failureTextValue)
       }
     }
+  }
+
+  #showLabel(text) {
+    if (!this.hasLabelTarget || !text) return
+
+    this.labelTarget.textContent = text
+    clearTimeout(this.resetTimeout)
+    this.resetTimeout = setTimeout(() => {
+      this.labelTarget.innerHTML = this.defaultLabelContent
+    }, 2000)
   }
 }

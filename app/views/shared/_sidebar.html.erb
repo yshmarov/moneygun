@@ -1,19 +1,11 @@
-<aside class="drawer-side z-30" data-expanded="true" aria-label="<%= t("shared.sidebar.navigation") %>">
-  <label for="main-drawer" class="drawer-overlay"><span class="sr-only"><%= t("shared.modal.close") %></span></label>
-
-  <div class="flex h-dvh <%= "lg:bg-base-200" if Current.organization %>">
-    <% if Current.organization %>
-      <%= render "shared/icon_rail" %>
-    <% end %>
-
-    <div
-      class="bg-base-200 flex flex-col overflow-hidden in-data-[expanded=true]:w-72 <% if Current.organization %> h-dvh lg:h-[calc(100dvh-1rem)] lg:my-2 lg:rounded-l-2xl lg:border-y lg:border-x lg:border-base-content/10 lg:bg-base-100 <% else %> h-dvh <% end %>"
-    >
-      <% if Current.organization %>
-        <%= render "shared/sidebar_organization" %>
-      <% else %>
-        <%= render "shared/sidebar_user" %>
-      <% end %>
-    </div>
-  </div>
-</aside>
+<div class="hidden lg:block lg:col-start-1 lg:row-start-1 min-h-0">
+  <aside
+    class="border-r border-base-content/10 flex flex-col h-full"
+    aria-label="<%= t("shared.sidebar.navigation") %>"
+  >
+    <%# With the top bar on, the switcher and the account links live there. %>
+    <%= render "shared/organization_switcher" unless top_navbar? %>
+    <%= render "shared/organization_nav" if Current.organization %>
+    <%= render "shared/sidebar_menu" unless top_navbar? %>
+  </aside>
+</div>

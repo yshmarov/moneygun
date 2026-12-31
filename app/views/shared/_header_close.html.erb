@@ -1,0 +1,6 @@
+<%# locals: (url:, label: nil) %>
+<% content_for :header_action do %>
+  <%= link_to url, class: "btn btn-circle btn-soft btn-sm", aria: { label: label || t("shared.navigation.back_to_website") } do %>
+    <%= icon_tag "x-mark", class: "size-4" %>
+  <% end %>
+<% end %>

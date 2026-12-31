@@ -1,6 +1,8 @@
 <% if count.positive? %>
-  <span class="badge badge-error badge-xs font-bold leading-none">
+  <span class="badge badge-error badge-xs">
     <span aria-hidden="true"><%= count > 99 ? "99+" : count %></span>
-    <span class="sr-only"><%= count %> <%= t("users.notifications.index.title").downcase %></span>
+    <span class="sr-only"><%= t("users.notifications.index.title") %> (<%= count %>)</span>
   </span>
+<% else %>
+  <span class="sr-only"><%= t("users.notifications.index.title") %></span>
 <% end %>

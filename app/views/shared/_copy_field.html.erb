@@ -1,7 +1,9 @@
-<%# locals: (value:) %>
-<div class="join w-full" data-controller="clipboard" data-clipboard-success-content-value="<%= t("shared.actions.copied") %>">
-  <code class="input join-item flex w-full items-center overflow-x-auto bg-base-100 font-mono text-xs select-all" data-clipboard-target="source"><%= value %></code>
-  <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="btn btn-square join-item" aria-label="<%= t("shared.actions.copy_link") %>">
+<%# locals: (value:, label: nil) -%>
+<%# Read-only value with a copy button. Rendered as a <code> block, not an
+    <input>, so browser password managers don't treat it as a credential. %>
+<%= tag.div class: "join w-full", data: clipboard_data do %>
+  <code class="input join-item flex w-full items-center overflow-x-auto font-mono text-xs select-all bg-base-100 text-base-content" data-clipboard-target="source"><%= value %></code>
+  <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="btn btn-square join-item" aria-label="<%= label || t("shared.actions.copy_link") %>">
     <%= icon_tag "document-duplicate", class: "size-4" %>
   </button>
-</div>
+<% end %>

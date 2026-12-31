@@ -2,16 +2,16 @@
 <div data-controller="dropdown" class="relative">
   <button
     type="button"
-    data-action="dropdown#toggle"
+    data-dropdown-target="trigger"
     class="<%= class_names("btn btn-circle", button_variant) %>"
     aria-label="<%= t("shared.actions.more") %>"
     aria-haspopup="menu"
     aria-expanded="false"
   >
-    <%= icon_tag "ellipsis-vertical", class: "size-5" %>
+    <%= icon_tag "ellipsis-horizontal", class: "size-5" %>
   </button>
 
-  <ul class="z-dropdown hidden w-56 p-1 border shadow-lg menu bg-base-100 rounded-box border-base-content/10" data-dropdown-menu role="menu">
+  <ul popover data-dropdown-target="menu" class="w-56 p-1 border shadow-lg menu bg-base-100 rounded-box border-base-content/10" role="menu">
     <%= yield %>
   </ul>
 </div>

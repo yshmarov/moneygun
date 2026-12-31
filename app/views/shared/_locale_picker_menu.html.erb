@@ -1,0 +1,16 @@
+<ul
+  popover
+  data-dropdown-target="menu"
+  class="w-56 p-1 border shadow-lg menu bg-base-100 rounded-box border-base-content/10"
+>
+  <% locale_options.each do |name, l| %>
+    <% current = (l == I18n.locale) %>
+    <li>
+      <%= link_to "#{locale_picker_path}?#{request.query_parameters.merge(locale: l).to_query}",
+                  class: (current ? "menu-active" : nil),
+                  aria: { current: (current || nil) } do %>
+        <span class="min-w-0 wrap-anywhere"><%= name %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

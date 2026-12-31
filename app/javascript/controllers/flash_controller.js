@@ -1,14 +1,25 @@
 import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
-  static values = { autoDismiss: { type: Number, default: 0 } }
+  static values = { timeout: Number }
 
   connect() {
-    if (this.autoDismissValue > 0) this.timeout = setTimeout(() => this.element.remove(), this.autoDismissValue)
+    this.resume()
   }
 
   disconnect() {
-    if (this.timeout) clearTimeout(this.timeout)
+    this.pause()
+  }
+
+  pause() {
+    clearTimeout(this.timer)
+  }
+
+  resume() {
+    this.pause()
+    if (!this.hasTimeoutValue || this.element.matches(':hover, :focus-within')) return
+
+    this.timer = setTimeout(() => this.dismiss(), this.timeoutValue)
   }
 
   dismiss() {

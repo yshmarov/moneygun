@@ -12,11 +12,14 @@
   .icon--arrow-down-tray {
     --svg: url('svg/arrow-down-tray.svg');
   }
+  .icon--arrow-path {
+    --svg: url('svg/arrow-path.svg');
+  }
+  .icon--arrow-right-on-rectangle {
+    --svg: url('svg/arrow-right-on-rectangle.svg');
+  }
   .icon--arrow-top-right-on-square {
     --svg: url('svg/arrow-top-right-on-square.svg');
-  }
-  .icon--bars-3 {
-    --svg: url('svg/bars-3.svg');
   }
   .icon--bell {
     --svg: url('svg/bell.svg');
@@ -26,6 +29,9 @@
   }
   .icon--chart-bar {
     --svg: url('svg/chart-bar.svg');
+  }
+  .icon--check {
+    --svg: url('svg/check.svg');
   }
   .icon--check-circle {
     --svg: url('svg/check-circle.svg');
@@ -48,29 +54,53 @@
   .icon--compass {
     --svg: url('svg/compass.svg');
   }
+  .icon--computer-desktop {
+    --svg: url('svg/computer-desktop.svg');
+  }
   .icon--credit-card {
     --svg: url('svg/credit-card.svg');
   }
   .icon--document-duplicate {
     --svg: url('svg/document-duplicate.svg');
   }
+  .icon--ellipsis-horizontal {
+    --svg: url('svg/ellipsis-horizontal.svg');
+  }
   .icon--ellipsis-vertical {
     --svg: url('svg/ellipsis-vertical.svg');
+  }
+  .icon--envelope {
+    --svg: url('svg/envelope.svg');
   }
   .icon--exclamation-circle {
     --svg: url('svg/exclamation-circle.svg');
   }
+  .icon--exclamation-triangle {
+    --svg: url('svg/exclamation-triangle.svg');
+  }
+  .icon--eye {
+    --svg: url('svg/eye.svg');
+  }
   .icon--globe-europe-africa {
     --svg: url('svg/globe-europe-africa.svg');
   }
+  .icon--grip {
+    --svg: url('svg/grip.svg');
+  }
   .icon--grip-vertical {
     --svg: url('svg/grip-vertical.svg');
+  }
+  .icon--handshake {
+    --svg: url('svg/handshake.svg');
   }
   .icon--home {
     --svg: url('svg/home.svg');
   }
   .icon--information-circle {
     --svg: url('svg/information-circle.svg');
+  }
+  .icon--language {
+    --svg: url('svg/language.svg');
   }
   .icon--link {
     --svg: url('svg/link.svg');
@@ -81,11 +111,35 @@
   .icon--lock-closed {
     --svg: url('svg/lock-closed.svg');
   }
+  .icon--lock-open {
+    --svg: url('svg/lock-open.svg');
+  }
   .icon--magnifying-glass {
     --svg: url('svg/magnifying-glass.svg');
   }
+  .icon--megaphone {
+    --svg: url('svg/megaphone.svg');
+  }
+  .icon--minus {
+    --svg: url('svg/minus.svg');
+  }
+  .icon--moon {
+    --svg: url('svg/moon.svg');
+  }
+  .icon--paper-airplane {
+    --svg: url('svg/paper-airplane.svg');
+  }
   .icon--pencil-square {
     --svg: url('svg/pencil-square.svg');
+  }
+  .icon--phone {
+    --svg: url('svg/phone.svg');
+  }
+  .icon--photo {
+    --svg: url('svg/photo.svg');
+  }
+  .icon--qr-code {
+    --svg: url('svg/qr-code.svg');
   }
   .icon--question-mark-circle {
     --svg: url('svg/question-mark-circle.svg');
@@ -96,8 +150,14 @@
   .icon--share {
     --svg: url('svg/share.svg');
   }
-  .icon--sidebar-open {
-    --svg: url('svg/sidebar-open.svg');
+  .icon--shield-check {
+    --svg: url('svg/shield-check.svg');
+  }
+  .icon--sparkles {
+    --svg: url('svg/sparkles.svg');
+  }
+  .icon--sun {
+    --svg: url('svg/sun.svg');
   }
   .icon--trash {
     --svg: url('svg/trash.svg');

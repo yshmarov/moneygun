@@ -1,0 +1,29 @@
+<%# Bottom of the sidebar: links that do not depend on the organization. %>
+<div class="mt-auto">
+  <ul class="menu menu-lg w-full">
+    <% if Flipper.enabled?(:search) %>
+      <li>
+        <%= link_to search_path, class: "flex items-center", data: { turbo_frame: :modal, controller: "click", action: "keydown.meta+k@window->click#click keydown.ctrl+k@window->click#click" } do %>
+          <%= icon_tag "magnifying-glass", class: "size-6" %>
+          <span class="truncate min-w-0"><%= t("search.index.title") %></span>
+        <% end %>
+      </li>
+    <% end %>
+
+    <li>
+      <%= active_link_to user_notifications_path, class_active: "menu-active", class: "flex items-center whitespace-nowrap min-w-0", title: t("users.notifications.index.title") do %>
+        <%= icon_tag "bell", class: "size-6" %>
+        <span class="truncate min-w-0" aria-hidden="true"><%= t("users.notifications.index.title") %></span>
+        <span class="notification-badge ml-auto" aria-live="polite" aria-atomic="true">
+          <%= render "shared/notification_badge", count: current_user.unseen_notifications_count %>
+        </span>
+      <% end %>
+    </li>
+
+    <% if I18n.available_locales.many? %>
+      <%= render "shared/locale_picker" %>
+    <% end %>
+
+    <%= nav_link current_user.name, user_path, icon: user_avatar(current_user, alt: "", classes: "size-6"), active: user_profile_path_pattern %>
+  </ul>
+</div>

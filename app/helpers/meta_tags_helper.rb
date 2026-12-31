@@ -9,7 +9,7 @@ module MetaTagsHelper
     url = content_for(:canonical).presence || request.original_url
 
     tags = [
-      tag.title(title),
+      tag.title(notification_tab_title(title)),
       tag.meta(name: "description", content: description),
       tag.meta(property: "og:title", content: title),
       tag.meta(property: "og:description", content: description),
@@ -38,6 +38,12 @@ module MetaTagsHelper
     parts << site_name
     # content_for already escaped the title; a plain join would escape it again.
     safe_join(parts.compact_blank.uniq, " - ")
+  end
+
+  # The unread count shows in the tab, where a person looks when the app is in the background.
+  def notification_tab_title(title)
+    count = current_user&.unseen_notifications_count.to_i
+    count.positive? ? safe_join(["(#{count})", title], " ") : title
   end
 
   def build_og_image(default_image)

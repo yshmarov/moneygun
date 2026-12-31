@@ -1,51 +1,15 @@
-/* Responsive table that displays as cards on mobile and table on desktop */
-
-/* 
-<div class="table-responsive">
-<table>
-  <thead>
-    <tr>
-      <th>Id</th>
-      <th>Name</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <% organizations.each do |organization| %>
-      <tr>
-        <td data-label="Id">
-          <%= organization.id %>
-        </td>
-        <td data-label="Name">
-          <%= organization.name %>
-        </td>
-        <td>
-          <div class="flex items-center gap-2 justify-end">
-            <%= link_to "View", organization_path(organization), class: "btn btn-sm btn-primary" %>
-            <%= link_to "Edit", edit_organization_path(organization), class: "btn btn-sm btn-primary" %>
-          </div>
-        </td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
-</div>
-*/
+/* Responsive table wrapper — horizontally scrollable, always displays as a table */
 
 .table-responsive {
-  @apply @container overflow-x-auto rounded-lg; /* Container styling with @container for container queries, no explicit bg, cards will have it. Padding for mobile. */
+  @apply overflow-x-auto rounded-lg;
 }
 
 .table-responsive table {
-  @apply table-auto relative w-full border-collapse @xl:rounded-lg @xl:overflow-hidden; /* Ensure table is rounded and clips content on @xl container size */
-}
-
-.table-responsive thead {
-  @apply hidden @xl:table-header-group;
+  @apply table-auto w-full border-collapse;
 }
 
 .table-responsive thead th {
-  @apply text-sm font-normal whitespace-nowrap px-4 py-3 text-left; /* Unified opacities */
+  @apply text-sm font-normal whitespace-nowrap px-4 py-3 text-left;
 }
 
 /* Style sortable column headers */
@@ -53,48 +17,20 @@
   @apply text-base-content hover:text-primary underline transition-colors duration-150 cursor-pointer inline-flex items-center gap-1;
 }
 
-.table-responsive tbody {
-  @apply block @xl:table-row-group;
-}
-
-.table-responsive tr {
-  @apply block @xl:table-row mb-3 @xl:mb-0 overflow-hidden rounded-lg @xl:rounded-none shadow-md @xl:shadow-none border border-base-content/10 @xl:border-0 bg-base-100 @xl:bg-transparent; /* Unified border opacity */
-}
-
 .table-responsive tbody tr {
-  @apply hover:bg-base-200/30 @xl:border-t @xl:border-base-content/10 @xl:even:bg-base-200/50 @xl:hover:bg-base-300/50 transition-colors duration-150; /* Added mobile hover */
+  @apply border-t border-base-content/10 even:bg-base-200/50 hover:bg-base-300/50 transition-colors duration-150;
 }
 
 .table-responsive td {
-  @apply block @xl:table-cell text-sm @xl:text-left px-3 @xl:px-4 pt-2 pb-2 @xl:pt-3 @xl:pb-3 align-middle;
-  @apply @xl:flex-none; /* Ensure flex is not applied on larger screens if set below */
-  @apply border-t border-base-content/10 @xl:border-t-0; /* Separator for card items */
-  @apply @xl:before:content-none;
-  /* On mobile, treat td as a flex container to align label and value */
-  @apply flex flex-row items-center @xl:table-cell;
-}
-
-/* Only apply data-label styling when the attribute exists */
-.table-responsive td[data-label]:not([data-label='']) {
-  @apply before:content-[attr(data-label)] before:font-semibold before:text-xs before:uppercase before:tracking-wider before:text-base-content/75 before:mr-2 @xl:before:mb-0; /* Increased opacity for data-label */
-}
-
-/* hide mobile label on desktop */
-.table-responsive td[data-label]:not([data-label=''])::before {
-  @apply @xl:hidden shrink-0;
-}
-
-/* First td in a card (mobile view) should not have a top border as the card 'tr' has its own border */
-.table-responsive tr td:first-child {
-  @apply border-t-0 @xl:border-t-0; /* Keep @xl:border-t-0 in case other rules apply it */
+  @apply text-sm px-4 py-3 align-middle whitespace-nowrap;
 }
 
 /* Align content of the last cell to the end/right */
 .table-responsive tr td:last-child {
-  @apply @xl:text-right;
+  @apply text-right;
 }
 
 /* Align last header to the right */
 .table-responsive thead th:last-child {
-  @apply @xl:text-right;
+  @apply text-right;
 }

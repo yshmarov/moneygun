@@ -9,14 +9,13 @@
 @import './components/icons.css';
 @import './components/blank-slate.css';
 @import './components/modal.css';
-@import './components/tabs.css';
 
 @plugin "@tailwindcss/typography";
 
 @plugin "./daisyui.js" {
   themes:
     linear-light --default,
-    linear-dark --prefersdark;
+    linear-dark;
 }
 
 /* Linear Light Theme - Clean, professional aesthetic inspired by Linear */
@@ -74,7 +73,6 @@
 /* Linear Dark Theme - High contrast dark mode */
 @plugin "./daisyui-theme.js" {
   name: 'linear-dark';
-  prefersdark: true;
   color-scheme: dark;
   themecontroller: false;
 
@@ -122,7 +120,82 @@
   --noise: 0;
 }
 
+/* `dark:` follows the chosen theme, not the OS, so a light choice on a dark OS stays light. */
+@custom-variant dark (&:where([data-theme='linear-dark'], [data-theme='linear-dark'] *));
+
+/*
+  Hides an element inside the Hotwire Native shell, which supplies its own
+  chrome. The layouts stamp `data-hotwire-native` on <html> only when
+  `hotwire_native_app?`, never as ="false", because an attribute selector
+  matches any value.
+*/
+@custom-variant hotwire-native {
+  html[data-hotwire-native] & {
+    @slot;
+  }
+}
+
+/* Every stacking layer in the app, lowest to highest. Use the generated
+   utilities (z-sticky, z-tooltip) instead of raw z-10/z-50, so the order is
+   decided here rather than rediscovered per view.
+
+   Modals and dropdown menus are absent on purpose: showModal() and popovers
+   promote them to the browser's top layer, which clears every z-index below. */
+@theme {
+  --z-index-raised: 10; /* local elevation within a card or row */
+  --z-index-sticky: 20; /* sticky page headers */
+  --z-index-tooltip: 60; /* tooltips */
+}
+
 @layer base {
+  /* System fonts only: nothing to download or license. */
+  html {
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      Helvetica,
+      Arial,
+      sans-serif;
+  }
+
+  /* Prevent layout shift when a scrollbar appears or disappears between pages. */
+  body {
+    scrollbar-gutter: stable;
+  }
+
+  /* Touch devices use transient overlay scroll indicators. */
+  @media (pointer: coarse) {
+    body {
+      scrollbar-gutter: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+    font-weight: 600;
+  }
+
+  h1 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   button:not(:disabled),
   input[type='submit']:not(:disabled) {
     cursor: pointer;
@@ -138,8 +211,8 @@
     transition: all 0.15s ease;
   }
 
-  /* Enhanced focus states with primary color glow */
-  input:focus-visible,
+  /* Enhanced focus states with primary color glow. daisyUI's otp marks the active box instead. */
+  input:not(.otp > input):focus-visible,
   textarea:focus-visible,
   select:focus-visible,
   .file-input:focus-visible {
@@ -165,16 +238,91 @@
       min-height: 2.75rem;
     }
   }
+}
 
-  /* Sidebar distinction */
-  .sidebar,
-  [data-sidebar] {
-    border-right: 1px solid oklch(from var(--color-base-content) l c h / 0.1);
+/* Respect user preference for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
 .prose pre {
   @apply max-lg:w-sm;
+}
+
+/*
+  Dropdown panels are popovers. daisyUI's layered `.menu { display: flex }` beats
+  the browser's hiding of a closed popover, so restate it here; `:is()` keeps the
+  rule alive where the polyfill marks open popovers with a class instead.
+  Floating UI sets top/left, so drop the browser's centred placement and colours.
+*/
+[data-dropdown-target='menu']:not(:is(:popover-open, .\:popover-open)) {
+  display: none;
+}
+
+[data-dropdown-target='menu'] {
+  inset: auto;
+  margin: 0;
+  color: inherit;
+  max-inline-size: calc(100dvw - 16px);
+  max-block-size: var(--dropdown-available-height);
+  overflow-y: auto;
+  flex-wrap: nowrap;
+}
+
+/* daisyUI mutes inactive tabs to 50% and menu titles to 40% of the text colour, both
+   under 4.5:1 (WCAG 1.4.3). These sit outside @layer so they win over daisyUI's rules. */
+[data-theme] .menu-title {
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+}
+
+[data-theme] .tab:not(:checked, label:has(:checked), :hover, .tab-active, [aria-selected='true']) {
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+}
+
+.menu {
+  --menu-active-bg: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  --menu-active-fg: color-mix(in oklab, var(--color-primary) 80%, black);
+}
+
+[data-theme='linear-dark'] .menu {
+  --menu-active-bg: color-mix(in oklab, var(--color-primary) 35%, transparent);
+  --menu-active-fg: var(--color-base-content);
+}
+
+/* daisyUI replaces the focus outline on menu rows with a 10% tint, which is almost invisible. */
+.menu li > :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-base-content);
+  outline-offset: -2px;
+}
+
+/* In-page groups run rows edge to edge so the highlight covers the whole target.
+   The sidebar keeps daisyUI's inset pills. */
+.menu.menu-grouped {
+  padding: 0;
+}
+
+.menu.menu-grouped > li > :not(ul) {
+  border-radius: 0;
+}
+
+/* Clip row highlights to the group's corners without overflow: hidden, which would clip tooltips. */
+.list > :first-child,
+.menu-grouped > li:first-child > :not(ul) {
+  border-start-start-radius: var(--radius-box);
+  border-start-end-radius: var(--radius-box);
+}
+
+.list > :last-child,
+.menu-grouped > li:last-child > :not(ul) {
+  border-end-start-radius: var(--radius-box);
+  border-end-end-radius: var(--radius-box);
 }
 
 /* daisyUI's 20% field border is under 3:1 (WCAG 1.4.11) on both themes; 50% clears it on
@@ -197,6 +345,11 @@
       --input-color: var(--color-error);
     }
 
+    /* daisyUI draws each one-time-code box in the same 20% colour. */
+    .otp {
+      --input-color: color-mix(in oklab, var(--color-base-content) 50%, #0000);
+    }
+
     /* A checked checkbox fills with --input-color, so these set only the border. */
     .checkbox,
     .radio {
@@ -216,6 +369,10 @@ textarea::placeholder {
 /* Soft badges tint their own colour at low strength, so the coloured text needs a
    darker shade on light surfaces and a lighter one on dark surfaces to clear
    4.5:1 (WCAG 1.4.3). Solid badges and buttons keep the theme palette. */
+.badge-soft.badge-primary {
+  color: oklch(46% 0.18 277);
+}
+
 .badge-soft.badge-success {
   color: oklch(44% 0.12 145);
 }
@@ -228,24 +385,14 @@ textarea::placeholder {
   color: oklch(46% 0.17 25);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    .badge-soft.badge-primary {
-      color: oklch(80% 0.12 277);
-    }
+/* daisyUI mixes the soft tint into base-100, which leaves white or dark pills on tinted cards. */
+.badge-soft {
+  background-color: color-mix(in oklab, var(--badge-color, var(--color-base-content)) 12%, transparent);
+  border-color: transparent;
+}
 
-    .badge-soft.badge-success {
-      color: oklch(82% 0.15 145);
-    }
-
-    .badge-soft.badge-warning {
-      color: oklch(84% 0.13 75);
-    }
-
-    .badge-soft.badge-error {
-      color: oklch(80% 0.13 25);
-    }
-  }
+[data-theme='linear-dark'] .badge-soft {
+  background-color: color-mix(in oklab, var(--badge-color, var(--color-base-content)) 18%, transparent);
 }
 
 [data-theme='linear-dark'] {

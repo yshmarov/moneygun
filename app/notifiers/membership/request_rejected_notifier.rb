@@ -22,7 +22,7 @@ class Membership::RequestRejectedNotifier < Noticed::Event
     end
 
     def icon
-      "❌"
+      "svg/x-mark.svg"
     end
   end
 end

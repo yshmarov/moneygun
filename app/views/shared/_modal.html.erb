@@ -1,33 +1,27 @@
-<% close_on_submit = true if close_on_submit.nil? %>
-
-<% dialog_position ||= "modal-middle" %>
-<% size ||= :wide %>
-
-<% title ||= nil %>
-<% subtitle ||= nil %>
+<%# locals: (title:, subtitle: nil, size: :wide, dialog_position: "modal-middle", close_on_submit: true, warn_unsaved: true) %>
+<%# warn_unsaved: ask before closing a modal whose fields were changed. Turn it off where
+    the fields hold nothing to lose, such as a search. %>
 
 <% if turbo_frame_request? %>
   <%= turbo_frame_tag :modal do %>
-    <dialog
-      class="modal <%= dialog_position %> backdrop-blur transition-none"
-      data-controller="dialog"
-      data-action="close->dialog#handleClose mousedown->dialog#trackMousedown click->dialog#clickOutside <%= close_on_submit ? "turbo:submit-end->dialog#hideOnSubmit" : "" %>"
-      aria-labelledby="modal-title"
-    >
-      <div class="modal-box transition-none w-full <%= size == :narrow ? "max-w-lg" : "max-w-4xl" %>">
+    <% actions = %w[cancel->dialog#requestClose close->dialog#handleClose mousedown->dialog#trackMousedown click->dialog#clickOutside] %>
+    <% actions << "turbo:submit-end->dialog#hideOnSubmit" if close_on_submit %>
+    <% data = warn_unsaved ? unsaved_changes_data(actions: ["dialog:before-close->unsaved-changes#beforeClose", *actions]) : { action: actions.join(" ") } %>
+    <%= tag.dialog class: class_names("modal backdrop-blur", dialog_position),
+                   data: data.merge(controller: ["dialog", data[:controller]].compact.join(" ")),
+                   aria: { labelledby: "modal-title" } do %>
+      <div class="modal-box w-full <%= size == :narrow ? "max-w-lg" : "max-w-2xl" %>">
         <div class="flex items-start justify-between mb-4">
           <div>
-            <% if title.present? %>
-              <div id="modal-title" class="font-semibold text-lg"><%= title %></div>
-            <% end %>
+            <h2 id="modal-title" class="font-semibold text-lg"><%= title %></h2>
 
             <% if subtitle.present? %>
-              <p class="text-sm text-base-content/60 mt-1"><%= subtitle %></p>
+              <p class="text-sm text-base-content/70 mt-1"><%= subtitle %></p>
             <% end %>
           </div>
 
-          <form method="dialog">
-            <button class="btn btn-sm btn-circle btn-ghost" aria-label="<%= t("shared.modal.close") %>">
+          <form method="dialog" data-action="submit->dialog#requestClose">
+            <button class="btn btn-circle btn-soft" aria-label="<%= t("shared.modal.close") %>">
               <%= icon_tag "x-mark", class: "size-4" %>
             </button>
           </form>
@@ -35,8 +29,18 @@
 
         <%= yield %>
       </div>
-    </dialog>
+    <% end %>
   <% end %>
 <% else %>
-  <%= yield %>
+  <section class="mx-auto w-full flex flex-col gap-4 <%= size == :narrow ? "max-w-lg" : "max-w-2xl" %>">
+    <header class="flex flex-col gap-1">
+      <h1 class="text-xl font-semibold"><%= title %></h1>
+
+      <% if subtitle.present? %>
+        <p class="text-sm text-base-content/70"><%= subtitle %></p>
+      <% end %>
+    </header>
+
+    <%= yield %>
+  </section>
 <% end %>

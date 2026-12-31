@@ -1,3 +1,30 @@
+/* A collection and its empty state render as siblings and CSS shows whichever
+   fits, so index views don't branch on `records.any?`.
+
+   The payoff beyond the shorter view: the collection element is always in the
+   DOM, so a turbo-stream append or prepend lands even on an index that rendered
+   empty, and the empty state clears itself without a second broadcast.
+
+   Two kinds of collection. A daisyUI `.list` is the container itself, so it is
+   empty when it has no element children. A table collection is marked on the
+   scroll wrapper rather than the `<table>`, because hiding only the table would
+   leave the wrapper's border showing as an empty box, and it is empty when its
+   `tbody` has no rows, because a table always has a `thead`.
+
+   Render the empty state as the element *directly* after its collection. The
+   adjacent combinator rather than `~` so a populated list can never reach past
+   its own empty state and hide an unrelated one; get the order wrong and the
+   empty state shows next to a full list, which is visible, rather than
+   disappearing silently.
+
+   `:not(:has(> *))` rather than `:empty`, which counts the whitespace text nodes
+   that ERB leaves behind and so never matches a rendered-but-empty container.
+
+   In `utilities`, not `components`, because the empty state carries `flex` and
+   the list carries a daisyUI component class. A components-layer rule loses to
+   any utilities-layer `display` no matter how specific it is, since layer order
+   is decided before specificity. Both selectors here outrank a bare `.flex`. */
+
 @layer utilities {
   .list:not(:has(> *)),
   [data-table-collection]:not(:has(tbody > tr)) {

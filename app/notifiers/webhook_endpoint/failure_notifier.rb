@@ -28,7 +28,7 @@ class WebhookEndpoint::FailureNotifier < ApplicationNotifier
     end
 
     def icon
-      "⚠️"
+      "svg/exclamation-triangle.svg"
     end
   end
 end

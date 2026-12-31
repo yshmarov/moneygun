@@ -7,7 +7,7 @@ body {
 
 /* Disable overscroll only in Hotwire Native WKWebView to prevent rubber-band getting stuck.
    Regular mobile browsers need overscroll for pull-to-refresh. */
-body.native-app {
+html[data-hotwire-native] body {
   overscroll-behavior-y: none;
 }
 
@@ -30,6 +30,11 @@ body.native-app {
       display: none;
     }
   }
+}
+
+/* Prevent the page from scrolling behind an open modal dialog */
+body:has(dialog[open]) {
+  overflow: hidden;
 }
 
 /* View transitions */
@@ -63,20 +68,6 @@ body.native-app {
   }
 }
 
-/* Hide chevron and nested menu styling when sidebar is collapsed */
-[data-expanded='false'] .menu li > details > summary::after {
-  display: none;
-}
-
-[data-expanded='false'] .menu li ul {
-  margin-inline-start: 0;
-  padding-inline-start: 0;
-}
-
-[data-expanded='false'] .menu li ul::before {
-  display: none;
-}
-
 /* CTA button animations */
 @keyframes cta-shimmer {
   0% {
@@ -107,7 +98,48 @@ body.native-app {
   }
 }
 
-/* iOS-style bottom sheet modals on mobile */
+/* Modal open/close animations using @starting-style */
+dialog.modal {
+  opacity: 1;
+  transition:
+    opacity 0.2s ease-out,
+    overlay 0.2s ease-out allow-discrete,
+    display 0.2s ease-out allow-discrete;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+dialog.modal > .modal-box {
+  transform: scale(1);
+  transition: transform 0.2s ease-out;
+
+  @starting-style {
+    transform: scale(0.95);
+  }
+}
+
+dialog.modal::backdrop {
+  opacity: 1;
+  transition:
+    opacity 0.2s ease-out,
+    overlay 0.2s ease-out allow-discrete,
+    display 0.2s ease-out allow-discrete;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Slide in from the right for side panel modals */
+dialog.modal.modal-end > .modal-box {
+  @starting-style {
+    transform: translateX(100%);
+  }
+}
+
+/* Bottom sheet modals below Tailwind's `sm` (640px) */
 @media (max-width: 639px) {
   dialog.modal {
     align-items: flex-end;
@@ -118,10 +150,31 @@ body.native-app {
     width: 100%;
     margin: 0;
     border-radius: 1rem 1rem 0 0;
-    height: 92vh;
+    max-height: 92dvh;
     overflow-y: auto;
     padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+
+    @starting-style {
+      transform: translateY(100%);
+    }
   }
+}
+
+/* Turbo sets aria-busy="true" on a frame while it loads. */
+turbo-frame[aria-busy='true'] {
+  opacity: 0.6;
+  cursor: wait;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+/* Scroll-snap for horizontal tab navigation */
+nav.tabs {
+  scroll-snap-type: x proximity;
+}
+
+nav.tabs > a.tab {
+  scroll-snap-align: center;
 }
 
 /* Skip to main content link - visible only on focus for keyboard users */
@@ -147,10 +200,10 @@ body.native-app {
   top: 0.5rem;
 }
 
-/* Floating UI tooltip styles */
+/* Floating UI tooltip styles. It takes pointer events so the cursor can move onto it (WCAG 1.4.13). */
 .floating-tooltip {
   position: absolute;
-  z-index: 9999;
+  z-index: var(--z-index-tooltip);
   max-width: min(250px, 80vw);
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
@@ -160,7 +213,6 @@ body.native-app {
   border-radius: 0.375rem;
   white-space: normal;
   text-align: left;
-  pointer-events: none;
 }
 
 /* Turbo disables only the clicked submit button and marks its form busy. A

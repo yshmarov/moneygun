@@ -16,7 +16,7 @@ class Membership::ReactivationNotifier < ApplicationNotifier
     end
 
     def icon
-      "🔓"
+      "svg/lock-open.svg"
     end
   end
 end

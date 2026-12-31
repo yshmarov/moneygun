@@ -1,0 +1,38 @@
+<%# locals: (file_field:, variant:, thumbnail:, initials:, alt:, change_label:, remove_url:, remove_label:, remove_confirm:) %>
+<% shape = AvatarHelper::VARIANTS.fetch(variant) %>
+
+<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4" data-controller="avatar-preview">
+  <span></span>
+
+  <label class="relative cursor-pointer <%= shape[:shape] %> has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+    <span data-avatar-preview-target="current">
+      <% if thumbnail %>
+        <%= avatar_tag src: thumbnail, alt: alt, classes: "size-28", variant: variant %>
+      <% elsif initials.present? %>
+        <%= avatar_tag alt: alt, initials: initials, classes: "size-28", variant: variant %>
+      <% else %>
+        <span class="flex size-28 items-center justify-center bg-base-300 <%= shape[:shape] %>">
+          <%= icon_tag "photo", class: "size-8 text-base-content/50" %>
+        </span>
+      <% end %>
+    </span>
+    <div class="skeleton size-28 hidden <%= shape[:shape] %>" data-avatar-preview-target="skeleton" aria-hidden="true"></div>
+    <%= tag.img alt: "", class: "size-28 hidden #{shape[:shape]} #{shape[:image_classes]}", data: { avatar_preview_target: "image" } %>
+    <span class="btn btn-circle btn-sm pointer-events-none absolute right-0 bottom-0" aria-hidden="true">
+      <%= icon_tag "pencil-square", class: "size-4" %>
+    </span>
+    <%= file_field %>
+    <span class="sr-only"><%= change_label %></span>
+  </label>
+
+  <% if remove_url %>
+    <%= tag.div class: "justify-self-start", data: tooltip_data(remove_label, touch: true) do %>
+      <%= link_to remove_url,
+                  class: "btn btn-circle btn-soft btn-error btn-sm",
+                  aria: { label: remove_label },
+                  data: { turbo_method: :delete, turbo_confirm: remove_confirm } do %>
+        <%= icon_tag "minus", class: "size-4" %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

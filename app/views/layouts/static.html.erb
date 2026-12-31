@@ -1,27 +1,21 @@
 <!DOCTYPE html>
 
-<html lang="<%= I18n.locale %>" data-turbo-not-loaded class="h-full bg-base-300 text-base-content">
+<html lang="<%= I18n.locale %>" data-turbo-not-loaded class="h-full bg-base-100 text-base-content"<% if hotwire_native_app? %> data-hotwire-native<% end %>>
   <head><%= render "layouts/head" %></head>
 
-  <body class="flex flex-col min-h-screen">
+  <body class="flex flex-col min-h-dvh">
     <%= render "shared/skip_link" %>
-    <div class="grow flex flex-col bg-base-300">
-      <header class="sticky z-20 top-0">
+    <div class="grow flex flex-col">
+      <header class="sticky z-sticky top-0">
         <%= render "shared/unauthenticated_navbar" %>
       </header>
 
-      <main id="main-content" tabindex="-1" class="focus:outline-none grow p-4 lg:p-10 bg-base-100"><%= yield %></main>
+      <main id="main-content" tabindex="-1" class="focus:outline-none grow p-4 lg:p-10">
+        <%= render "shared/flash" %>
+        <%= yield %>
+      </main>
 
       <%= render "shared/footer" %>
-    </div>
-
-    <div
-      id="flash"
-      role="log"
-      aria-live="polite"
-      class="toast toast-end z-40"
-    >
-      <%= render "shared/flash" %>
     </div>
 
     <%= turbo_frame_tag :modal %>
