@@ -1,0 +1,10 @@
+---
+en:
+  audits1984:
+    sessions:
+      executed_code:
+        protected: Protected access
+        runner: Rails runner
+        sensitive: Sensitive access
+      index:
+        summary: "%{total} sessions (%{pending} pending, %{approved} approved, %{flagged} flagged)"

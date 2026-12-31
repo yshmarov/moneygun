@@ -24,6 +24,8 @@ search:
     - app/assets/builds
 
 ignore_missing:
+  # The console audit pages use English, like the other admin tools.
+  - 'audits1984.*'
   - 'avo.*'
   - 'routes.*'
   - 'simple_form.*'

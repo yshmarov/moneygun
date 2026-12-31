@@ -1,0 +1,12 @@
+<%# locals: (session:, **) %>
+<%# Audits1984 auto-links raw operator input and marks the result HTML-safe. %>
+<h2 class="title"><%= session.reason %> <%= sensitive_session_decoration(session) %></h2>
+<p class="subtitle"><%= session.user.username %> · <%= l(session.created_at, format: :short) %></p>
+
+<% if session.audits.any? %>
+  <ul class="mb-6">
+    <% session.audits.select(&:persisted?).each do |review| %>
+      <li><%= review.status.humanize %> · <%= auditor_name_for(review.auditor) %> · <%= l(review.created_at, format: :short) %></li>
+    <% end %>
+  </ul>
+<% end %>

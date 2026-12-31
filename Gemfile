@@ -132,7 +132,10 @@ group :avo_pro, optional: true do
     gem "avo-menu", "~> 4.5"
   end
 end
+gem "audits1984", "~> 0.1.7" # where admins read those sessions: /console_audits
+gem "console1984", "~> 0.2.6" # records production console sessions
 gem "pghero"
+gem "rails_pulse", "0.5.1.pre.3" # request and query timings: config/initializers/rails_pulse.rb
 gem "solid_errors", "~> 0.12.0" # errors in our own database: config/initializers/solid_errors.rb
 # feature flags
 gem "flipper-active_record"

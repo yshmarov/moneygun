@@ -46,6 +46,38 @@ class ProductionCommandTest < ActiveSupport::TestCase
     assert_not @lock.exist?
   end
 
+  test "a runner command carries its operator, reason and arguments across the remote shell" do
+    @env.merge!("CODEX_THREAD_ID" => "private-thread", "CLAUDECODE" => nil, "CONSOLE_REASON" => "Check $HOME's exports")
+    args = [%q(puts "a b"; puts '$HOME'), "--reuse"]
+    output, status = run_script("rails", "runner", *args)
+
+    assert_predicate status, :success?, output
+    assert_equal ["bin/audited-runner", "Codex", @env["CONSOLE_REASON"], *args], Shellwords.split(commands.fetch(2).last)
+    assert_not @lock.exist?
+  end
+
+  test "the runner alias tells Claude Code and people apart" do
+    @env.merge!("CODEX_THREAD_ID" => nil, "CLAUDECODE" => "1", "CONSOLE_USER" => "operator", "CONSOLE_REASON" => "Test")
+    ["Claude Code", "operator"].each do |operator|
+      output, status = run_script("rails", "r", "1 + 1")
+
+      assert_predicate status, :success?, output
+      assert_equal ["bin/audited-runner", operator, "Test", "1 + 1"], Shellwords.split(commands[-2].last)
+      @env["CLAUDECODE"] = nil
+    end
+  end
+
+  test "a runner command without a reason fails before taking the deploy lock" do
+    [nil, "  "].each do |reason|
+      @env["CONSOLE_REASON"] = reason
+      output, status = run_script("rails", "runner", "1 + 1")
+
+      assert_equal 2, status.exitstatus
+      assert_includes output, "CONSOLE_REASON"
+    end
+    assert_empty commands
+  end
+
   test "releases the lock without executing on missing, ambiguous or failed version lookup" do
     ["", "latest", ["a" * 40, "b" * 40].join("\n"), "a" * 40].each do |version|
       @env["APP_VERSION"] = version

@@ -128,7 +128,37 @@ class Avo::McpServerTest < ActionDispatch::IntegrationTest
     assert_equal "https://example.com#{@path}/token", response.parsed_body["token_endpoint"]
   end
 
+  test "rails_pulse ranks a day's routes and traces one to its queries, without stored values" do
+    slow, quick = %w[exports#show home#index].map { RailsPulse::Route.create!(path: "/#{it.sub('#', '/')}", controller_action: it, http_methods: '["GET"]') }
+    query = RailsPulse::Query.create!(normalized_sql: "SELECT * FROM users WHERE email = ?", explain_plan: "Filter: private@example.com")
+    [[slow, 900], [quick, 20], [query, 300]].each { |record, ms| summarize_day(record.class.name, record.id, ms) }
+    request = slow.requests.create!(duration: 900, status: 200, request_uuid: "pulse", occurred_at: Time.utc(2026, 12, 28, 10))
+    3.times { request.operations.create!(query:, operation_type: "sql", label: query.normalized_sql, duration: 100, codebase_location: "app/models/user.rb:1", occurred_at: request.occurred_at) }
+    request.operations.create!(operation_type: "http", label: "https://private@example.com", duration: 1, occurred_at: request.occurred_at)
+    token = authorize_client
+
+    unsummarized = tool(token, "rails_pulse", at: "2026-12-28")
+    summarize_day("RailsPulse::Request", 0, 460)
+    day = tool(token, "rails_pulse", at: "2026-12-28T15:00:00Z")
+    route = tool(token, "rails_pulse", at: "2026-12-28", route: "Exports#")
+
+    assert_equal [false, true], [unsummarized, day].pluck("summarized")
+    assert_equal %w[exports#show home#index], day["routes"].pluck("action")
+    assert_in_delta 300, day.dig("queries", 0, "p95_ms")
+    assert_equal %w[exports#show], route["routes"].pluck("action")
+    assert_equal({ "sql" => query.normalized_sql, "called_from" => "app/models/user.rb:1", "runs_per_request" => 3.0, "ms_per_request" => 300.0 },
+                 route.dig("first_route_detail", "queries").sole)
+    assert_not_includes [day, route].to_json, "private@example.com"
+    assert rpc(token, "tools/call", name: "rails_pulse", arguments: { at: "yesterday" }).dig("result", "isError")
+  end
+
   private
+
+  def summarize_day(summarizable_type, summarizable_id, duration)
+    day = Time.utc(2026, 12, 28)
+    RailsPulse::Summary.create!(summarizable_type:, summarizable_id:, period_type: "day", period_start: day, period_end: day.end_of_day, count: 2,
+                                avg_duration: duration, p95_duration: duration, max_duration: duration, total_duration: duration * 2)
+  end
 
   def authorize_client(access: "read", scope: "avo:read", capabilities: [])
     post "#{@path}/register", as: :json, params: {

@@ -67,5 +67,5 @@ Avo.configure do |config|
   config.mcp_server.resource_identifier = "https://#{host}#{Rails.application.config.x.avo_mcp_path}" if host
   # Doorkeeper already serves /.well-known/oauth-authorization-server for the public /mcp.
   config.mcp_server.issuer_path = true
-  config.mcp_server.extra_tools = %w[DatabaseHealthTool HealthcheckTool]
+  config.mcp_server.extra_tools = %w[DatabaseHealthTool HealthcheckTool RailsPulseTool]
 end

@@ -5,8 +5,10 @@ module Admin::Tools
   LINKS = {
     "Jobs" => "/jobs",
     "Errors" => "/errors",
+    "Performance" => "/pulse",
     "Feature flags" => "/feature_flags",
     "Database" => "/pghero",
+    "Console audits" => "/console_audits",
     "Health checks" => "/healthcheck"
   }.freeze
 end

@@ -24,6 +24,8 @@ bin/lint                          # Full local quality/security gate
 i18n-tasks normalize              # Sort i18n keys
 ```
 
+**Production queries:** `CONSOLE_REASON="why" bin/production rails runner '...'`. It is recorded, and encrypted attributes raise `AgentRunner::Blocked` for agents: narrow the query, do not look for another way in. See `docs/deployment.md`.
+
 **Slow page in development:** request it with `?pp=agent` (or the header `X-Rack-Mini-Profiler: agent`) before guessing. It returns the timers and grouped SQL with the calling lines as Markdown. Never add `agent_detail=high` on report pages: it prints real SQL values.
 
 ## Architecture
