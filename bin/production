@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# One Rails command or console in production, in a temporary container that runs
+# the release now serving, while holding the deploy lock. docs/deployment.md.
+set -eu
+
+cd "$(dirname "$0")/.."
+
+usage() {
+  echo "Usage: bin/production {console|shell|dbc|rails COMMAND [ARGS...]}" >&2
+  exit 2
+}
+
+[[ $# == 1 || ${1:-} == rails ]] || usage
+case "${1:-}" in
+  console) set -- --interactive "bin/rails console" ;;
+  shell) set -- --interactive bash ;;
+  dbc) set -- --interactive "bin/rails dbconsole" ;;
+  rails)
+    [[ $# -ge 2 && -n "$2" ]] || usage
+    shift
+    set -- bin/rails "$@"
+    # Kamal joins arguments with spaces before sending the command over SSH.
+    printf -v command '%q ' "$@"
+    set -- "${command% }"
+    ;;
+  *) usage ;;
+esac
+
+bin/kamal lock acquire --message "Production one-off command"
+trap 'echo "Check bin/kamal lock status and verify no one-off container remains before releasing the lock." >&2' EXIT
+
+if ! version=$(bin/kamal app version --roles=web --primary --quiet) || [[ ! "$version" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Could not identify a single running web release. No command ran." >&2
+  bin/kamal lock release
+  trap - EXIT
+  exit 1
+fi
+
+bin/kamal app exec --roles=web --primary --version "$version" "$@"
+bin/kamal lock release
+trap - EXIT

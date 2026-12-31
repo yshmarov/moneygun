@@ -139,6 +139,47 @@ class ServerHealthAlertTest < ActiveSupport::TestCase
     end
   end
 
+  test "a failed backup listing is no alert while the dump last seen is fresh" do
+    Dir.mktmpdir do |dir|
+      remember_backup(dir, age_hours: 20, checked_minutes_ago: 90)
+
+      assert_empty backup_failures(dir, listing: "aws: [ERROR]: argument of type 'NoneType' is not a container or iterable")
+    end
+  end
+
+  test "a failed backup listing alerts once the dump last seen is too old, or when none was seen" do
+    error = "An error occurred (SlowDown) when calling the ListObjectsV2 operation"
+
+    Dir.mktmpdir do |dir|
+      assert_equal ["backup: unable to list Postgres dumps from object storage: #{error}"], backup_failures(dir, listing: error)
+
+      remember_backup(dir, age_hours: 40, checked_minutes_ago: 90)
+
+      assert_equal ["backup: unable to list Postgres dumps from object storage: #{error}; the latest one seen, db.dump.gpg, is 40h old"],
+                   backup_failures(dir, listing: error)
+    end
+  end
+
+  test "the newest backup is remembered and listed again only after an hour" do
+    listing = "2026-12-18 03:00:06 4600000 old.dump.gpg\n2026-12-19 03:00:06 4600000 new.dump.gpg"
+
+    Dir.mktmpdir do |dir|
+      assert_empty backup_failures(dir, listing:)
+      assert_equal "new.dump.gpg", File.read(File.join(dir, "latest-backup.state")).split.second
+
+      assert_empty backup_failures(dir, listing: "")
+    end
+  end
+
+  test "a remembered backup past the threshold is listed again at once, so a new one clears the alert" do
+    Dir.mktmpdir do |dir|
+      remember_backup(dir, age_hours: 40, checked_minutes_ago: 5)
+
+      assert_empty backup_failures(dir, listing: "2026-12-20 03:00:06 4600000 late.dump.gpg")
+      assert_equal "late.dump.gpg", File.read(File.join(dir, "latest-backup.state")).split.second
+    end
+  end
+
   private
 
   def bash(script, env = {})
@@ -147,6 +188,25 @@ class ServerHealthAlertTest < ActiveSupport::TestCase
 
     assert_predicate status, :success?, output
     output.lines.map(&:chomp)
+  end
+
+  def remember_backup(dir, age_hours:, checked_minutes_ago:)
+    now = Time.now.to_i
+    File.write(File.join(dir, "latest-backup.state"), "#{now - (age_hours * 3600)} db.dump.gpg #{now - (checked_minutes_ago * 60)}\n")
+  end
+
+  # GNU date parses the listing's timestamps and macOS date can't, so every dump reads as an hour old.
+  def backup_failures(dir, listing:)
+    bash(<<~BASH, "SERVER_HEALTH_STATE_DIR" => dir, "BACKUP_STATE_FILE" => nil, "BACKUP_LISTING" => listing)
+      docker() { [ "$1" != ps ] || echo moneygun-db_backup; }
+      list_backup_dumps() {
+        printf '%b\\n' "$BACKUP_LISTING"
+        [[ "$BACKUP_LISTING" == *dump* ]]
+      }
+      date() { if [ "${2:-}" = -d ]; then echo $(($(command date -u +%s) - 3600)); else command date "$@"; fi; }
+      check_backup_freshness
+      #{PRINT_FAILURES}
+    BASH
   end
 
   def request_failures(*lines)

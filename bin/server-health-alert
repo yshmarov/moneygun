@@ -38,6 +38,8 @@ ACCESSORY_CONTAINERS="${ACCESSORY_CONTAINERS:-$APP_SERVICE-db $APP_SERVICE-db_ba
 CHECK_BACKUPS="${CHECK_BACKUPS:-1}"
 BACKUP_CONTAINER="${BACKUP_CONTAINER:-$APP_SERVICE-db_backup}"
 BACKUP_MAX_AGE_HOURS="${BACKUP_MAX_AGE_HOURS:-36}"
+BACKUP_LIST_INTERVAL_SECONDS="${BACKUP_LIST_INTERVAL_SECONDS:-3600}"
+BACKUP_STATE_FILE="${BACKUP_STATE_FILE:-$STATE_DIR/latest-backup.state}"
 
 failures=()
 
@@ -188,8 +190,14 @@ list_backup_dumps() {
   docker exec "$BACKUP_CONTAINER" sh -c 'AWS_ACCESS_KEY_ID="$S3_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$S3_SECRET_ACCESS_KEY" AWS_EC2_METADATA_DISABLED=true aws s3 ls "s3://$S3_BUCKET/$S3_PREFIX/" --endpoint-url "$S3_ENDPOINT" --region "$S3_REGION"'
 }
 
+# Object storage throttles listings for hours at a time (SlowDown, malformed
+# responses) while backups land once a day, so the newest dump is listed at most
+# hourly and remembered, and on every run once it is too old, so a late backup
+# clears the alert at once. A failed listing alerts only once the dump last seen
+# is too old to vouch for a fresh backup.
 check_backup_freshness() {
-  local listing attempt latest stamp key latest_epoch now_epoch age_hours
+  local now listing latest stamp key latest_epoch age_hours
+  local known_epoch="" known_key="" checked_at="0" list_error=""
 
   [ "$CHECK_BACKUPS" = "1" ] || return 0
 
@@ -203,41 +211,53 @@ check_backup_freshness() {
     return
   fi
 
-  # Object storage fails a listing now and then, so one failure is retried. aws
-  # exits 1 with no output for an empty prefix, so only a failure that prints an
-  # error counts as unable to list.
-  for attempt in 1 2 3; do
+  now="$(date -u +%s)"
+  if [ -f "$BACKUP_STATE_FILE" ]; then
+    read -r known_epoch known_key checked_at < "$BACKUP_STATE_FILE" || true
+  fi
+  case "$known_epoch" in *[!0-9]*) known_epoch="" ;; esac
+  case "$checked_at" in ''|*[!0-9]*) checked_at="0" ;; esac
+
+  if [ -z "$known_epoch" ] || [ "$((now - checked_at))" -ge "$BACKUP_LIST_INTERVAL_SECONDS" ] ||
+    [ "$(((now - known_epoch) / 3600))" -gt "$BACKUP_MAX_AGE_HOURS" ]; then
+    # aws exits 1 with no output for an empty prefix, so only a failure that
+    # prints an error counts as unable to list.
     if listing="$(list_backup_dumps 2>&1)" || [ -z "$listing" ]; then
-      break
+      latest="$(printf '%s\n' "$listing" | awk '/\.dump(\.gpg)?$/ {print $1" "$2" "$4}' | sort | tail -1)"
+
+      if [ -z "$latest" ]; then
+        add_failure "backup: no Postgres backup dumps found"
+        return
+      fi
+
+      stamp="$(printf '%s\n' "$latest" | awk '{print $1" "$2}')"
+      key="$(printf '%s\n' "$latest" | awk '{print $3}')"
+      if ! latest_epoch="$(date -u -d "$stamp UTC" +%s 2>/dev/null)"; then
+        add_failure "backup: unable to parse latest backup timestamp for $key"
+        return
+      fi
+
+      known_epoch="$latest_epoch"
+      known_key="$key"
+      install -d -m 700 "$STATE_DIR"
+      printf '%s %s %s\n' "$known_epoch" "$known_key" "$now" > "$BACKUP_STATE_FILE"
+    else
+      list_error="$(printf '%s\n' "$listing" | tail -1)"
     fi
+  fi
 
-    if [ "$attempt" -eq 3 ]; then
-      add_failure "backup: unable to list Postgres dumps from object storage: $(printf '%s\n' "$listing" | tail -1)"
-      return
-    fi
-
-    sleep 15
-  done
-
-  latest="$(printf '%s\n' "$listing" | awk '/\.dump(\.gpg)?$/ {print $1" "$2" "$4}' | sort | tail -1)"
-
-  if [ -z "$latest" ]; then
-    add_failure "backup: no Postgres backup dumps found"
+  if [ -z "$known_epoch" ]; then
+    add_failure "backup: unable to list Postgres dumps from object storage: $list_error"
     return
   fi
 
-  stamp="$(printf '%s\n' "$latest" | awk '{print $1" "$2}')"
-  key="$(printf '%s\n' "$latest" | awk '{print $3}')"
-  if ! latest_epoch="$(date -u -d "$stamp UTC" +%s 2>/dev/null)"; then
-    add_failure "backup: unable to parse latest backup timestamp for $key"
-    return
-  fi
+  age_hours="$(((now - known_epoch) / 3600))"
+  [ "$age_hours" -gt "$BACKUP_MAX_AGE_HOURS" ] || return 0
 
-  now_epoch="$(date -u +%s)"
-  age_hours="$(((now_epoch - latest_epoch) / 3600))"
-
-  if [ "$age_hours" -gt "$BACKUP_MAX_AGE_HOURS" ]; then
-    add_failure "backup: latest Postgres backup $key is ${age_hours}h old; threshold is ${BACKUP_MAX_AGE_HOURS}h"
+  if [ -n "$list_error" ]; then
+    add_failure "backup: unable to list Postgres dumps from object storage: $list_error; the latest one seen, $known_key, is ${age_hours}h old"
+  else
+    add_failure "backup: latest Postgres backup $known_key is ${age_hours}h old; threshold is ${BACKUP_MAX_AGE_HOURS}h"
   fi
 }
 
