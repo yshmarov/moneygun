@@ -16,7 +16,8 @@ class ServiceWorkerSystemTest < ApplicationSystemTestCase
 
     page.execute_script("location.href = '/admin/avo/resources/webhook_endpoints/new'")
 
-    assert_text "These records are read-only here."
+    # The paid add-ons refuse first, in Avo's words.
+    assert_text(Rails.application.config.x.avo_pro ? I18n.t("avo.not_authorized") : "These records are read-only here.")
     assert_current_path "/admin/avo/resources/webhook_endpoints"
   end
 end
