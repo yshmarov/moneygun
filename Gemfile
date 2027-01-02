@@ -91,7 +91,7 @@ end
 
 # active record
 gem "sqids" # for obfuscating IDs
-gem "pagy", "~> 43.8"
+gem "pagy", "~> 43.9"
 gem "ransack", "~> 6.0"
 gem "active_storage_validations"
 gem "active_storage_authorization"
@@ -116,7 +116,7 @@ gem "view_component"
 gem "active_link_to", "~> 1.1"
 gem "rails-i18n"
 gem "redcarpet", "~> 3.6"
-gem "lexxy", "~> 1.0.4"
+gem "lexxy", "~> 1.0.7"
 gem "simple_form", "~> 5.4"
 
 # admin
@@ -151,4 +151,4 @@ gem "lograge", "~> 0.16.0" # Single-line structured logs for production
 # OAuth 2.1 server and MCP endpoint for AI assistants
 # Doorkeeper 6.0 final is not released yet; the release candidate carries OAuth 2.1 (PKCE, client ID metadata documents, resource indicators).
 gem "doorkeeper", "~> 6.0"
-gem "mcp", "~> 1.14"
+gem "mcp", "~> 1.15"
