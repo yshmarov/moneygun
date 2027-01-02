@@ -9,7 +9,7 @@
     <% if @connection.persisted? %>
       <div class="flex items-center gap-2">
         <%= connection_status_badge(@connection) %>
-        <span class="text-sm text-base-content/60">
+        <span class="text-sm text-base-content/70">
           <% if @connection.last_login_at %>
             <%= t("organizations.sso_connections.show.last_login") %> <%= local_time_tag @connection.last_login_at, format: :short %>
           <% else %>
@@ -19,7 +19,7 @@
       </div>
 
       <% if @connection.idp_cert_expires_at %>
-        <p class="text-sm <%= @connection.idp_cert_expired? ? "text-error" : "text-base-content/60" %>">
+        <p class="text-sm <%= @connection.idp_cert_expired? ? "text-error" : "text-base-content/70" %>">
           <%= t(@connection.idp_cert_expired? ? "organizations.sso_connections.show.cert_expired" : "organizations.sso_connections.show.cert_valid_until", date: l(@connection.idp_cert_expires_at.to_date, format: :long)) %>
         </p>
       <% end %>
@@ -54,7 +54,7 @@
       <div class="flex flex-col gap-3">
         <div>
           <h2 class="font-semibold"><%= t("organizations.sso_connections.show.domains") %></h2>
-          <p class="text-sm text-base-content/60"><%= t("organizations.sso_connections.show.domains_hint") %></p>
+          <p class="text-sm text-base-content/70"><%= t("organizations.sso_connections.show.domains_hint") %></p>
         </div>
 
         <ul class="flex flex-col gap-3">

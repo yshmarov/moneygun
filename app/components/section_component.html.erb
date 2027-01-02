@@ -1,13 +1,14 @@
-<section class="flex flex-col gap-4 mx-auto <%= width_class %> @container">
+<section class="flex flex-col gap-4 mx-auto <%= width_class %>">
   <% if title.present? || page_title.present? || action_list.present? || subtitle.present? %>
-    <header class="flex flex-col gap-1">
+    <header class="<%= class_names("flex flex-col gap-1", header_class) %>">
       <% if title.present? || page_title.present? || action_list.present? %>
-        <div class="flex justify-between gap-4 flex-wrap">
-          <div class="flex-1 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <%# Sized to its content so actions wrap below the title rather than squeezing it %>
+          <div class="flex-auto min-w-0">
             <% if page_title.present? %>
               <%= page_title %>
             <% elsif title.present? %>
-              <h1 class="text-base font-medium"><%= title %></h1>
+              <h2 class="text-base font-semibold"><%= title %></h2>
             <% end %>
           </div>
           <% if action_list.present? %>
@@ -19,7 +20,7 @@
       <% end %>
 
       <% if subtitle %>
-        <p class="text-sm text-base-content/60"><%= subtitle %></p>
+        <p class="text-sm text-base-content/70"><%= subtitle %></p>
       <% end %>
     </header>
   <% end %>

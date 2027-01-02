@@ -1,11 +1,12 @@
 <%% content_for :title, "<%= human_name.pluralize %>" %>
 
-<%%= render SectionComponent.new(title: "<%= human_name.pluralize %>") do |component| %>
+<%%= render SectionComponent.new(full_width: true) do |component| %>
+  <%% component.with_page_title "<%= human_name.pluralize %>" %>
   <%% component.with_action_list do %>
     <%%= link_to t("shared.actions.new"), new_<%= singular_route_name %>_path, data: { turbo_frame: :modal }, class: "btn btn-primary" %>
   <%% end %>
 
-  <div class="table-responsive">
+  <div class="table-responsive" data-table-collection>
     <table class="min-w-full">
       <thead>
         <tr>
@@ -22,7 +23,7 @@
             <td><%%= <%= singular_table_name %>.<%= attribute.name %> %></td>
 <% end -%>
             <td>
-              <%%= link_to t("shared.actions.show"), <%= model_resource_name(singular_table_name) %>, class: "btn btn-sm btn-secondary" %>
+              <%%= link_to t("shared.actions.show"), <%= model_resource_name(singular_table_name) %>, class: "btn btn-sm btn-soft" %>
               <%%# Add other actions like edit and destroy here if needed %>
             </td>
           </tr>
@@ -30,4 +31,6 @@
       </tbody>
     </table>
   </div>
+
+  <%%= empty_state icon: "svg/list-bullet.svg" %>
 <%% end %>

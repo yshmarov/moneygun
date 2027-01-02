@@ -1,0 +1,85 @@
+<%# locals: (organization: Current.organization, variant: :sidebar) -%>
+<% mobile = variant == :mobile %>
+<% navbar = variant == :navbar %>
+<% role_label = organization && Current.membership && t("organizations.memberships.roles.#{Current.membership.role}.label") %>
+<% organization_label = organization ? organization.name : t("shared.navigation.organizations") %>
+
+<%= tag.div class: (navbar ? "flex min-w-0" : ("p-3 pb-2" unless mobile)) do %>
+  <%= tag.div class: class_names("relative", "flex min-w-0": navbar), data: {
+        controller: "dropdown",
+        dropdown_mode_value: "disclosure",
+        dropdown_placement_value: ("bottom-start" if mobile || navbar)
+      }.compact do %>
+    <% if navbar %>
+      <button
+        type="button"
+        data-dropdown-target="trigger"
+        class="btn btn-ghost h-11 px-2 gap-2.5 max-w-md min-w-0 shrink justify-start font-normal"
+        aria-expanded="false"
+      >
+        <span class="sr-only"><%= t("shared.sidebar.switch_organization") %>: </span>
+        <% if organization %>
+          <%= organization_avatar(organization, alt: "", classes: "size-7 shrink-0") %>
+        <% else %>
+          <%= icon_tag Organization::ICON, class: "size-6 shrink-0" %>
+        <% end %>
+        <span class="flex flex-col min-w-0 text-left">
+          <span class="truncate text-sm font-semibold leading-tight"><%= organization_label %></span>
+          <% if role_label %>
+            <span class="truncate text-xs text-base-content/70 leading-tight"><%= role_label %></span>
+          <% end %>
+        </span>
+        <%= icon_tag "chevron-up-down", class: "size-4 shrink-0 text-base-content/40" %>
+      </button>
+    <% else %>
+      <button
+        type="button"
+        data-dropdown-target="trigger"
+        class="<%= class_names(
+          "w-full text-left rounded-box bg-base-200/50 flex items-center gap-3 min-w-0 hover:bg-base-200 transition-colors",
+          "px-4 py-3": mobile,
+          "px-3 py-2.5": !mobile
+        ) %>"
+        aria-expanded="false"
+      >
+        <span class="sr-only"><%= t("shared.sidebar.switch_organization") %>: </span>
+        <% if organization %>
+          <%= organization_avatar(organization, alt: "", classes: class_names("shrink-0", "size-10": mobile, "size-8": !mobile)) %>
+        <% else %>
+          <%= icon_tag Organization::ICON, class: class_names("shrink-0", "size-10": mobile, "size-8": !mobile) %>
+        <% end %>
+
+        <div class="flex flex-col flex-1 min-w-0 gap-0.5">
+          <div class="<%= class_names("truncate font-semibold leading-tight", "text-base": mobile, "text-sm": !mobile) %>">
+            <%= organization_label %>
+          </div>
+          <% if role_label %>
+            <div class="truncate text-xs text-base-content/70 leading-tight"><%= role_label %></div>
+          <% end %>
+          <div class="flex items-center gap-1 text-xs text-base-content/70 min-w-0">
+            <%= image_tag "svg/logo.svg", alt: "", class: "size-3.5 shrink-0" %>
+            <span class="truncate"><%= Rails.application.config_for(:settings).dig(:site, :name) %></span>
+          </div>
+        </div>
+
+        <%= icon_tag "chevron-up-down", class: class_names(
+              "shrink-0",
+              "size-5 text-base-content/70": mobile,
+              "size-4 text-base-content/40": !mobile
+            ) %>
+      </button>
+    <% end %>
+
+    <div popover data-dropdown-target="menu" class="w-72 p-1 border shadow-lg bg-base-100 rounded-box border-base-content/10">
+      <%= turbo_frame_tag "organization_switcher_#{variant}", src: organization_switcher_src(organization), loading: :lazy, target: "_top", class: "block" %>
+      <ul class="menu w-full p-0">
+        <li>
+          <%= link_to organizations_path, class: "flex items-center gap-2" do %>
+            <%= icon_tag Organization::ICON, class: "size-5 shrink-0" %>
+            <span class="min-w-0 wrap-anywhere"><%= t("shared.navigation.organizations") %></span>
+          <% end %>
+        </li>
+      </ul>
+    </div>
+  <% end %>
+<% end %>

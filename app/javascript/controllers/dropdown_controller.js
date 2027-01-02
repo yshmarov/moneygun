@@ -1,87 +1,142 @@
 import { Controller } from '@hotwired/stimulus'
-import { computePosition, flip, shift, offset, autoUpdate } from '@floating-ui/dom'
+import { computePosition, flip, shift, offset, size, autoUpdate } from '@floating-ui/dom'
 
+let nextId = 0
+
+// The menu is a popover its trigger opens, so the browser handles the top layer,
+// outside clicks, Escape and returning focus. This controller only positions it
+// and adds the keyboard model.
 export default class extends Controller {
-  static values = { closeOnClickOutside: { type: Boolean, default: true } }
+  static targets = ['trigger', 'menu']
+  static values = {
+    placement: { type: String, default: 'bottom-end' },
+    // 'menu' is the ARIA action-menu keyboard model. 'disclosure' is for lists of
+    // links and forms: Tab moves through the panel, and leaving it closes it.
+    mode: { type: String, default: 'menu' }
+  }
 
   connect() {
-    this.handleClickOutside = this.handleClickOutside.bind(this)
-    this.cleanup = null
-    this.menuPlaceholder = null
+    this.menuTarget.id ||= `dropdown-${++nextId}`
+    this.triggerTarget.setAttribute('popovertarget', this.menuTarget.id)
+    this.triggerTarget.setAttribute('aria-expanded', 'false')
     this.isOpen = false
 
-    this.menu = this.element.querySelector('[data-dropdown-menu]')
-
-    document.addEventListener('click', this.handleClickOutside)
+    this.triggerTarget.addEventListener('click', this.focusTrigger)
+    this.menuTarget.addEventListener('beforetoggle', this.beforeToggle)
+    this.menuTarget.addEventListener('mouseover', this.hover)
+    this.element.addEventListener('keydown', this.navigate)
   }
 
   disconnect() {
-    document.removeEventListener('click', this.handleClickOutside)
-    this.hide()
+    this.triggerTarget.removeEventListener('click', this.focusTrigger)
+    this.menuTarget.removeEventListener('beforetoggle', this.beforeToggle)
+    this.menuTarget.removeEventListener('mouseover', this.hover)
+    this.element.removeEventListener('keydown', this.navigate)
+    this.isOpen = false
+    this.stopPositioning()
   }
 
-  toggle() {
+  get isDisclosure() {
+    return this.modeValue === 'disclosure'
+  }
+
+  // WebKit can activate a button without focusing it. The popover remembers
+  // the previous focus when the button's default action opens it.
+  focusTrigger = () => this.triggerTarget.focus({ preventScroll: true })
+
+  beforeToggle = event => {
+    this.isOpen = event.newState === 'open'
+    this.triggerTarget.setAttribute('aria-expanded', String(this.isOpen))
+
     if (this.isOpen) {
-      this.hide()
+      // The polyfill marks open panels with a class Turbo would otherwise clone.
+      document.addEventListener('turbo:before-cache', this.close)
+      // The menu has no size until the browser shows it; the next frame runs before paint.
+      requestAnimationFrame(() => this.opened())
     } else {
-      this.show()
+      this.stopPositioning()
     }
   }
 
-  show() {
-    if (!this.menu || this.isOpen) return
-    this.isOpen = true
+  opened() {
+    if (!this.isOpen || this.cleanup) return
 
-    this.menuPlaceholder = document.createComment('dropdown-menu')
-    this.menu.parentNode.insertBefore(this.menuPlaceholder, this.menu)
-    document.body.appendChild(this.menu)
+    const menu = this.menuTarget
+    // Inside the page's scroll area, keep panels off the mobile dock below it.
+    const boundary = this.element.closest('[data-dropdown-boundary]') || 'clippingAncestors'
 
-    this.menu.classList.remove('hidden')
-
-    const reference = this.element.querySelector('[data-action*="dropdown#toggle"]')
-
-    this.cleanup = autoUpdate(reference, this.menu, () => {
-      computePosition(reference, this.menu, {
-        placement: 'bottom-end',
+    this.cleanup = autoUpdate(this.triggerTarget, menu, () => {
+      computePosition(this.triggerTarget, menu, {
+        placement: this.placementValue,
         strategy: 'fixed',
-        middleware: [offset(4), flip({ fallbackPlacements: ['bottom-start', 'top-end', 'top-start'] }), shift({ padding: 8 })]
+        middleware: [
+          offset(4),
+          flip({ boundary }),
+          shift({ boundary, padding: 8 }),
+          size({
+            boundary,
+            padding: 8,
+            apply: ({ availableHeight }) => {
+              menu.style.setProperty('--dropdown-available-height', `${Math.max(availableHeight, 0)}px`)
+            }
+          })
+        ]
       }).then(({ x, y }) => {
-        Object.assign(this.menu.style, {
-          position: 'fixed',
-          left: `${x}px`,
-          top: `${y}px`
-        })
+        Object.assign(menu.style, { left: `${x}px`, top: `${y}px` })
       })
     })
+
+    const current = menu.querySelector('[role="menuitem"][aria-current="true"]') || this.menuItems()[0]
+    current?.focus()
   }
 
-  hide() {
+  stopPositioning() {
+    document.removeEventListener('turbo:before-cache', this.close)
+    this.cleanup?.()
+    this.cleanup = null
+  }
+
+  close = () => {
+    if (this.isOpen) this.menuTarget.hidePopover()
+  }
+
+  navigate = event => {
     if (!this.isOpen) return
-    this.isOpen = false
 
-    if (this.cleanup) {
-      this.cleanup()
-      this.cleanup = null
+    if (this.isDisclosure) {
+      // WebKit can move focus to the page before it delivers a click on a
+      // link, so dismiss on Tab leaving the panel and let clicks run natively.
+      if (event.key === 'Tab') {
+        requestAnimationFrame(() => {
+          if (!this.element.contains(document.activeElement)) this.close()
+        })
+      }
+      return
     }
 
-    if (this.menu) {
-      this.menu.classList.add('hidden')
-    }
+    const items = this.menuItems()
+    const index = items.indexOf(document.activeElement)
+    const target = {
+      ArrowDown: items[index + 1] || items[0],
+      ArrowUp: items[index - 1] || items.at(-1),
+      Home: items[0],
+      End: items.at(-1)
+    }[event.key]
 
-    if (this.menuPlaceholder && this.menu) {
-      this.menuPlaceholder.parentNode.insertBefore(this.menu, this.menuPlaceholder)
-      this.menuPlaceholder.remove()
-      this.menuPlaceholder = null
+    if (target) {
+      event.preventDefault()
+      target.focus()
+    } else if (event.key === 'Tab') {
+      this.close()
     }
   }
 
-  handleClickOutside(event) {
-    if (!this.isOpen) return
-    if (this.element.contains(event.target)) return
-    if (this.menu && this.menu.contains(event.target)) return
+  hover = event => {
+    const item = event.target.closest('[role="menuitem"]')
+    if (item && item !== document.activeElement) item.focus()
+  }
 
-    if (this.closeOnClickOutsideValue) {
-      this.hide()
-    }
+  menuItems() {
+    return [...this.menuTarget.querySelectorAll('[role="menuitem"]:not([disabled])')]
   }
 }

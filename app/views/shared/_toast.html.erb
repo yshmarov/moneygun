@@ -1,0 +1,15 @@
+<%# locals: (message:) -%>
+<div class="toast static shrink-0 self-center my-3"
+     data-controller="flash"
+     data-flash-timeout-value="5000"
+     data-action="mouseenter->flash#pause mouseleave->flash#resume focusin->flash#pause focusout->flash#resume"
+     data-turbo-temporary="true">
+  <div class="alert alert-success text-black shadow-lg gap-3 wrap-anywhere" role="status">
+    <%= icon_tag "check-circle", class: "size-6" %>
+    <span><%= message %></span>
+    <button type="button" class="btn btn-ghost btn-sm btn-circle"
+            data-action="flash#dismiss" aria-label="<%= t("shared.flash.dismiss") %>">
+      <%= icon_tag "x-mark", class: "size-4" %>
+    </button>
+  </div>
+</div>

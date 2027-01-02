@@ -1,17 +1,15 @@
 <% flash.each do |type, message| %>
-  <% if message.is_a?(String) && message.present? %>
-    <div class="alert rounded-xl p-2 shadow-lg break-normal font-medium <%= flash_style(type) %>"
-         role="<%= flash_role(type) %>"
-         data-controller="flash"
-         data-flash-auto-dismiss-value="<%= type.to_s.in?(%w[alert error]) ? 0 : 4000 %>"
-         data-turbo-temporary="true">
+  <% next unless message.is_a?(String) && message.present? %>
+
+  <% if type == "notice" %>
+    <div class="alert alert-info mb-4 wrap-anywhere" role="status" data-turbo-temporary="true">
+      <%= icon_tag "information-circle", class: "size-6" %>
       <span><%= message %></span>
-      <button type="button"
-              class="btn btn-ghost btn-xs btn-square"
-              data-action="flash#dismiss"
-              aria-label="<%= t("shared.flash.dismiss") %>">
-        <%= icon_tag "x-mark", class: "size-4" %>
-      </button>
+    </div>
+  <% elsif %w[alert error].include?(type) %>
+    <div class="alert alert-error mb-4 wrap-anywhere" role="alert" data-turbo-temporary="true">
+      <%= icon_tag "exclamation-circle", class: "size-6" %>
+      <span><%= message %></span>
     </div>
   <% end %>
 <% end %>

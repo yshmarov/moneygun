@@ -1,0 +1,62 @@
+<%# locals: (label:, name:, options:, selected:, all_label:, apply_label:, option_avatars: {}, searchable: options.size > 8) -%>
+<%# label (button text), name (param key), options ([display, value]
+    pairs), selected (chosen values), all_label and apply_label (translated
+    button text — the caller owns the i18n namespace). Optional option_avatars
+    ({ value => rendered avatar }) prepends an avatar to matching options.
+    Excel-style multi-select: a master "All" toggle plus a checkbox per option;
+    an empty selection means no filter, so every option renders ticked.
+    A long list gets a search field; hidden options keep their ticks.
+    The panel stays inside the form so its checkboxes submit on Apply. %>
+<div data-controller="dropdown filter-menu" data-action="formdata@document->filter-menu#pruneFullSelection" data-dropdown-mode-value="disclosure" data-dropdown-placement-value="bottom-start"<% if searchable %> data-filter-menu-no-matches-value="<%= t("shared.filter_menu.no_matches") %>"<% end %>>
+  <button type="button" data-dropdown-target="trigger" class="<%= class_names("btn btn-soft", "btn-active": selected.present?) %>">
+    <%= label %>
+    <% if selected.present? %>
+      <span class="badge badge-sm badge-soft badge-primary"><%= selected.size %></span>
+    <% end %>
+    <%= icon_tag "chevron-down", class: "size-3" %>
+  </button>
+
+  <div popover data-dropdown-target="menu" data-action="beforetoggle->filter-menu#resetSearch" class="w-64 border rounded-box shadow bg-base-100 border-base-content/10">
+    <%# Keeps the param present when no box is ticked, so the server can tell an
+        explicit "no filter" from the column being absent from the form. %>
+    <%= hidden_field_tag "#{name}[]", "", id: nil %>
+    <% if searchable %>
+      <div class="px-2 pt-2">
+        <%= search_field_tag nil, nil, placeholder: t("shared.actions.search"), aria: { label: t("shared.actions.search") },
+              autocomplete: "off", spellcheck: false, class: "input w-full min-h-11",
+              data: { filter_menu_target: "search", action: "input->filter-menu#filter keydown.esc->dropdown#close:prevent" } %>
+      </div>
+    <% end %>
+    <div class="max-h-72 overflow-y-auto p-2">
+      <label class="flex items-center gap-2 px-2 py-1.5 font-medium rounded cursor-pointer hover:bg-base-200">
+        <input type="checkbox" class="checkbox checkbox-sm"
+               data-filter-menu-target="master"
+               data-action="filter-menu#toggleAll"
+               <% if selected.blank? %>checked<% end %>>
+        <%= all_label %>
+      </label>
+
+      <div class="my-1 border-t border-base-content/10"></div>
+
+      <% options.each do |display, value| %>
+        <label class="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer hover:bg-base-200">
+          <%= check_box_tag "#{name}[]", value, selected.blank? || selected.include?(value),
+                id: "filter-#{name}-#{value}",
+                class: "checkbox checkbox-sm",
+                data: { filter_menu_target: "option", action: "filter-menu#optionChanged" } %>
+          <%= option_avatars[value] %>
+          <span class="text-sm min-w-0 wrap-break-word"><%= display %></span>
+        </label>
+      <% end %>
+      <% if searchable %>
+        <p role="status" class="px-2 text-sm text-base-content/70" data-filter-menu-target="status"></p>
+      <% end %>
+    </div>
+
+    <div class="p-2 border-t border-base-content/10">
+      <button type="submit" class="w-full btn btn-sm btn-primary" data-filter-menu-target="apply">
+        <%= apply_label %>
+      </button>
+    </div>
+  </div>
+</div>

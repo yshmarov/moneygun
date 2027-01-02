@@ -5,6 +5,8 @@ namespace :public do
 end
 
 resources :organizations, path: I18n.t("routes.organizations") do
+  get :switcher, on: :collection
+
   scope module: :organizations do
     resource :logo, only: :destroy
     resource :profile, only: :update

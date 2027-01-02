@@ -20,7 +20,7 @@
     <p class="text-base-content/70 wrap-break-word"><%= t(".limits", days: Oauth::Connection::LIFETIME.in_days.to_i) %></p>
     <% if consent.invites_administrators? %>
       <div class="alert alert-warning">
-        <%= icon_tag "exclamation-circle", class: "size-6 shrink-0" %>
+        <%= icon_tag "exclamation-triangle", class: "size-6 shrink-0" %>
         <p class="min-w-0 wrap-break-word"><%= t(".invites_warning") %></p>
       </div>
     <% end %>

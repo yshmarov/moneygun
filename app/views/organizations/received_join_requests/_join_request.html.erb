@@ -1,0 +1,16 @@
+<%# locals: (join_request:) -%>
+<%# list-row for the surface and divider; flex overrides its grid so the row can stack on mobile %>
+<li class="list-row flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div class="flex items-center gap-3 min-w-0 flex-1">
+    <%= user_avatar(join_request.user, classes: "size-10 shrink-0", alt: "") %>
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold truncate"><%= join_request.user.email %></p>
+      <p class="text-xs text-base-content/70"><%= l(join_request.created_at, format: :short) %></p>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-2 sm:shrink-0">
+    <%= button_to t("join_requests.buttons.approve"), approve_organization_received_join_request_path(join_request.organization, join_request), method: :post, class: "btn btn-sm btn-primary" %>
+    <%= button_to t("join_requests.buttons.reject"), reject_organization_received_join_request_path(join_request.organization, join_request), method: :post, class: "btn btn-sm btn-error btn-outline" %>
+  </div>
+</li>

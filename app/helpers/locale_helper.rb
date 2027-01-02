@@ -1,6 +1,33 @@
 # frozen_string_literal: true
 
 module LocaleHelper
+  LOCALE_NAMES = {
+    bg: "Български",
+    de: "Deutsch",
+    el: "Ελληνικά",
+    en: "English",
+    es: "Español",
+    fr: "Français",
+    hr: "Hrvatski",
+    it: "Italiano",
+    ja: "日本語",
+    lb: "Lëtzebuergesch",
+    nl: "Nederlands",
+    pl: "Polski",
+    pt: "Português",
+    ro: "Română",
+    sl: "Slovenščina",
+    uk: "Українська"
+  }.freeze
+
+  def locale_to_name(locale)
+    LOCALE_NAMES.fetch(locale.to_sym) { locale.to_s }
+  end
+
+  def locale_options
+    I18n.available_locales.map { [locale_to_name(it), it] }.sort_by(&:first)
+  end
+
   FORM_PAGES = { "POST" => :new, "PATCH" => :edit, "PUT" => :edit }.freeze
 
   # A failed form re-renders at a path a GET either can't reach or reaches as

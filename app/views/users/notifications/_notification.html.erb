@@ -1,19 +1,30 @@
-<tr
-  id="notification_<%= notification.id %>"
-  class="<%= notification.seen? ? "bg-base-100" : "bg-primary/10" %> hover:bg-base-200 transition-colors duration-200 cursor-pointer"
-  onclick="window.location='<%= j notification.url %>'"
->
-  <td>
-    <div class="flex items-center gap-3">
-      <% if notification.respond_to?(:icon) && notification.icon.present? %>
-        <%= notification.icon %>
-      <% else %>
-        <%= icon_tag "bell", class: "size-6" %>
-      <% end %>
+<% url = notification.url.presence %>
+<% html_options = {
+     id: "notification_#{notification.id}",
+     href: url,
+     class: class_names(
+       "list-row items-start transition-colors duration-150",
+       "bg-primary/5": !notification.seen?,
+       "hover:bg-base-300": url
+     )
+   }.compact %>
 
-      <span class="text-sm text-base-content"><%= notification.message %></span>
-    </div>
-  </td>
+<%= content_tag(url ? :a : :div, **html_options) do %>
+  <div class="shrink-0 mt-0.5">
+    <%= icon_tag (notification.icon.presence if notification.respond_to?(:icon)) || "bell", class: "size-5 text-base-content/70" %>
+  </div>
 
-  <td><%= t("shared.time.ago", time_ago: time_ago_in_words(notification.created_at)) %></td>
-</tr>
+  <div class="list-col-grow min-w-0">
+    <p class="text-sm wrap-anywhere <%= notification.seen? ? 'text-base-content/70' : 'text-base-content' %>"><%= notification.message %></p>
+    <p class="text-xs text-base-content/70 mt-0.5"><%= t("shared.time.ago", time_ago: time_ago_in_words(notification.created_at)) %></p>
+  </div>
+
+  <% unless notification.seen? %>
+    <div class="status status-primary shrink-0 mt-2" aria-hidden="true"></div>
+    <span class="sr-only"><%= t("users.notifications.notification.unread") %></span>
+  <% end %>
+
+  <% if url %>
+    <%= icon_tag "chevron-right", class: "size-5 text-base-content/70 shrink-0 self-center" %>
+  <% end %>
+<% end %>

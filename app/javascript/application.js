@@ -1,9 +1,15 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
 import { Turbo } from '@hotwired/turbo'
 import 'controllers'
+
+// Dropdown menus are popovers; without this, browsers older than 2025 never open them.
+if (!Object.hasOwn(HTMLElement.prototype, 'popover')) import('@oddbird/popover-polyfill')
+
 // Custom turbo stream action: visit
+// data-turbo-action="replace" replaces the current history entry.
 Turbo.StreamActions.visit = function () {
-  Turbo.visit(this.target)
+  const action = this.getAttribute('data-turbo-action') || 'advance'
+  Turbo.visit(this.target, { action })
 }
 
 import 'lexxy'

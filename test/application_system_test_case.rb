@@ -62,7 +62,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     assert_no_selector WaitForTurboBeforeInteracting::TURBO_BUSY, visible: :all
   end
 
-  # Checks both themes: the page follows the computer's colour scheme, so a check
+  # Checks both themes: the page starts with the computer's colour scheme, so a check
   # of one would depend on where the test runs.
   def assert_axe_clean(...)
     %w[light dark].each do |scheme|
@@ -75,6 +75,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   def emulate_color_scheme(scheme)
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [{ name: "prefers-color-scheme", value: scheme }])
+    # Pages pick their theme once, before the first paint.
+    page.execute_script("document.documentElement.dataset.theme = arguments[0]", scheme == "dark" ? "linear-dark" : "linear-light")
     # Colours fade between themes; axe would measure them halfway.
     page.execute_script("document.body.offsetHeight; document.getAnimations().forEach((animation) => animation.effect.getComputedTiming().endTime === Infinity || animation.finish())")
   end

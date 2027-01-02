@@ -1,9 +1,12 @@
 <% content_for :title, t("sessions.new.title") %>
 <% content_for :robots, "noindex" %>
+<%= render "shared/header_close", url: brand_home_url %>
 
-<div class="w-full max-w-md mx-auto flex flex-col gap-6 text-center">
-  <h1 class="text-2xl font-bold"><%= t("sessions.new.title") %></h1>
-  <p class="text-base-content/70"><%= t("sessions.new.magic_link_explanation") %></p>
+<div class="flex flex-col gap-6 text-center min-w-0">
+  <div class="flex flex-col gap-2 min-w-0">
+    <h1 class="text-2xl font-bold wrap-break-word"><%= t("sessions.new.title") %></h1>
+    <p class="text-base-content/70 wrap-break-word"><%= t("sessions.new.magic_link_explanation") %></p>
+  </div>
 
   <%= simple_form_for :session, url: session_path, html: { class: "flex flex-col gap-3", data: { turbo_frame: "_top" } } do |f| %>
     <%= invisible_captcha %>
@@ -11,25 +14,27 @@
       <%= hidden_field_tag key, value, id: nil %>
     <% end %>
     <%= f.input :email_address,
-                as: :email,
-                required: true,
-                autofocus: true,
-                label: User.human_attribute_name(:email),
-                input_html: {
-                  name: "email_address",
-                  value: @prefill_email_address,
-                  autocomplete: "username",
-                  autocorrect: "off",
-                  autocapitalize: "none",
-                  spellcheck: "false",
-                  inputmode: "email",
-                  placeholder: t("sessions.new.email_placeholder"),
-                  class: "text-center"
-                } %>
+        as: :email,
+        required: true,
+        autofocus: true,
+        label: User.human_attribute_name(:email),
+        input_html: {
+          name: "email_address",
+          value: @prefill_email_address,
+          autocomplete: "username",
+          autocorrect: "off",
+          autocapitalize: "none",
+          spellcheck: "false",
+          inputmode: "email",
+          placeholder: t("sessions.new.email_placeholder"),
+          class: "text-center"
+        } %>
 
     <%= render "shared/browser_check" %>
     <%= f.button :button, t("sessions.new.submit"), class: "btn btn-primary btn-block" %>
   <% end %>
-</div>
 
-<p class="text-center text-sm mt-4"><%= link_to t("sessions.sso.new.title"), new_sso_path, class: "link link-hover" %></p>
+  <p class="text-sm">
+    <%= link_to t("sessions.sso.new.title"), new_sso_path, class: "link link-hover" %>
+  </p>
+</div>

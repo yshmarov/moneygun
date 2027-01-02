@@ -6,7 +6,7 @@
 class Organizations::DeletionsController < Organizations::BaseController
   before_action { authorize @organization, :destroy? }
   before_action :require_deletable
-  before_action -> { require_sudo(:destroy_organization) }
+  before_action -> { require_sudo(:delete_organization) }
 
   def show
     @purge_after_days = Rails.application.config_for(:settings).fetch(:organization_purge_after_days, 30)
@@ -17,6 +17,7 @@ class Organizations::DeletionsController < Organizations::BaseController
   def require_deletable
     return if @organization.undeletable_reasons.empty?
 
-    redirect_to edit_organization_path(@organization), alert: t("organizations.destroy.has_active_subscription")
+    redirect_to organization_path(@organization),
+                alert: helpers.blocking_reasons_sentence(@organization.undeletable_reasons, scope: "organizations.edit.destroy_disabled")
   end
 end

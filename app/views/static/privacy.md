@@ -1,5 +1,3 @@
-# Privacy Policy
-
 ## Information We Collect
 
 We collect information you provide directly to us, such as when you:

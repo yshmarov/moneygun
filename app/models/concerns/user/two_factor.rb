@@ -5,6 +5,8 @@ module User::TwoFactor
 
   OTP_ISSUER = "Moneygun"
   BACKUP_CODE_COUNT = 10
+  BACKUP_CODE_LENGTH = 8
+  BACKUP_CODE_FORMAT = /\A[0-9a-f]{#{BACKUP_CODE_LENGTH}}\z/
   DRIFT_SECONDS = 15
 
   included do
@@ -25,13 +27,13 @@ module User::TwoFactor
 
     normalized = code.to_s.strip.downcase
     return totp_valid?(normalized) if normalized.match?(/\A\d{6}\z/)
-    return consume_backup_code!(normalized) if normalized.match?(/\A[0-9a-f]{8}\z/)
+    return consume_backup_code!(normalized) if normalized.match?(BACKUP_CODE_FORMAT)
 
     false
   end
 
   def enable_two_factor!(secret)
-    codes = Array.new(BACKUP_CODE_COUNT) { SecureRandom.hex(4) }
+    codes = Array.new(BACKUP_CODE_COUNT) { SecureRandom.hex(BACKUP_CODE_LENGTH / 2) }
     update!(otp_secret: secret, otp_enabled_at: Time.current, otp_backup_codes: codes.to_json)
     AuditLog.log_for_memberships!(memberships, action: "user.two_factor_enabled")
     codes

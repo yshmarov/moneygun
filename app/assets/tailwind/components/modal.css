@@ -1,3 +1,14 @@
+/* Turbo marks a frame [busy] while it loads. The modal frame sits empty until
+   the dialog arrives, so on a slow connection the trigger reads as a dead
+   click — nothing moves between the press and the modal.
+
+   Scoped to a frame holding no dialog, so this only covers the gap before the
+   modal opens. Submitting a form inside an open modal marks the same frame
+   busy, but there the dialog already owns the top layer and its own submit
+   button carries the pending state.
+
+   The 200ms delay is the point of the whole rule: a fast response must not
+   flash a spinner. `both` holds it invisible until the delay elapses. */
 #modal[busy]:not(:has(dialog)) {
   position: fixed;
   inset: 0;

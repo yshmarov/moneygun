@@ -1,5 +1,5 @@
-<%%= simple_form_for(<%= model_resource_name %>, html: { class: "contents space-y-4", data: { controller: "auto-submit", action: "keydown.ctrl+enter->auto-submit#submit keydown.meta+enter->auto-submit#submit" } }) do |f| %>
-  <%%= render "shared/errors", object: form.object %>
+<%%= simple_form_for(<%= model_resource_name %>, html: { class: "flex flex-col gap-4", data: { controller: "auto-submit", action: "keydown.ctrl+enter->auto-submit#submit keydown.meta+enter->auto-submit#submit" } }) do |f| %>
+  <%%= render "shared/errors", object: f.object %>
 
 <% attributes.each do |attribute| -%>
 <% if attribute.password_digest? -%>
@@ -11,7 +11,5 @@
   <%%= f.input :<%= attribute.column_name %> %>
 <% end -%>
 <% end -%>
-  <div class="flex justify-end">
-    <%%= f.button :submit, class: "btn-primary" %>
-  </div>
+  <div class="flex justify-end"><%%= f.button :button, t("shared.actions.save_changes"), class: "btn btn-primary" %></div>
 <%% end %>

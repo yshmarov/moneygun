@@ -15,7 +15,7 @@ class Organizations::TwoFactorRequirementsControllerTest < ActionDispatch::Integ
 
     post organization_two_factor_requirement_path(@organization)
 
-    assert_redirected_to edit_organization_path(@organization)
+    assert_redirected_to organization_path(@organization)
     assert_predicate @organization.reload, :require_two_factor?
 
     delete organization_two_factor_requirement_path(@organization)
@@ -32,7 +32,7 @@ class Organizations::TwoFactorRequirementsControllerTest < ActionDispatch::Integ
 
     post organization_two_factor_requirement_path(@organization)
 
-    assert_redirected_to edit_organization_path(@organization)
+    assert_redirected_to organization_path(@organization)
     assert_equal I18n.t("organizations.two_factor_requirements.show.own_two_factor_first"), flash[:alert]
     assert_not_predicate @organization.reload, :require_two_factor?
   end
@@ -65,7 +65,7 @@ class Organizations::TwoFactorRequirementsControllerTest < ActionDispatch::Integ
     membership = @organization.memberships.create!(user: member, role: "member")
     sign_in @admin
 
-    get edit_organization_path(@organization)
+    get organization_path(@organization)
 
     assert_select "form[action=?][method=get]", organization_two_factor_requirement_path(@organization)
 
@@ -87,7 +87,7 @@ class Organizations::TwoFactorRequirementsControllerTest < ActionDispatch::Integ
   test "an admin without two-factor is told so before any code is asked" do
     sign_in @admin
 
-    get edit_organization_path(@organization)
+    get organization_path(@organization)
 
     assert_select "form[action=?]", organization_two_factor_requirement_path(@organization), false
     assert_select "input[type=checkbox][disabled]"
@@ -95,7 +95,7 @@ class Organizations::TwoFactorRequirementsControllerTest < ActionDispatch::Integ
 
     get organization_two_factor_requirement_path(@organization)
 
-    assert_redirected_to edit_organization_path(@organization)
+    assert_redirected_to organization_path(@organization)
     assert_equal I18n.t("organizations.two_factor_requirements.show.own_two_factor_first"), flash[:alert]
   end
 

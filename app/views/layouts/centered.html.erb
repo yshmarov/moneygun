@@ -2,33 +2,34 @@
 
 <!DOCTYPE html>
 
-<html lang="<%= I18n.locale %>" data-turbo-not-loaded class="h-full bg-base-300 text-base-content">
+<html lang="<%= I18n.locale %>" data-turbo-not-loaded class="h-full bg-base-100 text-base-content"<% if hotwire_native_app? %> data-hotwire-native<% end %>>
   <head><%= render "layouts/head" %></head>
 
-  <body class="flex flex-col min-h-screen">
+  <body class="flex flex-col min-h-dvh" data-controller="timezone-cookie">
     <%= render "shared/skip_link" %>
-    <div class="grow flex flex-col bg-base-300">
-      <header class="sticky z-20 top-0">
-        <nav class="relative flex justify-center px-6 py-4 bg-base-100" aria-label="<%= t("shared.navigation.home") %>">
-          <%= link_to (user_signed_in? ? root_path : Rails.application.config_for(:settings).dig(:site, :website_url)), class: "no-underline" do %>
-            <%# name_html is trusted markup from config/settings.yml. %>
-            <span class="text-2xl font-bold"><%= Rails.application.config_for(:settings).dig(:site, :name_html)&.html_safe %></span> <%# herb:disable erb-no-unsafe-raw %>
+
+    <div class="grow flex flex-col relative overflow-x-hidden">
+      <header class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3">
+        <nav class="min-w-0" aria-label="<%= t("shared.navigation.home") %>">
+          <%= link_to brand_home_url, class: "no-underline flex items-center gap-2 min-w-0 text-base-content" do %>
+            <%= image_tag "svg/logo.svg", alt: "", class: "size-7 shrink-0" %>
+            <span class="text-lg font-semibold tracking-tight min-w-0 wrap-break-word"><%= Rails.application.config_for(:settings).dig(:site, :name) %></span>
           <% end %>
         </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <%= render "shared/locale_select" if centered_locale_select? %>
+          <%= button_to t("shared.navigation.logout"), session_path, method: :delete, class: "btn btn-soft btn-sm" if current_user&.onboarding_pending? %>
+          <%= yield :header_action %>
+        </div>
       </header>
 
-      <main id="main-content" tabindex="-1" class="focus:outline-none grow flex flex-col items-center pt-12 lg:pt-20 px-4 lg:px-10 bg-base-100">
-        <div class="w-full max-w-lg"><%= yield %></div>
+      <main id="main-content" tabindex="-1" class="focus:outline-none grow flex flex-col items-center w-full pt-6 sm:pt-12 lg:pt-20 pb-12 lg:pb-20 px-4 lg:px-10">
+        <div class="<%= class_names("w-full min-w-0", centered_card? ? "max-w-xl sm:bg-base-200 sm:rounded-box sm:p-10" : "max-w-lg") %>">
+          <%= render "shared/flash" %>
+          <%= yield %>
+        </div>
       </main>
-    </div>
-
-    <div
-      id="flash"
-      role="log"
-      aria-live="polite"
-      class="toast toast-end z-40"
-    >
-      <%= render "shared/flash" %>
     </div>
 
     <%= turbo_frame_tag :modal %>

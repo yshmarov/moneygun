@@ -1,0 +1,10 @@
+<li class="list-row items-center">
+  <%= user_avatar(referral.referee, classes: "size-9 shrink-0") %>
+  <p class="list-col-grow min-w-0 font-medium truncate"><%= referral.referee.name %></p>
+  <% if referral.completed_at.present? %>
+    <span class="badge badge-sm badge-soft badge-success"><%= t("users.referrals.index.table.status_completed") %></span>
+  <% else %>
+    <span class="badge badge-sm badge-soft badge-warning"><%= t("users.referrals.index.table.status_pending") %></span>
+  <% end %>
+  <span class="text-xs text-base-content/70"><%= local_time_tag(referral.created_at, format: :short) %></span>
+</li>

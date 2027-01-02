@@ -1,29 +1,91 @@
-<%# This navbar is mobile-only (hidden on desktop via layout) %>
-<% if Flipper.enabled?(:mobile_navbar) %>
-  <nav class="px-4 navbar justify-between" aria-label="<%= t("shared.sidebar.main_navigation") %>">
-    <%# Left: hamburger + org home link %>
-    <div class="flex items-center gap-2">
-      <label for="main-drawer" class="btn btn-ghost btn-square" aria-label="<%= t("shared.sidebar.navigation") %>">
-        <%= icon_tag "bars-3", class: "size-6" %>
-      </label>
+<header id="navbar" class="hidden lg:flex items-center justify-between gap-4 h-16 px-4 border-b border-base-content/10 shrink-0">
+  <div class="flex flex-1 items-center gap-2 min-w-0">
+    <%= link_to root_path, class: "flex items-center gap-2 shrink-0 px-2 text-base-content no-underline", aria: { label: Rails.application.config_for(:settings).dig(:site, :name) } do %>
+      <%= image_tag "svg/logo.svg", alt: "", class: "size-7 shrink-0" %>
+      <span class="text-lg font-semibold tracking-tight"><%= Rails.application.config_for(:settings).dig(:site, :name) %></span>
+    <% end %>
 
-      <% if Current.organization && !current_page?(organization_path(Current.organization)) %>
-        <%= link_to organization_path(Current.organization), class: "btn btn-ghost gap-1 min-w-0" do %>
-          <%= icon_tag "chevron-left", class: "size-4" %>
-          <%= organization_avatar(Current.organization, classes: "size-6") %>
+    <span class="text-base-content/20 text-2xl font-light select-none" aria-hidden="true">/</span>
 
-          <span class="font-medium truncate"><%= Current.organization.name %></span>
-        <% end %>
+    <%= render "shared/organization_switcher", organization: Current.organization, variant: :navbar %>
+  </div>
+
+  <div class="flex items-center gap-1 shrink-0">
+    <% if Flipper.enabled?(:search) %>
+      <%= link_to search_path, class: "btn btn-ghost btn-circle", title: t("search.index.title"), aria: { label: t("search.index.title") }, data: { turbo_frame: :modal, controller: "click", action: "keydown.meta+k@window->click#click keydown.ctrl+k@window->click#click" } do %>
+        <%= icon_tag "magnifying-glass", class: "size-6" %>
       <% end %>
-    </div>
+    <% end %>
 
-    <%# Right: search %>
-    <div class="flex items-center gap-1">
-      <% if Flipper.enabled?(:search) %>
-        <%= link_to search_path, class: "btn btn-ghost btn-square", title: t("shared.sidebar.search"), aria: { label: t("search.index.title") }, data: { turbo_frame: :modal } do %>
-          <%= icon_tag "magnifying-glass", class: "size-5" %>
-        <% end %>
-      <% end %>
+    <%= link_to user_notifications_path,
+          class: class_names("btn btn-ghost btn-circle", "btn-active": current_page?(user_notifications_path)),
+          title: t("users.notifications.index.title"),
+          aria: { current: ("page" if current_page?(user_notifications_path)) } do %>
+      <span class="indicator">
+        <span class="notification-badge indicator-item" aria-live="polite" aria-atomic="true">
+          <%= render "shared/notification_badge", count: current_user.unseen_notifications_count %>
+        </span>
+        <%= icon_tag "bell", class: "size-6" %>
+      </span>
+    <% end %>
+
+    <% if I18n.available_locales.many? %>
+      <div data-controller="dropdown" data-dropdown-mode-value="disclosure">
+        <button
+          type="button"
+          data-dropdown-target="trigger"
+          class="btn btn-ghost gap-1.5 px-3 font-normal"
+          aria-expanded="false"
+          aria-label="<%= t("shared.language_picker.label") %>: <%= locale_to_name(I18n.locale) %>"
+        >
+          <%= icon_tag "language", class: "size-5 shrink-0" %>
+          <span class="hidden xl:inline"><%= locale_to_name(I18n.locale) %></span>
+          <%= icon_tag "chevron-down", class: "size-4 shrink-0 text-base-content/40" %>
+        </button>
+
+        <%= render "shared/locale_picker_menu" %>
+      </div>
+    <% end %>
+
+    <div data-controller="dropdown" data-dropdown-mode-value="disclosure" class="ms-1">
+      <button
+        type="button"
+        data-dropdown-target="trigger"
+        class="btn btn-ghost h-11 gap-2.5 px-2 font-normal justify-start"
+        aria-expanded="false"
+      >
+        <%= user_avatar(current_user, alt: "", classes: "size-8 shrink-0") %>
+        <span class="sr-only xl:hidden"><%= current_user.name %></span>
+        <span class="hidden xl:flex flex-col min-w-0 max-w-56 text-left">
+          <span class="truncate text-sm font-semibold leading-tight"><%= current_user.name %></span>
+          <span class="truncate text-xs text-base-content/70 leading-tight"><%= current_user.email %></span>
+        </span>
+        <%= icon_tag "chevron-down", class: "size-4 shrink-0 text-base-content/40" %>
+      </button>
+
+      <ul popover data-dropdown-target="menu" class="w-64 p-1 border shadow-lg menu bg-base-100 rounded-box border-base-content/10">
+        <li class="menu-title xl:hidden min-w-0">
+          <div class="flex flex-col min-w-0 font-normal">
+            <span class="truncate text-sm font-semibold text-base-content"><%= current_user.name %></span>
+            <span class="truncate text-xs text-base-content/70"><%= current_user.email %></span>
+          </div>
+        </li>
+        <li class="xl:hidden border-t border-base-content/10 my-1" aria-hidden="true"></li>
+        <li>
+          <%= active_link_to user_path, class: "flex items-center gap-2",
+                class_active: "menu-active", active: user_profile_path_pattern do %>
+            <%= icon_tag "user", class: "size-5 shrink-0" %>
+            <span class="truncate"><%= t("shared.navigation.profile") %></span>
+          <% end %>
+        </li>
+        <li>
+          <%= link_to session_path, class: "flex items-center gap-2",
+                data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") } do %>
+            <%= icon_tag "arrow-right-on-rectangle", class: "size-5 shrink-0" %>
+            <span class="truncate"><%= t("shared.navigation.logout") %></span>
+          <% end %>
+        </li>
+      </ul>
     </div>
-  </nav>
-<% end %>
+  </div>
+</header>

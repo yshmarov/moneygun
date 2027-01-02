@@ -1,0 +1,8 @@
+<%# locals: (organizations:, pagy: nil) -%>
+<ul id="organizations" class="list bg-base-200 rounded-box">
+  <%= render partial: "organizations/organization", collection: organizations %>
+</ul>
+
+<%= empty_state icon: Organization::ICON %>
+
+<%= render "shared/pagination", pagy: pagy if pagy.present? %>

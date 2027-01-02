@@ -1,0 +1,12 @@
+<%# locals: (label: nil) %>
+<div>
+  <% if label.present? %>
+    <p class="text-xs font-semibold uppercase tracking-wider text-base-content/70 px-5 mb-1.5">
+      <%= label %>
+    </p>
+  <% end %>
+
+  <ul class="menu menu-lg menu-grouped bg-base-200 rounded-box w-full min-w-0 divide-y divide-base-content/10">
+    <%= yield %>
+  </ul>
+</div>

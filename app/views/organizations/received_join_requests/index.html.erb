@@ -1,40 +1,15 @@
 <% content_for :title, t("join_requests.index.title") %>
 
-<%= render "organizations/memberships/tabs", active_tab: :requests, organization: @organization %>
+<%= render SectionComponent.new do |component| %>
+  <% component.with_page_title t("organizations.memberships.index.title"), back_to: organization_path(@organization) %>
 
-<%= render SectionComponent.new do %>
-  <% if @join_requests.any? %>
-    <div class="table-responsive">
-      <table>
-        <thead>
-          <tr>
-            <th><%= AccessRequest.human_attribute_name(:user) %></th>
-            <th><%= AccessRequest.human_attribute_name(:created_at) %></th>
-            <th></th>
-          </tr>
-        </thead>
+  <%= render "organizations/memberships/tabs", organization: @organization, active_tab: "requests" %>
 
-        <tbody id="join_requests">
-          <% @join_requests.each do |join_request| %>
-            <tr>
-              <td data-label="<%= AccessRequest.human_attribute_name(:user) %>">
-                <div class="font-medium flex items-center gap-2"><%= user_avatar(join_request.user) %><%= join_request.user.email %></div>
-              </td>
+  <ul id="join_requests" class="list bg-base-200 rounded-box">
+    <%= render partial: "join_request", collection: @join_requests %>
+  </ul>
 
-              <td data-label="<%= AccessRequest.human_attribute_name(:created_at) %>"><%= l(join_request.created_at, format: :short) %></td>
+  <%= empty_state icon: "svg/user-group.svg" %>
 
-              <td>
-                <div class="flex items-center justify-end gap-2">
-                  <%= button_to t("join_requests.buttons.reject"), reject_organization_received_join_request_path(@organization, join_request), method: :post, class: "btn btn-sm btn-error" %>
-                  <%= button_to t("join_requests.buttons.approve"), approve_organization_received_join_request_path(@organization, join_request), method: :post, class: "btn btn-sm btn-primary" %>
-                </div>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
-  <% else %>
-    <%= empty_state icon: "svg/user-group.svg" %>
-  <% end %>
+  <%= render "shared/pagination", pagy: @pagy %>
 <% end %>

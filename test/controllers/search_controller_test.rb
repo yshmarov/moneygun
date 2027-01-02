@@ -21,7 +21,7 @@ class SearchControllerTest < ActionDispatch::IntegrationTest
 
     get search_path, params: { search: { query: "open" } }
     assert_response :success
-    assert_select "#organizations tr", count: 1
+    assert_select "#organizations li", count: 1
     assert_select "#organizations", text: /OpenAI/
   end
 end

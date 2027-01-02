@@ -11,12 +11,12 @@ class Organizations::TwoFactorRequirementsController < Organizations::BaseContro
 
   def create
     @organization.update!(require_two_factor: true)
-    redirect_to edit_organization_path(@organization)
+    redirect_to organization_path(@organization)
   end
 
   def destroy
     @organization.update!(require_two_factor: false)
-    redirect_to edit_organization_path(@organization)
+    redirect_to organization_path(@organization)
   end
 
   private
@@ -24,6 +24,6 @@ class Organizations::TwoFactorRequirementsController < Organizations::BaseContro
   def require_own_two_factor
     return if @organization.two_factor_requirement_available_to?(current_user)
 
-    redirect_to edit_organization_path(@organization), alert: t("organizations.two_factor_requirements.show.own_two_factor_first")
+    redirect_to organization_path(@organization), alert: t("organizations.two_factor_requirements.show.own_two_factor_first")
   end
 end

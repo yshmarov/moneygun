@@ -24,7 +24,7 @@ module Components
       }
       # Stimulus converts nested controller names: simple_form/character_counter -> simple-form--character-counter
       # Values use the same pattern with double dashes
-      data_attributes[:"#{CONTROLLER_NAME}-input-selector-value"] = "input, textarea"
+      data_attributes[:"#{CONTROLLER_NAME}-input-id-value"] = input_html_options[:id] || @builder.field_id(attribute_name)
       data_attributes[:"#{CONTROLLER_NAME}-limit-value"] = limit if has_valid_limit
 
       initial_display = has_valid_limit ? "0/#{limit}" : "0"

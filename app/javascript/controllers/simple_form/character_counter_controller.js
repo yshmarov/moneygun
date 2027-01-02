@@ -3,16 +3,12 @@ import { Controller } from '@hotwired/stimulus'
 export default class extends Controller {
   static targets = ['display']
   static values = {
-    inputSelector: String,
+    inputId: String,
     limit: Number
   }
 
   connect() {
-    // The counter is a direct child of the field's wrapper, next to the input
-    const wrapper = this.element.parentElement
-    if (!wrapper) return
-
-    const input = wrapper.querySelector(this.inputSelectorValue || 'input, textarea')
+    const input = document.getElementById(this.inputIdValue)
     if (!input) return
 
     this.input = input

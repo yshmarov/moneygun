@@ -1,14 +1,22 @@
 <% content_for :title, t("sessions.two_factor.new.title") %>
+<% content_for :robots, "noindex" %>
+<%= render "shared/header_close", url: brand_home_url %>
 
-<div class="mx-auto w-full max-w-md text-center flex flex-col gap-6">
-  <h1 class="text-2xl font-bold"><%= t("sessions.two_factor.new.title") %></h1>
-  <p class="text-base-content/60"><%= t("sessions.two_factor.new.instructions") %></p>
+<div class="min-w-0 text-center flex flex-col gap-6">
+  <div class="flex flex-col gap-2 min-w-0">
+    <h1 class="text-2xl font-bold wrap-break-word"><%= t("sessions.two_factor.new.title") %></h1>
+    <p class="text-base-content/70 wrap-break-word"><%= t("sessions.two_factor.new.instructions") %></p>
+  </div>
 
-  <%= simple_form_for :two_factor, url: session_two_factor_path, html: { class: "flex flex-col gap-4" } do |f| %>
-    <%= f.input :code, required: true, autofocus: true, label: t("sessions.two_factor.new.code_label"), input_html: { inputmode: "numeric", autocomplete: "one-time-code", class: "text-center" } %>
+  <%= simple_form_for :two_factor, url: session_two_factor_path, method: :post, html: { class: "flex flex-col gap-4 min-w-0" } do |f| %>
+    <%= hidden_field_tag :username, @user.email, autocomplete: "username" %>
+
+    <%= two_factor_code_input f, autofocus: true, label: t("sessions.two_factor.new.code_label") %>
+
     <%= f.button :button, t("sessions.two_factor.new.submit"), class: "btn btn-primary w-full" %>
   <% end %>
 
-  <p class="text-sm text-base-content/60"><%= t("sessions.two_factor.new.backup_hint") %></p>
-  <%= link_to t("sessions.two_factor.new.try_again"), new_session_path, class: "py-2 link link-hover text-sm" %>
+  <%= two_factor_code_switch_link new_session_two_factor_path, class: "link link-hover text-sm self-center" %>
+
+  <%= link_to t("sessions.two_factor.new.try_again"), new_session_path, class: "link link-hover text-sm self-center" %>
 </div>

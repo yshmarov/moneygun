@@ -18,7 +18,7 @@ class Membership::RoleChangedNotifier < ApplicationNotifier
     end
 
     def icon
-      "🔄"
+      "svg/arrow-path.svg"
     end
   end
 end

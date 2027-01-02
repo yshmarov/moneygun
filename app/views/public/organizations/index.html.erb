@@ -1,7 +1,5 @@
 <% content_for :title, t(".title") %>
 
-<%= render "organizations/tabs", active_tab: :browse_organizations %>
-
-<%= render SectionComponent.new do %>
-  <%= render "organizations/table", organizations: @organizations, pagy: @pagy %>
+<%= render "organizations/tabs", active_tab: :browse_organizations do %>
+  <%= render "organizations/organizations", organizations: @organizations, pagy: @pagy %>
 <% end %>

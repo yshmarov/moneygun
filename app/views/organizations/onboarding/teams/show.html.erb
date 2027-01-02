@@ -6,12 +6,27 @@
     <h1 class="text-2xl font-bold"><%= t("organizations.onboarding.team.title") %></h1>
     <p class="text-base-content/70"><%= t("organizations.onboarding.team.subtitle") %></p>
   </div>
-  <ul class="list bg-base-200 rounded-box"><%= render partial: "organizations/memberships/membership", collection: @memberships, locals: { organization: @organization } %></ul>
-  <ul class="list bg-base-200 rounded-box"><%= render partial: "organizations/invitations/invitation", collection: @invitations, locals: { organization: @organization } %></ul>
-  <%= link_to t("organizations.invitations.new.title"), new_organization_invitation_path(@organization), data: { turbo_frame: :modal }, class: "btn btn-outline btn-block" %>
+  <div class="flex flex-col gap-3">
+    <ul class="list bg-base-200 rounded-box">
+      <%= render partial: "organizations/memberships/membership", collection: @memberships %>
+    </ul>
+
+    <ul id="pending_invitations" class="list bg-base-200 rounded-box">
+      <%= render partial: "organizations/invitations/invitation", collection: @invitations %>
+    </ul>
+
+    <%= link_to new_organization_invitation_path(@organization, return_to: "onboarding"), data: { turbo_frame: :modal }, class: "btn btn-outline btn-block" do %>
+      <%= icon_tag "paper-airplane", class: "size-4" %>
+      <%= t("organizations.invitations.new.title") %>
+    <% end %>
+  </div>
+
   <%= link_to t("organizations.onboarding.continue"), organization_onboarding_subscription_path(@organization), class: "btn btn-primary btn-block" %>
-  <div class="flex justify-between">
-    <%= link_to t("shared.navigation.back"), organization_onboarding_profile_path(@organization), class: "py-2 link link-hover text-sm text-base-content/60" %>
-    <%= link_to t("organizations.onboarding.skip"), organization_onboarding_subscription_path(@organization), class: "py-2 link link-hover text-sm text-base-content/60" %>
+  <div class="flex items-center justify-between">
+    <%= link_to organization_onboarding_profile_path(@organization), class: "inline-flex items-center gap-1 py-2 link link-hover text-sm text-base-content/70" do %>
+      <%= icon_tag "chevron-left", class: "size-4" %>
+      <%= t("shared.navigation.back") %>
+    <% end %>
+    <%= link_to t("organizations.onboarding.skip"), organization_onboarding_subscription_path(@organization), class: "py-2 link link-hover text-sm text-base-content/70" %>
   </div>
 </div>

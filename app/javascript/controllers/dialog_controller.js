@@ -19,14 +19,19 @@ export default class extends Controller {
 
   open() {
     this.element.showModal()
-    document.body.classList.add('overflow-hidden')
 
-    const focusable = this.element.querySelector(
-      'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], button:not([disabled])'
-    )
-    if (focusable) {
-      focusable.focus()
-    }
+    const focusable =
+      this.element.querySelector('[aria-invalid="true"]') ||
+      this.element.querySelector('[autofocus]') ||
+      this.element.querySelector(
+        'form:not([method="dialog"]) input:not([type="hidden"]):not([disabled]), form:not([method="dialog"]) textarea:not([disabled]), form:not([method="dialog"]) select:not([disabled])'
+      )
+    focusable?.focus({ preventScroll: true })
+  }
+
+  requestClose(event) {
+    event?.preventDefault()
+    if (!this.dispatch('before-close', { cancelable: true }).defaultPrevented) this.close()
   }
 
   close() {
@@ -34,15 +39,12 @@ export default class extends Controller {
   }
 
   handleClose() {
-    document.body.classList.remove('overflow-hidden')
-
     if (this.frame) {
       returnFocusTargets.delete(this.frame)
       this.frame.removeAttribute('src')
       this.frame.replaceChildren()
     }
 
-    // Restore focus to the element that opened the modal
     const target = this.previouslyFocusedElement?.isConnected ? this.previouslyFocusedElement : document.getElementById('main-content')
     target?.focus()
   }
@@ -53,7 +55,7 @@ export default class extends Controller {
 
   clickOutside(event) {
     if (event.target === this.element && this.mousedownTarget === this.element) {
-      this.close()
+      this.requestClose()
     }
   }
 }

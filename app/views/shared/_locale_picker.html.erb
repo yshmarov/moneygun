@@ -1,0 +1,22 @@
+<%# Locale picker dropdown. Renders as a direct <li> of a daisyUI <ul class="menu">,
+    so the menu's `li > *` rule targets the trigger button (overridden to flex)
+    instead of a wrapper. The top bar has its own trigger. %>
+<li
+  data-controller="dropdown"
+  data-dropdown-mode-value="disclosure"
+  data-dropdown-placement-value="bottom-start"
+>
+  <button
+    type="button"
+    data-dropdown-target="trigger"
+    class="flex items-center gap-2 w-full min-w-0"
+    aria-expanded="false"
+    aria-label="<%= t("shared.language_picker.label") %>: <%= locale_to_name(I18n.locale) %>"
+  >
+    <%= icon_tag "language", class: "size-6 shrink-0" %>
+    <span class="truncate"><%= locale_to_name(I18n.locale) %></span>
+    <%= icon_tag "chevron-up-down", class: "size-4 shrink-0 text-base-content/40 ml-auto" %>
+  </button>
+
+  <%= render "shared/locale_picker_menu" %>
+</li>

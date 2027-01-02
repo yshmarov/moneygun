@@ -1,5 +1,3 @@
-# Terms of Service
-
 ## Acceptance of Terms
 
 By using our services, you agree to be bound by these Terms of Service.

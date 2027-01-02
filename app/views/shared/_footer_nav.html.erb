@@ -1,26 +1,32 @@
-<nav class="dock dock-lg sticky bottom-0 lg:hidden border-t border-base-content/20" aria-label="Mobile navigation">
+<nav class="dock dock-lg static shrink-0 lg:hidden border-t border-base-content/10" aria-label="<%= t("shared.aria.mobile_navigation") %>">
   <%# Organizations %>
-  <%= active_link_to organizations_path, active: :inclusive, class_active: "dock-active" do %>
+  <%= active_link_to organizations_path, active: :inclusive, class_active: "dock-active", aria: { label: t("shared.navigation.organizations") } do %>
     <%= icon_tag Organization::ICON, class: "size-[1.2em]" %>
     <span class="dock-label"><%= t("shared.navigation.organizations") %></span>
   <% end %>
 
-  <%# Notifications %>
-  <%= active_link_to user_notifications_path, class_active: "dock-active", data: { turbo_prefetch: false } do %>
-    <span class="relative">
-      <%= icon_tag "bell", class: "size-[1.2em]" %>
+  <% if Flipper.enabled?(:search) %>
+    <%= link_to search_path, data: { turbo_frame: :modal } do %>
+      <%= icon_tag "magnifying-glass", class: "size-[1.2em]" %>
+      <span class="dock-label"><%= t("search.index.title") %></span>
+    <% end %>
+  <% end %>
 
-      <span class="notification-badge absolute -top-1 -right-1.5">
+  <%# Notifications %>
+  <%= active_link_to user_notifications_path, class_active: "dock-active" do %>
+    <span class="indicator">
+      <span class="notification-badge indicator-item">
         <%= render "shared/notification_badge", count: current_user.unseen_notifications_count %>
       </span>
+      <%= icon_tag "bell", class: "size-[1.2em]" %>
     </span>
 
-    <span class="dock-label"><%= t("users.notifications.index.title") %></span>
+    <span class="dock-label" aria-hidden="true"><%= t("users.notifications.index.title") %></span>
   <% end %>
 
   <%# Profile %>
-  <%= active_link_to user_path, active: %r{^/#{I18n.t('routes.user')}(?!/notifications)}, class_active: "dock-active" do %>
-    <span aria-hidden="true"><%= user_avatar(current_user, classes: "size-[1.2em]") %></span>
+  <%= active_link_to user_path, active: user_profile_path_pattern, class_active: "dock-active" do %>
+    <%= user_avatar(current_user, alt: "", classes: "size-6") %>
     <span class="dock-label"><%= t("shared.navigation.profile") %></span>
   <% end %>
 </nav>

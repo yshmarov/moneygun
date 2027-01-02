@@ -55,4 +55,15 @@ Flipper::UI.configure do |config|
   config.fun = false
   config.cloud_recommendation = false
   config.show_feature_description_in_list = true
+  config.confirm_fully_enable = true
+  config.descriptions_source = lambda do |_keys|
+    {
+      "top_navbar" => "Desktop layout with a top bar for global controls and a sidebar for organization pages only. " \
+                      "Enable for a user (User;<id>), an organization (Organization;<id>), or everyone.",
+      "search" => "Search across organizations, in the sidebar, the top bar and the mobile bottom bar.",
+      "integrations_paused" => "Stops the API, webhooks and assistant connections for everyone while it is on.",
+      "integrations_blocked" => "Stops the API, webhooks and assistant connections for one organization (Organization;<id>).",
+      "mcp_paused" => "Stops assistant connections for everyone while it is on. The API keeps running."
+    }
+  end
 end

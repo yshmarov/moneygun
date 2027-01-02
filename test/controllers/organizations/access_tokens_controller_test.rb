@@ -92,7 +92,7 @@ class Organizations::AccessTokensControllerTest < ActionDispatch::IntegrationTes
   end
 
   test "the settings page links administrators to the token screen" do
-    get edit_organization_path(@organization)
+    get organization_path(@organization)
 
     assert_select "a[href=?]", organization_access_tokens_path(@organization)
   end

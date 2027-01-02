@@ -9,6 +9,7 @@ class SearchController < ApplicationController
 
                        Organization.kept.where(id: user_org_ids)
                                    .or(Organization.kept.where(id: discoverable_ids))
+                                   .with_logo.includes(:memberships)
                                    .where("name ILIKE ?", "%#{Organization.sanitize_sql_like(query)}%")
                      else
                        Organization.none

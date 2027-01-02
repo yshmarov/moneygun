@@ -1,16 +1,128 @@
 <% content_for :title, @user.name %>
 
-<%= render SectionComponent.new(full_width: false) do %>
-  <%= render "shared/user_info", user: @user %>
+<%= render SectionComponent.new do %>
+  <header class="px-4 pt-4">
+    <div class="flex flex-wrap items-center gap-3 min-w-0">
+      <span class="shrink-0" aria-hidden="true"><%= user_avatar(@user, classes: "size-12") %></span>
+      <div class="min-w-0 flex-1 basis-48">
+        <h1 class="text-xl font-semibold leading-tight wrap-anywhere"><%= @user.name %></h1>
+        <p class="mt-1 text-sm text-base-content/70 wrap-anywhere"><%= @user.email %></p>
+      </div>
+    </div>
+  </header>
 
-  <ul class="menu menu-xl w-full"><%= render "shared/user_links", user: @user %></ul>
+  <%# Organizations and invitations: navigation away to other resources, no heading. %>
+  <%= render "users/profile_nav_group" do %>
+    <%= nav_link t("shared.navigation.organizations"), organizations_path, icon: Organization::ICON, chevron: true %>
+    <%= nav_link t("users.invitations.index.title"),
+                 user_invitations_path,
+                 icon: "svg/paper-airplane.svg",
+                 badge: @pending_invitations_count.nonzero?,
+                 chevron: true %>
+  <% end %>
 
-  <%= render "shared/danger_zone" do %>
-    <% reasons = @user.undeletable_reasons %>
-    <% if reasons.any? %>
-      <li><span class="text-base-content/60 cursor-not-allowed justify-center" title="<%= blocking_reasons_sentence(reasons, scope: 'users.security.delete_account_disabled') %>"><%= t("users.security.delete_account") %></span></li>
-    <% else %>
-      <li><%= link_to t("users.security.delete_account"), user_deletion_path, class: "text-error justify-center" %></li>
+  <%= render "users/profile_nav_group", label: t("users.show.section_preferences") do %>
+    <%= nav_link t("users.edit.title"), edit_user_path,
+                 icon: "svg/pencil-square.svg", chevron: true, wrap: true,
+                 aria: { label: t("users.edit.title") } %>
+    <%= render "users/color_scheme_picker" %>
+    <% if I18n.available_locales.many? %>
+      <%= render "shared/locale_picker" %>
+    <% end %>
+    <% marketing_enabled = current_user.marketing_consent? %>
+    <% marketing_toggle = form_with(
+      model: current_user,
+      url: user_path,
+      method: :patch,
+      class: "relative inline-flex shrink-0"
+    ) do |f| %>
+      <%= f.hidden_field :marketing_consent, value: marketing_enabled ? "0" : "1" %>
+      <%= render "shared/toggle_switch", checked: marketing_enabled, label: t("users.show.marketing_label") %>
+    <% end %>
+    <%= render "users/profile_action_row",
+               icon: "svg/megaphone.svg",
+               label: t("users.show.marketing_label"),
+               action_content: marketing_toggle %>
+  <% end %>
+
+  <%= render "users/profile_nav_group", label: t("users.show.section_security") do %>
+    <%= nav_link t("users.security.change_email"), new_user_email_change_path,
+                 icon: "svg/envelope.svg", chevron: true, wrap: true,
+                 aria: { label: t("users.security.change_email") } %>
+    <% two_factor_enabled = current_user.two_factor_enabled? %>
+    <% two_factor_path = two_factor_enabled ? edit_user_two_factor_path : new_user_two_factor_path %>
+    <% two_factor_toggle = form_with(
+      url: two_factor_path,
+      method: :get,
+      data: { turbo_frame: (two_factor_enabled ? :modal : nil) },
+      class: "relative inline-flex shrink-0"
+    ) do %>
+      <%= render "shared/toggle_switch",
+                 checked: two_factor_enabled,
+                 label: two_factor_enabled ? t("users.security.two_factor.disable") : t("users.security.two_factor.setup") %>
+    <% end %>
+    <%= render "users/profile_action_row",
+               icon: "svg/shield-check.svg",
+               label: t("users.security.two_factor.label"),
+               action_content: two_factor_toggle %>
+    <%= nav_link t("users.security.sessions"),
+                 user_sessions_path,
+                 icon: "svg/computer-desktop.svg",
+                 chevron: true %>
+  <% end %>
+
+  <% tokens_visible = Integrations.tokens_visible_to?(current_user) %>
+  <% connected_apps_visible = Mcp.connections_visible_to?(current_user) %>
+  <% if tokens_visible || connected_apps_visible %>
+    <%= render "users/profile_nav_group", label: t("integrations.title") do %>
+      <% if tokens_visible %>
+        <%= nav_link t("integrations.tokens.title"), user_access_tokens_path, icon: "svg/link.svg", chevron: true %>
+      <% end %>
+      <% if connected_apps_visible %>
+        <%= nav_link t("users.connected_apps.index.title"), user_connected_apps_path, icon: "svg/sparkles.svg", chevron: true %>
+      <% end %>
     <% end %>
   <% end %>
+
+  <%= render "users/profile_nav_group" do %>
+    <%= nav_link t("users.referrals.index.title"),
+                 user_referrals_path,
+                 icon: "svg/handshake.svg",
+                 chevron: true %>
+  <% end %>
+
+  <% if current_user.admin? %>
+    <%= render "users/profile_nav_group", label: t("shared.navigation.admin") do %>
+      <% admin_links.each do |link| %>
+        <%= nav_link link[:name], link[:path], icon: link[:icon], external: true %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# Sign out %>
+  <%= render "users/profile_nav_group" do %>
+    <%= nav_link t("shared.navigation.logout"), session_path, data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") } %>
+  <% end %>
+
+  <%# Delete account %>
+  <%= render "shared/danger_zone" do %>
+    <% reasons = @user.undeletable_reasons %>
+
+    <% if reasons.any? %>
+      <%= tag.li data: tooltip_data(blocking_reasons_sentence(reasons, scope: "users.security.delete_account_disabled"), touch: true) do %>
+        <span class="text-base-content/70 cursor-not-allowed justify-center"><%= t("users.security.delete_account") %></span>
+      <% end %>
+    <% else %>
+      <li>
+        <%= link_to user_deletion_path, class: "text-error justify-center" do %>
+          <%= t("users.security.delete_account") %>
+        <% end %>
+      </li>
+    <% end %>
+  <% end %>
+
+  <div class="pb-4 flex flex-col gap-2 text-xs text-center text-base-content/70">
+    <% site = Rails.application.config_for(:settings)[:site] %>
+    <p>&copy; <%= Time.zone.now.year %> <%= link_to site[:name], site[:website_url], class: "link link-hover" %></p>
+  </div>
 <% end %>

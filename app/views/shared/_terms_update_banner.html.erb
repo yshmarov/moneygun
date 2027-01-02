@@ -6,6 +6,8 @@
       <p class="font-bold"><%= terms_update_banner_title(kind) %></p>
       <p class="text-xs"><%= t("shared.terms_update_banner.#{kind}") %></p>
     </div>
-    <% if (path = terms_update_path(kind)) %><%= link_to t("shared.terms_update_banner.cta"), path, class: "btn btn-sm btn-primary" %><% end %>
+    <% if (path = terms_update_path(kind)) %>
+      <%= link_to t("shared.terms_update_banner.cta"), path, class: "btn btn-sm btn-primary" %>
+    <% end %>
   </div>
 <% end %>

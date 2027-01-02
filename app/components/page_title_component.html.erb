@@ -1,13 +1,14 @@
 <div class="flex items-center gap-2">
   <% if back_to %>
-    <%= link_to back_to, class: "btn btn-circle btn-soft hotwire-native:hidden", aria: { label: t("shared.navigation.back") } do %>
+    <%= link_to back_to, class: class_names("btn btn-circle btn-soft hotwire-native:hidden", "lg:hidden" => top_level), aria: { label: t("shared.navigation.back") } do %>
       <%= helpers.icon_tag "chevron-left", class: "size-5" %>
     <% end %>
   <% end %>
 
   <% if trail.any? %>
     <nav aria-label="<%= t("shared.aria.breadcrumb") %>">
-      <div class="breadcrumbs text-base font-normal">
+      <%# daisyUI's negative start margin narrows this shrink-to-fit nav and wraps the title %>
+      <div class="breadcrumbs ms-0 text-base font-normal">
         <ul>
           <% trail.each_with_index do |item, index| %>
             <%= trail_item(item, last: index == trail.size - 1) %>

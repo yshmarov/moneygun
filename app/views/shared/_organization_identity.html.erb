@@ -1,0 +1,7 @@
+<%# Mobile has no way to open the sidebar, which is where desktop reads the
+    organization. Tapping goes up to the dashboard, where the switcher lives. %>
+<%= link_to organization_dashboard_path(Current.organization),
+      class: "lg:hidden flex items-center gap-1.5 py-1 mb-2 text-xs text-base-content/70" do %>
+  <%= organization_avatar(Current.organization, alt: "", classes: "size-4 shrink-0") %>
+  <span class="truncate"><%= Current.organization.name %></span>
+<% end %>

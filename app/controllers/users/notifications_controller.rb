@@ -4,23 +4,16 @@ class Users::NotificationsController < ApplicationController
   after_action :mark_as_seen, only: [:index]
 
   def index
-    notifications = current_user.notifications.newest_first
-
-    limit = if turbo_frame_request?
-              3
-            else
-              10
-            end
-    @pagy, @notifications = pagy(notifications, limit:)
+    @pagy, @notifications = pagy(:countless, current_user.notifications.newest_first, limit: 10)
   end
 
   private
 
   def mark_as_seen
-    unseen = @notifications.unseen
-    return if unseen.none?
+    unseen_ids = @notifications.reject(&:seen?).map(&:id)
+    return if unseen_ids.empty?
 
-    unseen.mark_as_seen
+    current_user.notifications.where(id: unseen_ids).mark_as_seen
 
     Turbo::StreamsChannel.broadcast_update_to(
       "notifications_#{current_user.id}",

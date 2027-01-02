@@ -1,9 +1,14 @@
 <% content_for :title, t("organizations.new.title") %>
+<%= render "shared/header_close", url: organizations_path, label: t("shared.navigation.back") %>
 
-<%= render SectionComponent.new(title: t("organizations.new.title")) do %>
+<div class="text-center mb-8">
+  <h1 class="text-2xl font-bold wrap-break-word"><%= t("organizations.new.title") %></h1>
+</div>
+
+<div class="flex flex-col gap-4">
   <% if @show_form %>
     <%= render "form", organization: @organization %>
   <% else %>
     <%= render "website_form" %>
   <% end %>
-<% end %>
+</div>

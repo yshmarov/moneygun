@@ -40,7 +40,9 @@ resource :user, only: %i[show edit update destroy], path: I18n.t("routes.user") 
         patch :decline
       end
     end
-    resources :referrals, only: %i[index]
+    resources :referrals, only: %i[index] do
+      get :qr_code, on: :collection
+    end
 
     namespace :organizations do
       resources :sent_join_requests, only: %i[index create destroy], path: "join-requests"

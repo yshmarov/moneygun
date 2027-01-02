@@ -16,7 +16,7 @@ class Membership::InvitationNotifier < ApplicationNotifier
     end
 
     def icon
-      "📩"
+      "svg/paper-airplane.svg"
     end
   end
 end

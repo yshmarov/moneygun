@@ -1,0 +1,45 @@
+<%# locals: (organization:) -%>
+<% membership = organization.membership_for(current_user) %>
+<% can_leave = membership && !membership.owner? %>
+
+<%# The link's ::after stretches over the row; the menu and buttons come later in the DOM, so they paint above and stay clickable. %>
+<li class="list-row relative items-center transition-colors duration-150 hover:bg-base-300/50">
+  <%= link_to membership ? organization_dashboard_path(organization) : public_organization_path(organization),
+              data: { turbo_frame: (:modal unless membership) },
+              class: "list-col-grow flex items-center min-w-0 gap-3 rounded-[inherit] after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary" do %>
+    <%= organization_avatar(organization, alt: "", classes: "size-10 shrink-0") %>
+
+    <div class="flex-1 min-w-0">
+      <div class="font-semibold truncate"><%= highlight(organization.name, params[:query]) %></div>
+
+      <div class="flex flex-wrap items-center gap-1 mt-0.5">
+        <% if membership %>
+          <% if membership.owner? %>
+            <span class="badge badge-xs badge-soft badge-primary"><%= t("organizations.memberships.owner_badge") %></span>
+          <% end %>
+          <span class="badge badge-xs"><%= t("organizations.memberships.roles.#{membership.role}.label") %></span>
+        <% end %>
+        <span class="badge badge-xs badge-soft"><%= privacy_setting_options(organization.privacy_setting)[:display_text] %></span>
+      </div>
+    </div>
+  <% end %>
+
+  <% if can_leave %>
+    <%= render "shared/action_menu", button_variant: "btn-ghost" do %>
+      <li role="none">
+        <%= link_to organization_membership_path(organization, membership),
+                    data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") },
+                    class: "text-error hover:bg-error/10",
+                    role: "menuitem" do %>
+          <%= t("organizations.memberships.actions.leave") %>
+        <% end %>
+      </li>
+    <% end %>
+  <% elsif membership %>
+    <%= icon_tag "chevron-right", class: "size-5 text-base-content/70 shrink-0" %>
+  <% else %>
+    <div class="relative flex flex-wrap justify-end gap-2">
+      <%= render "organizations/membership_actions", organization: organization %>
+    </div>
+  <% end %>
+</li>

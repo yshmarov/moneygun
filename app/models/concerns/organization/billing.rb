@@ -6,13 +6,21 @@ module Organization::Billing
   included do
     pay_customer default_payment_processor: :stripe, stripe_attributes: :stripe_attributes
 
-    scope :subscribed, lambda {
-      kept.where(id: Pay::Subscription.active.or(Pay::Subscription.past_due).for_name(Pay.default_product_name)
-                                      .joins(:customer)
-                                      .where(pay_customers: { owner_type: "Organization", deleted_at: nil })
-                                      .select("pay_customers.owner_id"))
-    }
     scope :with_access, -> { subscribed.or(kept.where(admin_granted_access: true)) }
+  end
+
+  class_methods do
+    def subscribed
+      kept.where(id: access_subscriptions.select("pay_customers.owner_id"))
+    end
+
+    private
+
+    def access_subscriptions
+      Pay::Subscription.active.or(Pay::Subscription.past_due).for_name(Pay.default_product_name)
+                       .joins(:customer)
+                       .where(pay_customers: { owner_type: "Organization", deleted_at: nil })
+    end
   end
 
   def stripe_attributes(pay_customer)

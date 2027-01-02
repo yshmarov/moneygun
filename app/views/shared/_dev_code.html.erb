@@ -1,0 +1,10 @@
+<% if Rails.env.development? && flash[:magic_link_code].present? %>
+  <%= tag.div class: "alert alert-info", data: clipboard_data(success_content: t("shared.actions.copied")) do %>
+    <input type="hidden" value="<%= flash[:magic_link_code] %>" data-clipboard-target="source">
+    <span class="text-xs uppercase text-base-content/70">Dev</span>
+    <code class="text-lg font-bold"><%= flash[:magic_link_code] %></code>
+    <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="btn btn-soft btn-xs">
+      <%= t("shared.actions.copy") %>
+    </button>
+  <% end %>
+<% end %>

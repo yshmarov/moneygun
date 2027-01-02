@@ -1,108 +1,61 @@
-<%= render SectionComponent.new(title: t(".title"), subtitle: t(".subtitle")) do %>
-  <div
-    data-controller="clipboard"
-    data-clipboard-success-content-value="<%= t("shared.actions.copied") %>"
-    class="flex items-center gap-2"
-  >
-    <label class="floating-label w-full">
-      <%= text_field_tag nil, root_url(Refer.param_name => @referral_code.code), readonly: true, data: { clipboard_target: "source" }, class: "input w-full", placeholder: " " %>
-      <span><%= t(".referral_link_label") %></span>
-    </label>
+<% content_for :title, t(".title") %>
 
-    <button
-      type="button"
-      data-action="clipboard#copy"
-      data-clipboard-target="button"
-      class="btn btn-neutral"
-    >
-      <%= t("shared.actions.copy") %>
-    </button>
+<%= render SectionComponent.new(subtitle: t(".intro")) do |component| %>
+  <% component.with_page_title t(".title"), back_to: user_path %>
+
+  <div class="flex flex-col gap-6">
+    <%# Referral link, share and QR code %>
+    <div class="p-4 flex flex-col gap-3 rounded-box bg-base-200">
+      <p class="text-sm font-medium"><%= t(".your_link") %></p>
+
+      <%= render "shared/copy_field", value: @referral_url %>
+
+      <div class="flex items-stretch gap-3">
+        <button
+          type="button"
+          class="flex-1 btn btn-outline"
+          data-controller="share"
+          data-action="share#share"
+          data-share-title-value="<%= t(".title") %>"
+          data-share-url-value="<%= @referral_url %>"
+          data-share-success-text-value="<%= t("shared.actions.copied") %>"
+          data-share-failure-text-value="<%= t("shared.actions.copy_failed") %>"
+        >
+          <%= icon_tag "share", class: "size-4" %>
+          <span data-share-target="label"><%= t("shared.actions.share") %></span>
+        </button>
+
+        <%= link_to qr_code_user_referrals_path, class: "btn btn-outline flex-1", data: { turbo_frame: :modal } do %>
+          <%= icon_tag "qr-code", class: "size-4" %>
+          <span><%= t(".qr_code") %></span>
+        <% end %>
+      </div>
+    </div>
+
+    <%# Attribution metrics %>
+    <div class="stats stats-vertical sm:stats-horizontal bg-base-200 w-full">
+      <div class="stat">
+        <div class="stat-title"><%= t(".clicks") %></div>
+        <div class="stat-value"><%= number_with_delimiter(@referral_code.visits_count) %></div>
+      </div>
+      <div class="stat">
+        <div class="stat-title"><%= t(".sign_ups") %></div>
+        <div class="stat-value"><%= number_with_delimiter(@referral_code.referrals_count) %></div>
+      </div>
+      <div class="stat">
+        <div class="stat-title"><%= t(".completed") %></div>
+        <div class="stat-value"><%= number_with_delimiter(@referral_code.referrals.completed.count) %></div>
+      </div>
+    </div>
+
+    <%# Who signed up through the link %>
+    <div>
+      <h2 class="mb-2 text-sm font-medium"><%= t(".activity") %></h2>
+      <ul class="list bg-base-200 rounded-box">
+        <%= render partial: "referral", collection: @referrals %>
+      </ul>
+
+      <%= empty_state icon: "svg/handshake.svg", title: t(".no_sign_ups_title"), subtitle: t(".no_sign_ups_subtitle") %>
+    </div>
   </div>
-
-  <br>
-
-  <div class="stats stats-vertical md:stats-horizontal bg-base-200 w-full">
-    <div class="stat">
-      <div class="stat-title"><%= t(".clicks") %></div>
-      <div class="stat-value"><%= number_with_delimiter(@referral_code.visits_count) %></div>
-      <div class="stat-desc"><%= t(".clicks_description") %></div>
-    </div>
-
-    <div class="stat">
-      <div class="stat-title"><%= t(".referrals") %></div>
-      <div class="stat-value"><%= number_with_delimiter(@referral_code.referrals.count) %></div>
-      <div class="stat-desc"><%= t(".referrals_description") %></div>
-    </div>
-
-    <div class="stat">
-      <div class="stat-title"><%= t(".completed") %></div>
-      <div class="stat-value"><%= number_with_delimiter(@referral_code.referrals.completed.count) %></div>
-      <div class="stat-desc"><%= t(".completed_description") %></div>
-    </div>
-  </div>
-<% end %>
-
-<br>
-
-<%= render SectionComponent.new(title: t(".table.referrals_list")) do %>
-  <% if @referrals.any? %>
-    <div class="table-responsive">
-      <table>
-        <thead>
-          <tr>
-            <th><%= t(".table.referee") %></th>
-            <th><%= t(".table.referred_at") %></th>
-            <th><%= t(".table.status") %></th>
-            <th><%= t(".table.completed_at") %></th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <% @referrals.each do |referral| %>
-            <tr>
-              <td data-label="<%= t(".table.referee") %>">
-                <div class="flex items-center gap-2">
-                  <%= user_avatar(referral.referee) %>
-                  <span class="font-medium"><%= referral.referee.email %></span>
-                </div>
-              </td>
-
-              <td data-label="<%= t(".table.referred_at") %>">
-                <%= local_time_tag(referral.created_at, format: :long) %>
-              </td>
-
-              <td data-label="<%= t(".table.status") %>">
-                <% if referral.completed_at.present? %>
-                  <span class="badge badge-soft badge-success">
-                    <%= t(".table.status_completed") %>
-                  </span>
-                <% else %>
-                  <span class="badge badge-warning">
-                    <%= t(".table.status_pending") %>
-                  </span>
-                <% end %>
-              </td>
-
-              <td data-label="<%= t(".table.completed_at") %>">
-                <% if referral.completed_at %>
-                  <%= local_time_tag(referral.completed_at, format: :short) %>
-                <% else %>
-                  <span class="text-gray-400">-</span>
-                <% end %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
-  <% else %>
-    <div
-      class="
-        text-center py-16 text-base-content/50 bg-base-200 rounded-2xl
-        border border-base-content/2
-      "
-    >
-      <%= t(".table.no_referrals") %>
-    </div>
-  <% end %>
 <% end %>

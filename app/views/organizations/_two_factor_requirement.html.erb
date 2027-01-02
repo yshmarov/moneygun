@@ -3,23 +3,26 @@
 <% needs_own_two_factor = !organization.two_factor_requirement_available_to?(current_user) %>
 <% label = t("organizations.two_factor_requirements.label") %>
 
-<section class="flex flex-col gap-2 px-5 py-4 bg-base-200 rounded-box">
-  <div class="flex items-center justify-between gap-4">
-    <h2 class="font-semibold"><%= label %></h2>
-    <% if needs_own_two_factor %>
-      <%= render "shared/toggle_switch", checked: false, label: label, disabled: true %>
-    <% else %>
-      <%# A page asks for the code and lists who still has to set it up, before anything changes. %>
-      <%= form_with url: organization_two_factor_requirement_path(organization), method: :get, class: "relative inline-flex shrink-0" do %>
-        <%= render "shared/toggle_switch", checked: required, label: label %>
+<div class="flex flex-col gap-2">
+  <%= render "users/profile_nav_group", label: t("organizations.two_factor_requirements.section") do %>
+    <% toggle = capture do %>
+      <% if needs_own_two_factor %>
+        <%= render "shared/toggle_switch", checked: false, label: label, disabled: true %>
+      <% else %>
+        <%= form_with url: organization_two_factor_requirement_path(organization), method: :get, class: "relative inline-flex shrink-0" do %>
+          <%= render "shared/toggle_switch", checked: required, label: label %>
+        <% end %>
       <% end %>
     <% end %>
-  </div>
+    <%= render "users/profile_action_row", icon: "svg/shield-check.svg", label: label, action_content: toggle %>
+  <% end %>
 
-  <p class="text-sm text-base-content/70"><%= t("organizations.two_factor_requirements.hint") %></p>
+  <p class="px-5 text-sm text-base-content/70">
+    <%= t("organizations.two_factor_requirements.hint") %>
+  </p>
   <% if needs_own_two_factor %>
-    <p class="text-sm">
+    <p class="px-5 text-sm">
       <%= link_to t("organizations.two_factor_requirements.show.own_two_factor_first"), new_user_two_factor_path, class: "link" %>
     </p>
   <% end %>
-</section>
+</div>

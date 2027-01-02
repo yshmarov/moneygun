@@ -3,6 +3,17 @@
 <%= viewport_meta_tag %>
 
 <meta name="color-scheme" content="light dark">
+<%# Applied before the first paint, so the chosen appearance never flashes the other one.
+    Always set: the themes have no media query of their own. %>
+<script nonce="<%= content_security_policy_nonce %>">
+  try {
+    let scheme = localStorage.getItem("color-scheme")
+    if (scheme !== "light" && scheme !== "dark") {
+      scheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+    }
+    document.documentElement.dataset.theme = `linear-${scheme}`
+  } catch {}
+</script>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
 
@@ -19,6 +30,9 @@
     Turbo visit. %>
 
 <meta name="view-transition" content="same-origin">
+<%# No prefetch on hover: signed-in GETs refresh the session's last_seen_at,
+    and opening notifications marks them seen. %>
+<meta name="turbo-prefetch" content="false">
 
 <%= turbo_exempts_page_from_cache_tag if response.cache_control[:no_store] %>
 

@@ -18,7 +18,7 @@ class Membership::JoinRequestReceivedNotifier < ApplicationNotifier
     end
 
     def icon
-      "📬"
+      "svg/envelope.svg"
     end
   end
 end

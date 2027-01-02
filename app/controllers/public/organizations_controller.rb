@@ -8,7 +8,7 @@ class Public::OrganizationsController < ApplicationController
     @pagy, @organizations = pagy(
       Organization.kept.where(id: discoverable_ids)
                   .where.not(id: user_org_ids)
-                  .with_logo
+                  .with_logo.includes(:memberships)
     )
   end
 

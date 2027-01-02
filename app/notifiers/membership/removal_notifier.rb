@@ -24,7 +24,7 @@ class Membership::RemovalNotifier < ApplicationNotifier
     end
 
     def icon
-      "🚪"
+      "svg/arrow-right-on-rectangle.svg"
     end
 
     private

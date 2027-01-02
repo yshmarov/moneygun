@@ -1,0 +1,8 @@
+<nav class="flex-1 overflow-y-auto" aria-label="<%= t("shared.sidebar.org_navigation") %>">
+  <ul class="menu menu-lg w-full">
+    <% active_tab = organization_active_tab %>
+    <% organization_tabs.each do |tab| %>
+      <%= render_sidebar_tab(tab, active_tab) unless tab[:condition] == false %>
+    <% end %>
+  </ul>
+</nav>

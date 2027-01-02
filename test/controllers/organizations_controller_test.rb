@@ -20,17 +20,6 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match organization2.name, response.body
   end
 
-  test "the navigation lists the organizations the user belongs to" do
-    get organizations_url
-
-    assert_select "li.lg\\:hidden a[href=?][title=?]", organization_path(@organization), @organization.name
-
-    get organization_url(@organization)
-
-    assert_select "nav[aria-label=?] a[href=?][title=?]", I18n.t("shared.sidebar.global_navigation"), organization_path(@organization), @organization.name
-    assert_select "a[href=?]", organization_path(organizations(:two)), count: 0
-  end
-
   test "should get new" do
     get new_organization_url
     assert_response :success
@@ -106,8 +95,8 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_no_difference("Organization.count") { delete organization_url(@organization) }
 
-    assert_redirected_to edit_organization_url(@organization)
-    assert_equal I18n.t("organizations.destroy.has_active_subscription"), flash[:alert]
+    assert_redirected_to organization_url(@organization)
+    assert_equal I18n.t("organizations.edit.destroy_disabled.has_active_subscription"), flash[:alert]
   end
 
   test "destroy requires recent authentication" do

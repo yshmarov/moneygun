@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="<%= I18n.locale %>" data-turbo-not-loaded class="h-full bg-base-100 text-base-content">
+<html lang="<%= I18n.locale %>" data-turbo-not-loaded class="h-full bg-base-100 text-base-content"<% if hotwire_native_app? %> data-hotwire-native<% end %>>
   <head><%= render "layouts/head" %></head>
 
   <body class="flex h-dvh">

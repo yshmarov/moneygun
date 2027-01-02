@@ -22,7 +22,7 @@ class Membership::RequestAcceptedNotifier < Noticed::Event
     end
 
     def icon
-      "✅"
+      "svg/check-circle.svg"
     end
   end
 end

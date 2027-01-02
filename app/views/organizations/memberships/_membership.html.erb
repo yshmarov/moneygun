@@ -1,29 +1,41 @@
-<%# locals: (membership:, organization:, last_seen_at: nil) -%>
+<%# locals: (membership:, last_seen_at: nil) -%>
 <% email = membership.user.display_email %>
-<% visible_email = Current.membership.admin? ? email : email&.split("@")&.first %>
+<% display_email = Current.membership.admin? ? email : email&.split("@")&.first %>
+<% display_name = membership.display_name.presence %>
 <% last_seen = last_seen_at&.[](membership.user_id) %>
 
 <li class="list-row items-center <%= 'opacity-60' if membership.deactivated? %>">
   <div class="list-col-grow flex items-center min-w-0 gap-3">
-    <%= user_avatar(membership.user, classes: "size-10 shrink-0") %>
+    <%= user_avatar(membership.user, classes: "size-10 shrink-0", name: membership.display_name) %>
     <div class="min-w-0">
-      <div class="font-semibold truncate"><%= membership.display_name.presence || visible_email %></div>
-      <% if membership.display_name.present? && visible_email.present? %>
-        <div class="text-sm truncate text-base-content/70"><%= visible_email %></div>
+      <div class="font-semibold truncate">
+        <%= display_name || display_email %>
+      </div>
+      <% if display_name && display_email %>
+        <div class="text-sm truncate text-base-content/70"><%= display_email %></div>
       <% end %>
-      <div class="flex flex-wrap items-center mt-1 gap-2">
-        <% if membership.owner? %><span class="badge badge-xs badge-soft badge-primary"><%= t("organizations.memberships.owner_badge") %></span><% end %>
+      <div class="flex flex-wrap items-center mt-1 gap-x-2 gap-y-1">
+        <% if membership.owner? %>
+          <span class="badge badge-xs badge-soft badge-primary"><%= t("organizations.memberships.owner_badge") %></span>
+        <% end %>
         <span class="badge badge-xs"><%= t("organizations.memberships.roles.#{membership.role}.label") %></span>
-        <% if membership.deactivated? %><span class="badge badge-xs badge-ghost"><%= t("organizations.memberships.deactivated_badge") %></span><% end %>
-        <span class="text-xs text-base-content/70"><%= t("organizations.memberships.index.joined_html", date: l(membership.created_at, format: :short)) %></span>
-        <span class="text-xs text-base-content/50" aria-hidden="true">·</span>
+        <% if membership.deactivated? %>
+          <span class="badge badge-xs badge-ghost"><%= t("organizations.memberships.deactivated_badge") %></span>
+        <% end %>
+        <%= membership_two_factor_badge(membership.user) %>
         <span class="text-xs text-base-content/70">
-          <% if last_seen %>
-            <%= t("organizations.memberships.index.last_seen_html", time_ago: time_ago_in_words(last_seen)) %>
-          <% else %>
-            <%= t("organizations.memberships.index.never_signed_in") %>
-          <% end %>
+          <%= t("organizations.memberships.index.joined_html", date: l(membership.created_at, format: :short)) %>
         </span>
+        <% if last_seen_at %>
+          <span class="text-xs text-base-content/50" aria-hidden="true">·</span>
+          <span class="text-xs text-base-content/70">
+            <% if last_seen %>
+              <%= t("organizations.memberships.index.last_seen_html", time_ago: time_ago_in_words(last_seen)) %>
+            <% else %>
+              <%= t("organizations.memberships.index.never_signed_in") %>
+            <% end %>
+          </span>
+        <% end %>
       </div>
     </div>
   </div>
@@ -31,13 +43,29 @@
   <% if policy(membership).edit? || policy(membership).destroy? || policy(membership).reactivate? %>
     <%= render "shared/action_menu" do %>
       <% if policy(membership).edit? %>
-        <li><%= link_to t("organizations.memberships.actions.change_role"), edit_organization_membership_path(organization, membership), data: { turbo_frame: :modal }, role: "menuitem" %></li>
+        <li role="none">
+          <%= link_to edit_organization_membership_path(membership.organization, membership), data: { turbo_frame: :modal }, role: "menuitem" do %>
+            <%= icon_tag "pencil-square", class: "size-4" %>
+            <%= t("organizations.memberships.actions.change_role") %>
+          <% end %>
+        </li>
       <% end %>
+
       <% if policy(membership).reactivate? %>
-        <li><%= link_to t("organizations.memberships.actions.reactivate"), reactivate_organization_membership_path(organization, membership), data: { turbo_method: :patch }, role: "menuitem" %></li>
+        <li role="none" class="pt-1 mt-1 border-t border-base-content/10">
+          <%= link_to reactivate_organization_membership_path(membership.organization, membership), data: { turbo_method: :patch }, role: "menuitem" do %>
+            <%= t("organizations.memberships.actions.reactivate") %>
+          <% end %>
+        </li>
       <% end %>
+
       <% if policy(membership).destroy? %>
-        <li><%= link_to membership.user_id == Current.membership.user_id ? t("organizations.memberships.actions.leave") : t("organizations.memberships.actions.remove_access"), organization_membership_path(organization, membership), data: { turbo_method: :delete, turbo_confirm: t("shared.actions.confirm") }, class: "text-error", role: "menuitem" %></li>
+        <% is_self = membership.user_id == Current.membership.user_id %>
+        <li role="none" class="pt-1 mt-1 border-t border-base-content/10">
+          <%= link_to organization_membership_path(membership.organization, membership), data: { turbo_method: :delete, turbo_confirm: t("organizations.memberships.actions.remove_confirm") }, class: "text-error hover:bg-error/10", role: "menuitem" do %>
+            <%= is_self ? t("organizations.memberships.actions.leave") : t("organizations.memberships.actions.remove_access") %>
+          <% end %>
+        </li>
       <% end %>
     <% end %>
   <% end %>

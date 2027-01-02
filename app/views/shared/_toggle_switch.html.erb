@@ -1,17 +1,23 @@
 <%# locals: (checked:, label:, disabled: false) %>
-<%= tag.input(
-      type: "checkbox",
-      checked: checked,
-      disabled: disabled,
-      class: "toggle pointer-events-none",
-      tabindex: "-1",
-      aria: { hidden: true }
-    ) %>
-<% unless disabled %>
+<%# Presentational switch for use inside a form: a styled checkbox the user can't
+    focus, overlaid by the form's real submit button. Render inside a relatively
+    positioned form wrapper. The submitting form decides what the toggle does.
+    A disabled switch shows a state that can no longer change, and needs no form. %>
+<% if disabled %>
+  <%= tag.input type: "checkbox", checked:, disabled: true, class: "toggle", role: "switch", title: label, aria: { checked:, label: } %>
+<% else %>
+  <%= tag.input(
+        type: "checkbox",
+        checked: checked,
+        class: "toggle pointer-events-none",
+        tabindex: "-1",
+        aria: { hidden: true }
+      ) %>
   <%= tag.button(
         type: "submit",
         class: "absolute inset-0 cursor-pointer rounded-full",
         role: "switch",
+        title: label,
         aria: { checked: checked, label: label }
       ) %>
 <% end %>

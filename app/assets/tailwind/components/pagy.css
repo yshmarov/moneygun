@@ -1,16 +1,16 @@
 .pagy {
   @apply flex gap-1 font-medium text-sm;
   a:not(.gap) {
-    @apply btn btn-sm btn-outline;
+    @apply btn btn-outline;
     &:hover {
       @apply btn-active;
     }
     &:not([href]) {
       /* disabled links */
-      @apply btn opacity-50 cursor-not-allowed btn-sm;
+      @apply btn opacity-50 cursor-not-allowed;
     }
     &.current {
-      @apply btn btn-sm btn-primary;
+      @apply btn btn-primary;
     }
   }
   label {

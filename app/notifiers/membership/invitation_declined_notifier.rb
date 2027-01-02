@@ -14,7 +14,7 @@ class Membership::InvitationDeclinedNotifier < ApplicationNotifier
     end
 
     def icon
-      "❌"
+      "svg/x-mark.svg"
     end
   end
 end

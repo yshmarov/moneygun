@@ -1,6 +1,6 @@
 <% content_for :title, t("integrations.webhooks.title") %>
 <%= turbo_frame_tag dom_id(@endpoint), target: "_top" do %>
-  <%= render SectionComponent.new(full_width: false) do |component| %>
+  <%= render SectionComponent.new do |component| %>
     <% component.with_page_title @endpoint.name, back_to: organization_webhooks_path(@organization) %>
     <% component.with_action_list do %>
       <% if policy(@endpoint).update? %>
@@ -11,7 +11,7 @@
     <p><%= @endpoint.enabled? ? t("integrations.enabled") : t("integrations.disabled") %></p>
     <% if @endpoint.failure_started_at? %>
       <div role="status" class="alert alert-warning">
-        <%= icon_tag "exclamation-circle", class: "size-6 shrink-0" %>
+        <%= icon_tag "exclamation-triangle", class: "size-6 shrink-0" %>
         <p><%= t("integrations.webhooks.failure_warning") %> <%= local_time_tag @endpoint.failure_started_at, format: :short_time %></p>
       </div>
     <% end %>

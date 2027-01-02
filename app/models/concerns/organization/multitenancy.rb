@@ -26,6 +26,8 @@ module Organization::Multitenancy
   def membership_for(user)
     return unless user
 
+    return memberships.find { |membership| membership.user_id == user.id && membership.active? } if memberships.loaded?
+
     memberships.active.find_by(user: user)
   end
 

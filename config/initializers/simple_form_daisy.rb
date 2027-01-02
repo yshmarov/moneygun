@@ -143,6 +143,25 @@ SimpleForm.setup do |config|
     end
   end
 
+  config.wrappers :radio_cards, tag: "div", error_class: "" do |b|
+    b.use :html5
+    b.use :aria_describedby
+    b.optional :readonly
+    b.use :input
+    b.use :accessible_error
+    b.use :hint, wrap_with: hint_below
+  end
+
+  # Clickable avatar picker (app/inputs/avatar_input.rb). No :label: the component
+  # carries its own sr-only label inside the clickable area.
+  config.wrappers :avatar_input, tag: "div", error_class: "", valid_class: "" do |b|
+    b.use :html5
+    b.use :aria_describedby
+    b.use :input
+    b.use :accessible_error
+    b.use :hint, wrap_with: hint_below.merge(class: "#{hint_below[:class]} text-center")
+  end
+
   config.wrappers :range_input, tag: "div", error_class: "", valid_class: "" do |b|
     b.use :html5
     b.use :aria_describedby
@@ -218,7 +237,9 @@ SimpleForm.setup do |config|
     range: :range_input,
     color: :color_input,
     select: :select,
-    dropzone: :dropzone_input
+    dropzone: :dropzone_input,
+    radio_cards: :radio_cards,
+    avatar: :avatar_input
     # prepend_string: :prepend_string,
     # append_string: :append_string,
   }

@@ -3,9 +3,18 @@
 <% if @organization.has_access? %>
   <%= render "organizations/subscriptions/plan", subscription: @organization.payment_processor&.subscription %>
 <% else %>
-  <%= render "organizations/subscriptions/pricing", organization: @organization %>
+  <% trial_eligible = @organization.trial_eligible? %>
+  <%# The paywall has a centered heading instead of a page title, so the chevron comes in on its own. %>
+  <%= render PageTitleComponent.new(back_to: organization_path(@organization)) %>
+
+  <div class="lg:max-w-3xl w-full mx-auto">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold"><%= t("organizations.onboarding.subscription.title") %></h1>
+      <p class="text-base-content/70 mt-2">
+        <%= trial_eligible ? t("organizations.onboarding.subscription.subtitle", trial_days: @organization.trial_days) : t("organizations.onboarding.subscription.subtitle_no_trial") %>
+      </p>
+    </div>
+
+    <%= render "organizations/subscriptions/pricing", organization: @organization, trial_eligible: trial_eligible %>
+  </div>
 <% end %>
-
-<br>
-
-<%= render "organizations/subscriptions/features" %>

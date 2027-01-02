@@ -1,56 +1,59 @@
 <% content_for :title, t(".title") %>
 
-<%= render SectionComponent.new do |component| %>
-  <% component.with_page_title t(".title"), back_to: organization_path(@organization) %>
+<%= render SectionComponent.new do |c| %>
+  <% c.with_page_title t(".title"), back_to: organization_path(@organization) %>
 
-  <% if policy(Invitation).create? %>
-    <% component.with_action_list do %>
-      <%= link_to t("organizations.invitations.new.title"), new_organization_invitation_path(@organization), data: { turbo_frame: :modal }, class: "btn btn-primary" %>
+  <% c.with_action_list do %>
+    <% if policy(Invitation).create? %>
+      <%= link_to new_organization_invitation_path(@organization),
+                  data: { turbo_frame: :modal },
+                  class: "btn btn-primary" do %>
+        <%= icon_tag "paper-airplane", class: "size-4" %>
+        <%= t("organizations.invitations.new.title") %>
+      <% end %>
     <% end %>
   <% end %>
 
-  <div class="flex flex-wrap items-center gap-4 mb-4">
-    <nav class="tabs tabs-border w-fit" aria-label="<%= t('.title') %>">
-      <%= link_to organization_memberships_path(@organization, role: @role_filter.presence), class: "tab #{'tab-active' if @current_tab == 'members'}", aria: { current: ("page" if @current_tab == "members") } do %>
-        <%= t(".tabs.members") %>
-        <span class="badge badge-sm badge-ghost ml-1"><%= @members_count %></span>
+  <div class="flex flex-wrap items-center gap-4">
+    <%= render "organizations/memberships/tabs",
+               organization: @organization,
+               active_tab: @current_tab,
+               counts: { members: @members_count, pending: @pending_count, deactivated: @deactivated_count },
+               role: @role_filter %>
+
+    <%= form_with url: organization_memberships_path(@organization), method: :get, class: "flex flex-wrap items-center gap-2 ml-auto" do %>
+      <% if @current_tab != "members" %>
+        <%= hidden_field_tag :tab, @current_tab %>
       <% end %>
 
-      <% if @pending_count.positive? %>
-        <%= link_to organization_memberships_path(@organization, tab: "pending", role: @role_filter.presence), class: "tab #{'tab-active' if @current_tab == 'pending'}", aria: { current: ("page" if @current_tab == "pending") } do %>
-          <%= t(".tabs.pending") %>
-          <span class="badge badge-sm badge-warning ml-1"><%= @pending_count %></span>
-        <% end %>
-      <% end %>
+      <% role_choices = Membership.roles.keys.map { |role| [t("organizations.memberships.roles.#{role}.label"), role] } %>
+      <%= render "shared/filter_menu",
+                 label: t(".filters.role"),
+                 name: "role",
+                 options: role_choices,
+                 selected: @role_filter,
+                 all_label: t(".filters.all"),
+                 apply_label: t(".filters.apply") %>
 
-      <% if @deactivated_count.positive? %>
-        <%= link_to organization_memberships_path(@organization, tab: "deactivated", role: @role_filter.presence), class: "tab #{'tab-active' if @current_tab == 'deactivated'}", aria: { current: ("page" if @current_tab == "deactivated") } do %>
-          <%= t(".tabs.deactivated") %>
-          <span class="badge badge-sm badge-ghost ml-1"><%= @deactivated_count %></span>
-        <% end %>
+      <% if @role_filter.present? %>
+        <%= link_to t(".filters.clear"),
+                    organization_memberships_path(@organization, (@current_tab == "members" ? {} : { tab: @current_tab })),
+                    class: "btn btn-ghost" %>
       <% end %>
-    </nav>
-
-    <%= form_with url: organization_memberships_path(@organization), method: :get, class: "flex items-center gap-2 ml-auto" do %>
-      <%= hidden_field_tag :tab, @current_tab unless @current_tab == "members" %>
-      <%= select_tag :role,
-                     options_for_select(Membership.roles.keys.map { |role| [t("organizations.memberships.roles.#{role}.label"), role] }, @role_filter.first),
-                     include_blank: t(".filters.all"),
-                     aria: { label: t(".filters.role") },
-                     class: "select select-sm" %>
-      <%= button_tag t(".filters.apply"), name: nil, class: "btn btn-sm btn-soft" %>
     <% end %>
   </div>
 
   <% if @current_tab == "pending" %>
     <ul id="invitations" class="list bg-base-200 rounded-box">
-      <%= render partial: "organizations/invitations/invitation", collection: @invitations, locals: { organization: @organization } %>
+      <%= render partial: "organizations/invitations/invitation", collection: @invitations %>
     </ul>
-    <%= empty_state icon: "svg/user-group.svg", title: t("organizations.invitations.index.empty") %>
+
+    <%= empty_state icon: "svg/paper-airplane.svg" %>
   <% else %>
     <ul id="memberships" class="list bg-base-200 rounded-box">
-      <%= render partial: "membership", collection: @memberships, locals: { organization: @organization, last_seen_at: @last_seen_at } %>
+      <%= render partial: "membership", collection: @memberships, locals: { last_seen_at: @last_seen_at } %>
     </ul>
+
     <%= empty_state icon: "svg/user-group.svg" %>
   <% end %>
 <% end %>
