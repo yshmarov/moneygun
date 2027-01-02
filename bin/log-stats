@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Requests, 5xx, median, p95 and slowest time per endpoint, from the production
 # request logs the host's journal keeps for 30 days (see docs/deployment.md, Logging).
+# Then assistant (MCP) tool calls per tool and client, with the calls that did
+# not succeed: a tool that keeps failing is one assistants misuse.
 #
 #   bin/log-stats                  # last 7 days, 30 slowest endpoints by p95
 #   bin/log-stats "24 hours ago"   # any journalctl --since value
 #   bin/log-stats "30 days ago" 100
+#   bin/log-stats --stdin < lines  # the same report from log lines you already have
 #
 # The totals are computed on the host and only they are printed, so no path,
 # record ID or error message leaves it. Read-only, and Rails is not booted.
@@ -13,26 +16,33 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-if [ -f .env ]; then
+LOCAL=""
+if [ "${1:-}" = "--stdin" ]; then
+  LOCAL=1
+  shift
+fi
+
+if [ -z "$LOCAL" ] && [ -f .env ]; then
   set -a
   # shellcheck disable=SC1091
   . ./.env
   set +a
 fi
 
-HOST="${KAMAL_HOST:?Set KAMAL_HOST in .env}"
 SINCE="${1:-7 days ago}"
 ROWS="${2:-30}"
 [[ "$ROWS" =~ ^[0-9]+$ ]] || { echo "Rows must be a number, got: $ROWS" >&2; exit 1; }
 
-# The arguments are quoted with printf %q for the remote shell, on purpose.
-# shellcheck disable=SC2029
-ssh "${SSH_USER:-root}"@"$HOST" "nice bash -s -- $(printf '%q %q' "$SINCE" "$ROWS")" <<'REMOTE'
+read -r -d '' REPORT <<'REMOTE' || true
 set -euo pipefail
 export LC_ALL=C
 
+logs() {
+  if [ -n "${LOG_FILE:-}" ]; then cat "$LOG_FILE"; else journalctl _SYSTEMD_UNIT=docker.service --since "$1" -o cat --no-pager; fi
+}
+
 requests() {
-  journalctl _SYSTEMD_UNIT=docker.service --since "$1" -o cat --no-pager |
+  logs "$1" |
     awk '
       / controller=/ && / duration=/ {
         controller = action = status = duration = ""
@@ -62,18 +72,63 @@ table() {
        { printf "%-62s %9d %5d %8d %8d %8d\n", $1, $2, $3, $4, $5, $6 }'
 }
 
+# Tab-separated, because a client label lists its hosts with spaces.
+tool_calls() {
+  logs "$1" |
+    awk '
+      /mcp_tool_call tool=/ {
+        tool = status = client = ""
+        for (i = 1; i <= NF; i++) {
+          if (tool == "" && $i ~ /^tool=/) tool = substr($i, 6)
+          else if (status == "" && $i ~ /^status=/) status = substr($i, 8)
+        }
+        if (match($0, /client=.*/)) client = substr($0, RSTART + 7, RLENGTH - 7)
+        if (tool != "") print tool "\t" client "\t" status
+      }' |
+    awk -F '\t' '
+      { key = $1 "\t" $2; calls[key]++; if ($3 < 200 || $3 >= 300) failed[key]++ }
+      END { for (key in calls) printf "%s\t%d\t%d\n", key, calls[key], failed[key] }' |
+    sort -t "$(printf '\t')" -k3,3nr -k1,1
+}
+
 stats="$(requests "$1" | summarize)"
-[ -n "$stats" ] || { echo "No request lines since $1." >&2; exit 1; }
+calls="$(tool_calls "$1")"
+[ -n "$stats" ] || [ -n "$calls" ] || { echo "No request lines since $1." >&2; exit 1; }
 
 echo "Since $1, times in ms"
-echo
-awk '{ requests += $2; errors += $3 } END { printf "%d endpoints, %d requests, %d answered 5xx\n\n", NR, requests, errors }' <<<"$stats"
-sort -k5,5nr <<<"$stats" | awk -v rows="$2" 'NR <= rows' | table
-
-failing="$(awk '$3 > 0' <<<"$stats" | sort -k3,3nr)"
-if [ -n "$failing" ]; then
+if [ -n "$stats" ]; then
   echo
-  echo "Endpoints that answered 5xx"
-  table <<<"$failing"
+  awk '{ requests += $2; errors += $3 } END { printf "%d endpoints, %d requests, %d answered 5xx\n\n", NR, requests, errors }' <<<"$stats"
+  sort -k5,5nr <<<"$stats" | awk -v rows="$2" 'NR <= rows' | table
+
+  failing="$(awk '$3 > 0' <<<"$stats" | sort -k3,3nr)"
+  if [ -n "$failing" ]; then
+    echo
+    echo "Endpoints that answered 5xx"
+    table <<<"$failing"
+  fi
+fi
+
+if [ -n "$calls" ]; then
+  echo
+  echo "Assistant tool calls, by client; failed means any status but 2xx"
+  awk -F '\t' 'BEGIN { printf "%-30s %7s %7s  %s\n", "tool", "calls", "failed", "client" }
+                { printf "%-30s %7d %7d  %s\n", $1, $3, $4, $2 }' <<<"$calls"
+else
+  echo
+  echo "No assistant tool calls."
 fi
 REMOTE
+
+if [ -n "$LOCAL" ]; then
+  log="$(mktemp)"
+  trap 'rm -f "$log"' EXIT
+  cat >"$log"
+  LOG_FILE="$log" bash -c "$REPORT" bash "$SINCE" "$ROWS"
+  exit
+fi
+
+HOST="${KAMAL_HOST:?Set KAMAL_HOST in .env}"
+# The arguments are quoted with printf %q for the remote shell, on purpose.
+# shellcheck disable=SC2029
+ssh "${SSH_USER:-root}"@"$HOST" "nice bash -s -- $(printf '%q %q' "$SINCE" "$ROWS")" <<<"$REPORT"

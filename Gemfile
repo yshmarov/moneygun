@@ -150,5 +150,5 @@ gem "lograge", "~> 0.16.0" # Single-line structured logs for production
 
 # OAuth 2.1 server and MCP endpoint for AI assistants
 # Doorkeeper 6.0 final is not released yet; the release candidate carries OAuth 2.1 (PKCE, client ID metadata documents, resource indicators).
-gem "doorkeeper", "6.0.0.rc4"
+gem "doorkeeper", "~> 6.0"
 gem "mcp", "~> 1.14"

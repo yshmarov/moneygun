@@ -42,7 +42,7 @@ Open the [customer portal settings](https://dashboard.stripe.com/settings/billin
 bin/rails stripe:setup
 ```
 
-Run it once for test mode on your machine and once for live mode on the production server, with `bin/kamal app exec --roles=web "bin/rails stripe:setup"`. It prints which mode it works in. It is safe to run again, and does only what is missing:
+Run it once for test mode on your machine and once for live mode on the production server, with `bin/production rails stripe:setup`. It prints which mode it works in. It is safe to run again, and does only what is missing:
 
 - creates the product and its prices, or updates them to match the settings;
 - lists the current prices in the customer portal, and tells you if switching plans is turned off there;

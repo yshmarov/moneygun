@@ -31,7 +31,7 @@ One consent is one connection. It lasts 90 days.
 
 ## Tools
 
-Tools are not hand-written. `Mcp::Catalog` builds one tool per operation in `config/openapi.json` (the operation ID is the tool name) and leaves out the invitation-response operations. Every tool runs as an in-process request to the matching controller, so authorization, validation, audit trail and errors are the API's. To add a tool, add the endpoint to the API ([Adding an endpoint](api.md#adding-an-endpoint)); nothing else is needed. An operation marked `x-mcp-destructive` is advertised as destructive. The tool list, and the scopes a person can grant, therefore always follow the OpenAPI document and the token scopes.
+Tools are not hand-written. `Mcp::Catalog` builds one tool per operation in `config/openapi.json` (the operation ID is the tool name) and leaves out the invitation-response operations. Every tool runs as an in-process request to the matching controller, so authorization, validation, audit trail and errors are the API's. To add a tool, add the endpoint to the API ([Adding an endpoint](api.md#adding-an-endpoint)); nothing else is needed. An operation marked `x-mcp-destructive` is advertised as destructive. A tool also publishes the shape of its result, taken from the operation's success response, so keep that schema true: the tests check every tool result against it. The tool list, and the scopes a person can grant, therefore always follow the OpenAPI document and the token scopes.
 
 ## Operating it
 
@@ -39,11 +39,11 @@ Tools are not hand-written. `Mcp::Catalog` builds one tool per operation in `con
 - Browsers on other sites may call `/mcp` and the OAuth endpoints with a bearer token (CORS allows any origin, never credentials). Hosts are checked by the MCP library against the app's configured host.
 - Request bodies on `/mcp` and `/oauth/*` are capped by `RequestBodyLimit`.
 - The consent form posts to the assistant's redirect address, so that page drops the `form-action` CSP directive. Redirect addresses that point at this app (including `www.`) are refused at registration.
-- Every tool call publishes an `ActiveSupport::Notifications` event, `tool_call.mcp`, with the tool, status and client, and writes one `mcp_tool_call` line with the same three fields to the application log (`config/initializers/mcp_logging.rb`), so you can see which tools each assistant picks and which it gets wrong. Arguments are never logged.
+- Every tool call publishes an `ActiveSupport::Notifications` event, `tool_call.mcp`, with the tool, status and client, and writes one `mcp_tool_call` line with the same three fields to the application log (`config/initializers/mcp_logging.rb`), so you can see which tools each assistant picks and which it gets wrong. `bin/log-stats` adds them up per tool and assistant. Arguments are never logged.
 
 ## Gems
 
-`doorkeeper` is pinned to `6.0.0.rc4` because the features used here (resource indicators, client ID metadata documents) are not in a stable release yet. Move to 6.0 when it ships. `mcp` is `~> 1.13`.
+`doorkeeper` is `~> 6.0`: resource indicators and client ID metadata documents are not in 5.x. `mcp` is `~> 1.13`.
 
 ## Not built
 

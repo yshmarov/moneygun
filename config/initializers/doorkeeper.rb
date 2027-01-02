@@ -20,7 +20,7 @@ Rails.application.config.to_prepare do
     pkce_code_challenge_methods %w[S256]
     allow_token_introspection false
     access_token_methods :from_bearer_authorization
-    force_ssl_in_redirect_uri { |uri| !Oauth::Application.loopback?(uri) }
+    allow_http_loopback_redirect_uris true
     # Doorkeeper drops a fetched metadata document's unacceptable redirect URIs
     # one by one; the model would refuse the whole document.
     forbid_redirect_uri { |uri| !Oauth::Application.acceptable_redirect_uri?(uri.to_s) }
@@ -44,6 +44,7 @@ Rails.application.config.to_prepare do
 
     issuer Mcp.origin
     resource_indicator_validator ->(resources, _client) { resources == [Mcp.resource] }
+    require_resource_indicator true
 
     # Copied from the grant to every token of its chain. The authorization
     # endpoint must never read it from the request: see Oauth::AuthorizationsController.

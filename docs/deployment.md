@@ -54,7 +54,7 @@ The secrets may also live in `.env`. The values in the table above may not: Kama
 
 When `RAILS_MASTER_KEY` is not exported, local deploys fall back to `config/master.key`. Never commit that file. Keep the master key and database password in a password manager; losing either can make production data unrecoverable.
 
-Production database sessions cancel any query that runs longer than 15 seconds (`DB_STATEMENT_TIMEOUT`), so a runaway query cannot hold a Puma thread and a connection indefinitely. Migrations set their own limits through Strong Migrations; for a long one-off task run it with the limit lifted: `bin/kamal app exec --roles=web -p "env DB_STATEMENT_TIMEOUT=0 bin/rails some:task"`. The connection pool (`DB_POOL`, default 50) is a ceiling, not a match for the thread count: connections open on demand, and GoodJob and Solid Cable hold some beyond the request threads. Prepared statements stay on because the app talks to its own PostgreSQL accessory with no pooler in between; if you put PgBouncer in transaction mode in front of it, set `prepared_statements: false` in `config/database.yml`.
+Production database sessions cancel any query that runs longer than 15 seconds (`DB_STATEMENT_TIMEOUT`), so a runaway query cannot hold a Puma thread and a connection indefinitely. Migrations set their own limits through Strong Migrations; for a long one-off task open `bin/production shell` and run it with the limit lifted: `DB_STATEMENT_TIMEOUT=0 bin/rails some:task`. The connection pool (`DB_POOL`, default 50) is a ceiling, not a match for the thread count: connections open on demand, and GoodJob and Solid Cable hold some beyond the request threads. Prepared statements stay on because the app talks to its own PostgreSQL accessory with no pooler in between; if you put PgBouncer in transaction mode in front of it, set `prepared_statements: false` in `config/database.yml`.
 
 Production never emails reserved test domains (`example.com`, `.test`, `.invalid`, `.localhost`, and the other RFC 2606 / 6761 names): `ReservedDomainInterceptor` drops those recipients before the SMTP provider sees them, so seeded or demo users cannot bounce mail and hurt the sending domain's reputation. Development and test are unaffected.
 
@@ -152,13 +152,15 @@ Attach the apex domain to that Pages project and configure DNS in Cloudflare. Th
 bin/kamal details
 bin/kamal logs
 bin/kamal logs -r job
-bin/kamal console
-bin/kamal shell
-bin/kamal dbc
 bin/kamal accessory logs db
+
+bin/production console                  # Rails console
+bin/production dbc                      # database console
+bin/production shell                    # Bash
+bin/production rails some:task          # any bin/rails command, once
 ```
 
-`console`, `shell` and `dbc` start a temporary container with the web role's own resource limits instead of reusing the serving container. A Rails process booted inside the live web container shares its memory limit with Puma and can get a worker OOM-killed, so never run consoles, runners or rake tasks with `--reuse` or `docker exec` there. Pin one-off commands to the running release (`--version "$(bin/kamal app version --roles=web --primary --quiet)"`; without it a new container uses the latest image) and run one production diagnostic at a time. Lightweight inspection that does not boot Rails (logs, process lists, cgroup counters) is fine.
+`bin/production` starts a temporary container with the web role's own resource limits instead of reusing the serving container. It runs the release that is serving now, which after a rollback is not the latest image, and it holds the deploy lock, so no deploy or second diagnostic runs beside it. If the command fails, the lock stays: check that no container is left, then run `bin/kamal lock release`. A Rails process booted inside the live web container shares its memory limit with Puma and can get a worker OOM-killed, so never run consoles, runners or rake tasks with `--reuse` or `docker exec` there. The Kamal aliases `console`, `shell` and `dbc` still work, but use the latest image and take no lock. Lightweight inspection that does not boot Rails (logs, process lists, cgroup counters) is fine.
 
 The web container's default limit is 1536 MB (`WEB_MEMORY`): each Puma worker can creep to about 550 MB over a day, and a 1 GB cap killed workers whenever a container outlived roughly 15 hours. `MALLOC_CONF` trims jemalloc arenas to slow that creep, and `VIPS_CONCURRENCY=1` keeps libvips to one thread, because it sizes its pool from the host's cores and ignores Docker's CPU quota. Check the sum of the role limits against the host's RAM before raising either.
 
@@ -207,7 +209,7 @@ No outside supplier monitors the application: Moneygun no longer ships AppSignal
 
 ### Logs and numbers
 
-Production logs go to the host journal for 30 days (see Logging above). `bin/log-stats` reads them over SSH and prints requests, 5xx answers, the median, the 95th percentile and the slowest time for each endpoint. The host does the counting, so only totals leave it, never a path or an error message:
+Production logs go to the host journal for 30 days (see Logging above). `bin/log-stats` reads them over SSH and prints requests, 5xx answers, the median, the 95th percentile and the slowest time for each endpoint. Below that it counts the tool calls of AI assistants, and how many failed. The host does the counting, so only totals leave it, never a path or an error message:
 
 ```bash
 bin/log-stats                 # the last 7 days, the 30 slowest endpoints by p95
@@ -251,7 +253,7 @@ A monitor that stops calling looks exactly like a monitor with nothing to report
 
 ### Host
 
-`bin/server-health-alert` runs on the host from cron, every 5 minutes. It reports a disk over 80% full, low memory, swap in use, load above the number of CPUs, a missing or unhealthy container, no database backup for 36 hours, processes killed for lack of memory, crashes of Ruby or native code, and any page that answered 500 in the last 10 minutes (named by controller and action, never by path or message). A crashed Puma worker is replaced without a trace in the application, and a failure of the error store's own database cannot be stored, so these are the only places they show. Every run also writes the memory of each container and Puma worker, and the host's load, disk, available memory and swap, to the system log (see Logs and numbers).
+`bin/server-health-alert` runs on the host from cron, every 5 minutes. It reports a disk over 80% full, low memory, swap in use, load above the number of CPUs, a missing or unhealthy container, no database backup for 36 hours (the storage is listed at most once an hour, and a failed listing alerts only when the last backup seen is that old), processes killed for lack of memory, crashes of Ruby or native code, and any page that answered 500 in the last 10 minutes (named by controller and action, never by path or message). A crashed Puma worker is replaced without a trace in the application, and a failure of the error store's own database cannot be stored, so these are the only places they show. Every run also writes the memory of each container and Puma worker, and the host's load, disk, available memory and swap, to the system log (see Logs and numbers).
 
 ```bash
 bin/server-health-install

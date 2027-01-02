@@ -21,6 +21,9 @@ require "agreements/test_helper"
 
 WebMock.disable_net_connect!(allow_localhost: true)
 
+# Every tool call a test makes checks its result against the output schema the tool publishes.
+Mcp::Server::CONFIGURATION.validate_tool_call_results = true
+
 module ActiveSupport
   class TestCase
     include FactoryBot::Syntax::Methods

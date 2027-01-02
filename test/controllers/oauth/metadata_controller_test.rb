@@ -25,8 +25,7 @@ class Oauth::MetadataControllerTest < ActionDispatch::IntegrationTest
         "code_challenge_methods_supported" => %w[S256],
         "authorization_response_iss_parameter_supported" => true,
         "resource_indicators_supported" => true,
-        "client_id_metadata_document_supported" => true,
-        "userinfo_endpoint" => nil
+        "client_id_metadata_document_supported" => true
       },
       response.parsed_body
     )

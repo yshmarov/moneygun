@@ -102,6 +102,8 @@ env:
     # Log everything from Rails
     # RAILS_LOG_LEVEL: debug
 
+# For a console or a one-off command in production, prefer bin/production: it runs
+# the release now serving and holds the deploy lock.
 # Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
 # "bin/kamal logs -r job" will tail logs from the first server in the job section.
 # Rails diagnostics must not share Puma's memory allowance: no --reuse, so each

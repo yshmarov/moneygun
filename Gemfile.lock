@@ -200,7 +200,7 @@ GEM
       reline (>= 0.3.8)
     diff-lcs (2.1.0)
     docile (1.4.1)
-    doorkeeper (6.0.0.rc4)
+    doorkeeper (6.0.0)
       railties (>= 5)
     dotenv (3.2.0)
     dotenv-rails (3.2.0)
@@ -694,7 +694,7 @@ DEPENDENCIES
   bundler-audit (~> 0.9)
   capybara
   debug
-  doorkeeper (= 6.0.0.rc4)
+  doorkeeper (~> 6.0)
   dotenv-rails
   erb_lint
   factory_bot_rails
@@ -818,7 +818,7 @@ CHECKSUMS
   debug (1.13.3) sha256=21dacdbe35bcfca030f47f3c6c1888f20524e5afbf4195911f295e6e4eb218dd
   diff-lcs (2.1.0) sha256=dbb79800bf020b1c864a045e12fae8901b4986559f4078b79fe0541975506a7a
   docile (1.4.1) sha256=96159be799bfa73cdb721b840e9802126e4e03dfc26863db73647204c727f21e
-  doorkeeper (6.0.0.rc4) sha256=5a33085494776cd1181edbb860272c1ee678fb722483757a68a9f3771a79fa1c
+  doorkeeper (6.0.0) sha256=78c2c5a6c842ee4773e024bb3a13bf68843ef9629d2781bb67d43c646c6125f7
   dotenv (3.2.0) sha256=e375b83121ea7ca4ce20f214740076129ab8514cd81378161f11c03853fe619d
   dotenv-rails (3.2.0) sha256=657e25554ba622ffc95d8c4f1670286510f47f2edda9f68293c3f661b303beab
   drb (2.3.2) sha256=14c535ddc25c0a3eebace5b61d30697bd55762d6accf53fa95bca18109e318ef
