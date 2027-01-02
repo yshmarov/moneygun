@@ -31,6 +31,17 @@ class Mcp::CatalogTest < ActiveSupport::TestCase
                  "Document the endpoint in config/openapi.json. It then becomes a tool, unless Mcp::Catalog::EXCLUDED says why not."
   end
 
+  # The gem's schema check refuses these first; this is the check behind it.
+  test "a path argument that is not a whole record ID never becomes a path" do
+    tool = Mcp::Catalog::TOOLS.find { it.name == "list_projects" }
+    id = organizations(:one).to_param
+
+    assert_includes tool.request_path({ organization_id: id }), "/#{id}/"
+    ["#{id}\n../../identity", "#{id}\n", "#{id}/projects", "", nil].each do |value|
+      assert_raises(Mcp::Tool::InvalidArguments, value.inspect) { tool.request_path({ organization_id: value }) }
+    end
+  end
+
   test "every tool asks for the scope its endpoint declares, and a connection can hold that scope" do
     Mcp::Catalog::TOOLS.each do |tool|
       assert_equal [declared_scope(tool.path, tool.verb)], [tool.scope], tool.name

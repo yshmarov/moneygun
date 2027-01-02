@@ -453,7 +453,8 @@ class Mcp::ServerControllerTest < ActionDispatch::IntegrationTest
     call_tool "list_projects", { organization_id: "#{@organization.to_param}\n../../identity" }
 
     assert result["isError"]
-    assert_equal "A path argument is not a record ID.", result.dig("content", 0, "text")
+    assert_nil result["structuredContent"]
+    assert_match(/organization_id.*does not match pattern/, result.dig("content", 0, "text"))
     call_tool "list_projects", { organization_id: @organization.to_param, format: "html" }
 
     assert result["isError"]

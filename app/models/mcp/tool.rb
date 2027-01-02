@@ -16,8 +16,8 @@ class Mcp::Tool
   # Headers an assistant may set, by argument name. A tool result has no 304, so If-None-Match is not one.
   HEADERS = { "Idempotency-Key" => "idempotency_key" }.freeze
   # Path arguments are record IDs; anything else could name another endpoint. The
-  # schema pattern guides the client, and its ^ and $ match per line in Ruby, so
-  # request_path checks the whole value again.
+  # gem checks the schema pattern first, and request_path checks the whole value
+  # again, so a path never depends on how the gem reads ^ and $.
   ID = /\A[A-Za-z0-9]{1,64}\z/
   ID_PATTERN = "^[A-Za-z0-9]{1,64}$"
 
