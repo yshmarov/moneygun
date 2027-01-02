@@ -1,12 +1,17 @@
 # frozen_string_literal: true
 
 class Avo::Resources::PayCustomer < Avo::BaseResource
+  self.authorization_policy = Admin::ReadOnlyPolicy
   self.title = :processor_id
   self.includes = [:owner]
   self.model_class = ::Pay::Customer
 
   self.search = {
-    query: -> { query.ransack(id_eq: q, processor_id_i_cont: q, m: "or").result(distinct: false) },
+    # Plain Arel, not ransack: Pay's models name no searchable attributes, so ransack raises.
+    query: lambda {
+      processor_id = ::Pay::Customer.arel_table[:processor_id]
+      query.where(id: q).or(query.where(processor_id.matches("%#{ActiveRecord::Base.sanitize_sql_like(q)}%")))
+    },
     item: lambda {
       {
         title: record.processor_id

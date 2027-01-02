@@ -51,6 +51,7 @@ class Doctor
       check_website
       check_branding
       check_git_remote
+      check_admin_panel
       check_optional_services
       @found.sort_by.with_index { |finding, index| [SEVERITIES.index(finding.severity), index] }
     end
@@ -245,6 +246,28 @@ class Doctor
     add "git.origin", "recommended", "origin is the template's repository",
         detail: "Your own repository should be origin, and the template a second remote to take updates from.",
         fix: "Run `git remote rename origin #{TEMPLATE_NAME.downcase}`, then `git remote add origin <your repository>`.", docs: "docs/getting-started.md"
+  end
+
+  # Installed without a key, the paid add-ons answer every admin page with a licence error.
+  # Only one of the two keys set means the deployed image gets the free edition.
+  def check_admin_panel
+    values = %w[BUNDLE_PACKAGER__DEV AVO_LICENSE_KEY].index_with { deployment_secret(it).present? }
+    if [*bundler_groups].include?("avo_pro") && !values["AVO_LICENSE_KEY"]
+      add "admin.license_key", "required", "The admin panel has no licence key",
+          detail: "This machine installs the paid Avo add-ons. Without a key every admin page shows a licence error.",
+          fix: "Add AVO_LICENSE_KEY to .env, or run `bundle config unset with` to use the free edition.",
+          files: [".env"], docs: "docs/admin-panel.md"
+    elsif values.values.one?
+      missing = values.key(false)
+      add "admin.#{missing.downcase}", "recommended", "The paid admin add-ons are half configured",
+          detail: "#{missing} is missing, so a deploy ships the free edition of the admin panel.",
+          fix: "Add #{missing} to .env, or remove #{values.key(true)}.", files: [".env"], docs: "docs/admin-panel.md"
+    end
+  end
+
+  def bundler_groups
+    configured = YAML.safe_load(read(".bundle/config").to_s) || {}
+    (ENV["BUNDLE_WITH"].presence || configured["BUNDLE_WITH"]).to_s.split(/[:\s]+/)
   end
 
   def check_optional_services

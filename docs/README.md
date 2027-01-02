@@ -19,6 +19,7 @@
 
 - **[Development](development.md)** - Adding resources, testing, coding conventions
 - **[Mini-app pattern](mini-app-pattern.md)** - How a product feature is built as a removable module, and how to remove the example
+- **[Admin panel](admin-panel.md)** - Avo with or without a paid licence, the internal tools, and the admin MCP server
 - **[Stripe Integration](stripe-integration.md)** - Payments, subscriptions, and paywalls
 
 ### 4. Ship It

@@ -3,6 +3,7 @@
 # Read-only configuration. The signing secret is a secret, and a webhook URL's path
 # often carries the receiver's own key, so only its host is shown.
 class Avo::Resources::WebhookEndpoint < Avo::BaseResource
+  self.authorization_policy = Admin::ReadOnlyPolicy
   self.title = :name
   self.includes = [:owner]
   self.default_sort_column = :created_at
@@ -24,10 +25,10 @@ class Avo::Resources::WebhookEndpoint < Avo::BaseResource
       field :events, as: :text, disabled: true do
         Array(record.events).join(", ")
       end
-      field :failure_started_at, as: :date_time, name: "Failing since", disabled: true, sortable: true, format: "DDDD, T"
+      field :failure_started_at, as: :date_time, name: "Failing since", disabled: true, sortable: true
 
       sidebar do
-        field :created_at, as: :date_time, disabled: true, sortable: true, format: "DDDD, T"
+        field :created_at, as: :date_time, disabled: true, sortable: true
       end
     end
   end

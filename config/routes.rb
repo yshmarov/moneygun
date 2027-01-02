@@ -8,6 +8,8 @@ Rails.application.routes.draw do
   draw :scim
   draw :oauth
   draw :mcp
+  # After our own discovery routes: Avo claims the same /.well-known paths, and ours must win.
+  mount_avo_mcp_server at: Rails.application.config.x.avo_mcp_path if Rails.application.config.x.avo_pro
 
   direct :rails_storage_redirect_without_filename do |model, options|
     expires_in = options.delete(:expires_in) { ActiveStorage.urls_expire_in }

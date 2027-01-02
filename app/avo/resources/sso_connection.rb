@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Avo::Resources::SsoConnection < Avo::BaseResource
+  self.authorization_policy = Admin::ReadOnlyPolicy
   self.includes = %i[organization sso_domains]
   self.title = -> { record.organization.name }
 
@@ -16,11 +17,11 @@ class Avo::Resources::SsoConnection < Avo::BaseResource
       field :default_membership_role, as: :text, disabled: true
       field :idp_entity_id, as: :text, disabled: true
       field :idp_sso_url, as: :text, disabled: true
-      field :last_login_at, as: :date_time, disabled: true, format: "DDDD, T"
+      field :last_login_at, as: :date_time, disabled: true
 
       sidebar do
-        field :created_at, as: :date_time, disabled: true, format: "DDDD, T"
-        field :updated_at, as: :date_time, disabled: true, format: "DDDD, T"
+        field :created_at, as: :date_time, disabled: true
+        field :updated_at, as: :date_time, disabled: true
       end
     end
   end

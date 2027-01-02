@@ -15,7 +15,7 @@ module SubscriptionHelper
   }.freeze
 
   def currency_symbol(currency)
-    CURRENCY_SYMBOLS[currency.downcase]
+    CURRENCY_SYMBOLS[currency.to_s.downcase]
   end
 
   # A subscription can sit on a price that is no longer offered, so look the

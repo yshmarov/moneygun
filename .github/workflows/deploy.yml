@@ -106,6 +106,10 @@ jobs:
           AWS_ENDPOINT_URL_S3: ${{ vars.AWS_ENDPOINT_URL_S3 }}
           BUCKET_NAME: ${{ vars.BUCKET_NAME }}
           UPTIME_MONITOR_TOKEN: ${{ secrets.UPTIME_MONITOR_TOKEN }}
+          # Optional: the paid Avo add-ons (docs/admin-panel.md).
+          BUNDLE_PACKAGER__DEV: ${{ secrets.BUNDLE_PACKAGER__DEV }}
+          AVO_LICENSE_KEY: ${{ secrets.AVO_LICENSE_KEY }}
+          AVO_MCP_PATH: ${{ secrets.AVO_MCP_PATH }}
         run: |
           for name in KAMAL_HOST SSH_PRIVATE_KEY SSH_KNOWN_HOSTS KAMAL_REGISTRY_PASSWORD RAILS_MASTER_KEY \
             POSTGRES_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY BACKUP_ENCRYPTION_KEY APP_HOST \

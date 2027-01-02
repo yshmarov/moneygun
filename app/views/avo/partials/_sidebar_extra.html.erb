@@ -1,0 +1,9 @@
+<%# The paid avo-menu lists these in its own section: config/initializers/avo.rb %>
+<% unless Rails.application.config.x.avo_pro %>
+  <div class="sidebar-section">
+    <%= render Avo::Sidebar::HeadingComponent.new title: "Tools", icon: "tabler/outline/server-cog" %>
+    <% Admin::Tools::LINKS.each do |label, path| %>
+      <%= render Avo::Sidebar::LinkComponent.new label:, path: %>
+    <% end %>
+  </div>
+<% end %>

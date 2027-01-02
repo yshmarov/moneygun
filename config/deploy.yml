@@ -86,6 +86,8 @@ env:
     - AWS_ACCESS_KEY_ID
     - AWS_SECRET_ACCESS_KEY
     - UPTIME_MONITOR_TOKEN
+    - AVO_LICENSE_KEY
+    - AVO_MCP_PATH
   clear:
     HOST: <%= ENV.fetch("APP_HOST", "app.example.com") %>
     APP_REVISION: <%= `git rev-parse HEAD`.strip %>
@@ -132,6 +134,12 @@ builder:
   cache:
     type: registry
     options: mode=max
+  # The paid Avo add-ons go in only with both the gem token and the licence key: without
+  # the key they lock admins out of the panel (docs/admin-panel.md).
+  args:
+    BUNDLE_WITH: "<%= "avo_pro" if %w[BUNDLE_PACKAGER__DEV AVO_LICENSE_KEY].all? { |key| `.kamal/dotenv #{key}`.strip != "" } %>"
+  secrets:
+    - BUNDLE_PACKAGER__DEV
 
 # Use accessory services (secrets come from .kamal/secrets).
 accessories:

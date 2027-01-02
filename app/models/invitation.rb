@@ -138,7 +138,11 @@ class Invitation < ApplicationRecord
   def log_actor_kind(actor)
     return Current.actor_kind if Current.access_token
 
-    actor.is_a?(Membership) ? "member" : "system"
+    case actor
+    when Membership then "member"
+    when User then "admin" # a platform admin, from the admin panel
+    else "system"
+    end
   end
 
   def log_event(action, actor: nil, actor_user: nil)
@@ -153,7 +157,7 @@ class Invitation < ApplicationRecord
         email: email,
         role: role,
         invited_by_user_id: invited_by_id,
-        actor_user_id: actor_user&.id || actor&.user_id,
+        actor_user_id: actor_user&.id || (actor.is_a?(User) ? actor.id : actor&.user_id),
         expires_at: expires_at&.iso8601
       }.compact
     )

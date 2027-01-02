@@ -37,6 +37,13 @@ permissions:
   pull-requests: read
   actions: read
 
+# Optional: with both secrets the suite runs with the paid Avo add-ons (docs/admin-panel.md).
+# Pull requests from forks and Dependabot get no secrets, so they test the free edition.
+env:
+  BUNDLE_PACKAGER__DEV: ${{ secrets.BUNDLE_PACKAGER__DEV }}
+  AVO_LICENSE_KEY: ${{ secrets.AVO_LICENSE_KEY }}
+  BUNDLE_WITH: ${{ secrets.BUNDLE_PACKAGER__DEV != '' && secrets.AVO_LICENSE_KEY != '' && 'avo_pro' || '' }}
+
 jobs:
   test:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
@@ -132,6 +139,15 @@ jobs:
         # No COVERAGE here: nothing uploads the report, and SimpleCov slows the
         # suite. bin/ci still prints the number locally.
         run: bin/rails test
+
+      # The suite above ran with the add-ons, so check that the panel still works without them.
+      - name: Test the admin panel without the paid add-ons
+        if: steps.gate.outputs.tested != 'true' && env.BUNDLE_WITH != ''
+        env:
+          RAILS_ENV: test
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          BUNDLE_WITH: ''
+        run: bin/rails test test/controllers/avo test/controllers/avo_auth_test.rb test/controllers/admin test/policies/admin
 
       - name: Run system tests
         if: steps.gate.outputs.tested != 'true'

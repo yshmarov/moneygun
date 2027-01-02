@@ -92,7 +92,7 @@ Split into `config/routes/`:
 - `users.rb` - User account routes
 - `organizations.rb` - Org-scoped resources
 - `project_management.rb` - The example mini-app, drawn inside an organization
-- `admin.rb` - Avo admin panel routes
+- `admin.rb` - Avo admin panel routes (`docs/admin-panel.md`: must work with and without the paid add-ons)
 - `sso.rb` - SAML routes
 - `scim.rb` - SCIM API routes
 

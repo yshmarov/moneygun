@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Avo::Resources::Organization < Avo::BaseResource
+  self.authorization_policy = Admin::OrganizationPolicy
   self.title = lambda {
     [record.id, record.name].join("/")
   }
@@ -26,15 +27,15 @@ class Avo::Resources::Organization < Avo::BaseResource
       field :owner, as: :belongs_to
 
       sidebar do
-        field :created_at, as: :date_time, disabled: true, format: "DDDD, T"
-        field :updated_at, as: :date_time, disabled: true, format: "DDDD, T"
+        field :created_at, as: :date_time, disabled: true
+        field :updated_at, as: :date_time, disabled: true
       end
     end
 
     tabs title: "Billing" do
-      field :subscriptions, as: :has_many
+      field :pay_subscriptions, as: :has_many, name: "Subscriptions", use_resource: Avo::Resources::PaySubscription
       field :pay_customers, as: :has_many
-      field :charges, as: :has_many
+      field :pay_charges, as: :has_many, name: "Charges", use_resource: Avo::Resources::PayCharge
     end
 
     tabs do

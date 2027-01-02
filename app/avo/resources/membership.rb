@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Avo::Resources::Membership < Avo::BaseResource
+  self.authorization_policy = Admin::ResourcePolicy
   self.title = lambda {
     [record.id, record.user.email, record.organization.name].join(" / ")
   }
@@ -15,8 +16,8 @@ class Avo::Resources::Membership < Avo::BaseResource
       field :user, as: :belongs_to, disabled: true
 
       sidebar do
-        field :created_at, as: :date_time, disabled: true, format: "DDDD, T"
-        field :updated_at, as: :date_time, disabled: true, format: "DDDD, T"
+        field :created_at, as: :date_time, disabled: true
+        field :updated_at, as: :date_time, disabled: true
       end
     end
   end

@@ -22,11 +22,16 @@ RUN apt-get update -qq && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
+# "avo_pro" adds the paid Avo add-ons (docs/admin-panel.md). An argument, because a changed
+# secret alone does not rebuild a cached layer.
+ARG BUNDLE_WITH=""
+
 # Set production environment variables and enable jemalloc for reduced memory usage and latency.
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="development:test" \
+    BUNDLE_WITH="${BUNDLE_WITH}" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
 # Throw-away build stage to reduce size of final image
@@ -39,7 +44,12 @@ RUN apt-get update -qq && \
 
 # Install application gems
 COPY Gemfile Gemfile.lock .ruby-version ./
-RUN bundle install && \
+# The token is needed only for the paid Avo add-ons, and never stored in the image.
+RUN --mount=type=secret,id=BUNDLE_PACKAGER__DEV \
+    if [ -s /run/secrets/BUNDLE_PACKAGER__DEV ]; then \
+      BUNDLE_PACKAGER__DEV="$(cat /run/secrets/BUNDLE_PACKAGER__DEV)" && export BUNDLE_PACKAGER__DEV; \
+    fi && \
+    bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
     bundle exec bootsnap precompile --gemfile
 

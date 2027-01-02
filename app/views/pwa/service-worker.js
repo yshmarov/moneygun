@@ -1,10 +1,12 @@
 // Network-first with cache fallback for document requests.
 // Non-GET requests and non-document fetches are left to the browser default.
+// Pass the request on as it is: with any option, fetch() sends this file as the Referer,
+// and every "back to where you were" redirect leads here.
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return
   if (event.request.destination !== 'document') return
 
-  event.respondWith(fetch(event.request, { cache: 'no-cache' }).catch(() => caches.match(event.request)))
+  event.respondWith(fetch(event.request).catch(() => caches.match(event.request)))
 })
 
 self.addEventListener('push', async event => {

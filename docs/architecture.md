@@ -141,7 +141,7 @@ See [Authentication](authentication.md), [Security](security.md), and [Enterpris
 
 ## Admin Panel
 
-Avo admin panel at `/avo`. Resources defined in `app/avo/resources/`.
+Avo at `/admin/avo`, for platform admins only. It runs without a licence; a paid one adds policies, a grouped sidebar and an MCP server. See [Admin panel](admin-panel.md).
 
 ## Frontend Stack
 

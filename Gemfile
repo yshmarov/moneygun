@@ -122,6 +122,16 @@ gem "simple_form", "~> 5.4"
 # admin
 gem "allgood", "~> 0.3.0"
 gem "avo", "~> 4.5"
+# Paid Avo add-ons, off by default: the app installs, boots and deploys without them.
+# docs/admin-panel.md says how to turn them on.
+group :avo_pro, optional: true do
+  source "https://packager.dev/avo-hq/" do
+    gem "avo-advanced_search", "~> 4.5"
+    gem "avo-authorization", "~> 4.5"
+    gem "avo-mcp_server", "~> 4.5"
+    gem "avo-menu", "~> 4.5"
+  end
+end
 gem "pghero"
 gem "solid_errors", "~> 0.12.0" # errors in our own database: config/initializers/solid_errors.rb
 # feature flags

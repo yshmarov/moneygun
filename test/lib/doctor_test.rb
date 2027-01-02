@@ -31,7 +31,7 @@ class DoctorTest < ActiveSupport::TestCase
     write "db/seeds/agreements.rb", "documents: [{ url: \"https://acme.eu/terms\" }]\n"
 
     @environment = ENV.to_h
-    [*SECRETS, "RAILS_MASTER_KEY"].each { ENV.delete(it) }
+    [*SECRETS, "RAILS_MASTER_KEY", "BUNDLE_WITH", "BUNDLE_PACKAGER__DEV", "AVO_LICENSE_KEY"].each { ENV.delete(it) }
     ENV.update("KAMAL_IMAGE" => "acme/acme", "KAMAL_HOST" => "198.51.100.7")
   end
 
@@ -44,6 +44,23 @@ class DoctorTest < ActiveSupport::TestCase
     assert_empty ids
     assert_predicate doctor, :ok?
     assert_equal "Everything is configured.", doctor.to_s
+  end
+
+  test "paid admin add-ons without a licence key are found, since they lock admins out" do
+    write ".bundle/config", "---\nBUNDLE_WITH: \"avo_pro\"\n"
+
+    assert_equal %w[admin.license_key], ids
+    assert_not_predicate doctor, :ok?
+  end
+
+  test "one Avo key without the other is found" do
+    ENV["BUNDLE_PACKAGER__DEV"] = "hidden-token"
+
+    assert_equal %w[admin.avo_license_key], ids
+    assert_no_match "hidden-token", doctor.to_s
+    ENV["AVO_LICENSE_KEY"] = "hidden-key"
+
+    assert_empty Doctor.new(root: @root).findings
   end
 
   test "each placeholder the template ships with is found" do

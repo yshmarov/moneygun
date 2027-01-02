@@ -9,6 +9,7 @@ tmp/
 log/
 
 # Generated files
+.agents/skills/avo/
 db/schema.rb
 db/migrate/*.rb
 *.sarif

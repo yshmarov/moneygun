@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Avo::Resources::User < Avo::BaseResource
+  self.authorization_policy = Admin::ResourcePolicy
   self.title = :email
   self.includes = %i[organizations memberships]
   self.search = {
@@ -11,6 +12,10 @@ class Avo::Resources::User < Avo::BaseResource
       }
     }
   }
+
+  def filters
+    filter Avo::Filters::UserFlags
+  end
 
   def actions
     action Avo::Actions::CompleteUserOnboarding
@@ -25,13 +30,14 @@ class Avo::Resources::User < Avo::BaseResource
       field :campaign_attribution, as: :text, only_on: :show, name: ::User.human_attribute_name(:campaign_attribution) do
         record.campaign_attribution.map { |key, value| "#{key.delete_prefix('utm_')}: #{value}" }.join(" · ")
       end
-      field :admin, as: :boolean, sortable: true
-      field :email_verified_at, as: :date_time, disabled: true, format: "DDDD, T"
-      field :onboarding_completed_at, as: :date_time, disabled: true, format: "DDDD, T"
-      field :banned_at, as: :date_time, disabled: true, sortable: true, format: "DDDD, T"
+      # Text an agent reads (a signup name, a note) could talk it into granting admin.
+      field :admin, as: :boolean, sortable: true, disabled: -> { Avo::Current.interface == :mcp }
+      field :email_verified_at, as: :date_time, disabled: true
+      field :onboarding_completed_at, as: :date_time, disabled: true
+      field :banned_at, as: :date_time, disabled: true, sortable: true
       sidebar do
-        field :created_at, as: :date_time, disabled: true, format: "DDDD, T"
-        field :updated_at, as: :date_time, disabled: true, format: "DDDD, T"
+        field :created_at, as: :date_time, disabled: true
+        field :updated_at, as: :date_time, disabled: true
       end
     end
 
