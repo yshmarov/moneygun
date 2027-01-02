@@ -82,6 +82,14 @@ class ConventionsTest < ActiveSupport::TestCase
     assert_empty integer_backed
   end
 
+  test "the database, its backups and CI run the same Postgres" do
+    images = %w[config/deploy.yml .docker/postgres-backup/Dockerfile .github/workflows/ci.yml bin/backup-restore-test].index_with do |file|
+      Rails.root.join(file).read[/\bpostgres:(\d+\.\d+)/, 1]
+    end
+
+    assert_equal 1, images.values.uniq.size, "A dump made by a newer pg_dump need not restore: #{images}"
+  end
+
   test "tests never sleep" do
     hits = Rails.root.glob("test/**/*.rb").flat_map do |file|
       file.readlines.each_with_index.filter_map do |line, index|
