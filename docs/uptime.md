@@ -1,6 +1,6 @@
 # Uptime monitor and status page
 
-An opt-in Cloudflare Worker in `scripts/uptime/` that watches your application from outside your own host, so it keeps reporting when that host is down. It also serves a public status page.
+An opt-in Cloudflare Worker in `scripts/uptime/` that watches your application from outside your own host, so it keeps reporting when that host is down. It also serves a public status page, and an Atom feed of outages and planned maintenance at `/feed.atom` for people who want to follow it.
 
 Every minute it:
 

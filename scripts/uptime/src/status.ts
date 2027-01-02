@@ -27,12 +27,14 @@ interface Day {
 }
 
 interface Outage {
+  id: number
   surface: string
   startedAt: string
   endedAt: string | null
 }
 
 interface Maintenance {
+  id: number
   announcedAt: string
   startsAt: string
   endsAt: string
@@ -69,24 +71,24 @@ export async function loadStatus(db: Database, now: number, settings: Settings):
     db.prepare('SELECT max(minute) AS minute FROM availability WHERE minute >= ?').bind(since).first<{ minute: string | null }>(),
     db
       .prepare(
-        `SELECT target, started_at, ended_at FROM incidents WHERE target <> '${HEALTH}' AND (ended_at IS NULL OR ended_at >= ?) ORDER BY started_at DESC`
+        `SELECT id, target, started_at, ended_at FROM incidents WHERE target <> '${HEALTH}' AND (ended_at IS NULL OR ended_at >= ?) ORDER BY started_at DESC`
       )
       .bind(days[0])
-      .all<{ target: string; started_at: string; ended_at: string | null }>(),
+      .all<{ id: number; target: string; started_at: string; ended_at: string | null }>(),
     db
       .prepare('SELECT slot, surface, checks, total_ms FROM response_times WHERE slot >= ?')
       .bind(slots[0])
       .all<{ slot: string; surface: string; checks: number; total_ms: number }>(),
     db
-      .prepare('SELECT announced_at, starts_at, ends_at, summary FROM maintenance WHERE ends_at >= ? ORDER BY starts_at')
+      .prepare('SELECT id, announced_at, starts_at, ends_at, summary FROM maintenance WHERE ends_at >= ? ORDER BY starts_at')
       .bind(days[0])
-      .all<{ announced_at: string; starts_at: string; ends_at: string; summary: string }>()
+      .all<{ id: number; announced_at: string; starts_at: string; ends_at: string; summary: string }>()
   ])
 
   const known = new Set(settings.surfaces.map(surface => surface.key))
   const outages = incidents.results
     .filter(row => known.has(row.target))
-    .map(row => ({ surface: row.target, startedAt: row.started_at, endedAt: row.ended_at }))
+    .map(row => ({ id: row.id, surface: row.target, startedAt: row.started_at, endedAt: row.ended_at }))
 
   return {
     appName: settings.appName,
@@ -97,6 +99,7 @@ export async function loadStatus(db: Database, now: number, settings: Settings):
     lastCheck: latest?.minute ?? null,
     outages,
     maintenance: maintenance.results.map(row => ({
+      id: row.id,
       announcedAt: row.announced_at,
       startsAt: row.starts_at,
       endsAt: row.ends_at,
@@ -150,12 +153,14 @@ export function renderStatus(status: Status): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(status.appName)} status</title>
 <meta name="description" content="${escape(`Current availability and ${DAYS}-day uptime of ${status.appName}.`)}">
+<link rel="alternate" type="application/atom+xml" title="${escape(status.appName)} status" href="${FEED_PATH}">
 <style>${STYLE}</style>
 </head>
 <body>
 <header class="top">
 <div>
 <a class="brand" href="${escape(status.appUrl)}/">${escape(status.appName)}</a>
+<a class="feed" href="${FEED_PATH}">Atom feed</a>
 </div>
 </header>
 <main>
@@ -205,6 +210,64 @@ ${
 </html>`
 }
 
+export const FEED_PATH = '/feed.atom'
+
+// Atom, not RSS: an outage entry changes when it ends, and Atom's updated lets
+// a reader show it again. Ids come from the rows, so an entry keeps its id.
+export function renderFeed(status: Status, origin: string): string {
+  const host = new URL(origin).host
+  const name = escape(status.appName)
+  const entries = [
+    ...status.outages.map(outage => {
+      const label = status.surfaces.find(surface => surface.key === outage.surface)?.label ?? outage.surface
+      return {
+        id: `tag:${host},2026:outage/${outage.id}`,
+        title: outage.endedAt ? `${label}: outage resolved` : `${label}: unavailable`,
+        published: outage.startedAt,
+        updated: outage.endedAt ?? outage.startedAt,
+        summary: outage.endedAt
+          ? `Unavailable ${formatRange(outage.startedAt, outage.endedAt, ' UTC')}.`
+          : `Unavailable since ${formatMinute(outage.startedAt)} UTC.`
+      }
+    }),
+    ...status.maintenance.map(item => ({
+      id: `tag:${host},2026:maintenance/${item.id}`,
+      title: `Planned maintenance: ${item.summary}`,
+      published: item.announcedAt,
+      updated: item.announcedAt,
+      summary: `${formatRange(item.startsAt, item.endsAt, ' UTC')}. The services may be unavailable for part of this time.`
+    }))
+  ].sort((a, b) => b.updated.localeCompare(a.updated))
+
+  return `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<id>tag:${host},2026:status</id>
+<title>${name} status</title>
+<subtitle>Outages and planned maintenance of ${name}.</subtitle>
+<link rel="self" type="application/atom+xml" href="${origin}${FEED_PATH}"/>
+<link rel="alternate" type="text/html" href="${origin}/"/>
+<author><name>${name}</name></author>
+<updated>${atomTime(entries[0]?.updated ?? status.now)}</updated>
+${entries
+  .map(
+    entry => `<entry>
+<id>${entry.id}</id>
+<title>${escape(entry.title)}</title>
+<link rel="alternate" type="text/html" href="${origin}/"/>
+<published>${atomTime(entry.published)}</published>
+<updated>${atomTime(entry.updated)}</updated>
+<summary>${escape(entry.summary)}</summary>
+</entry>`
+  )
+  .join('\n')}
+</feed>
+`
+}
+
+function atomTime(minute: string) {
+  return `${minute}:00Z`
+}
+
 function renderSurface(surface: Status['surfaces'][number], stale: boolean, maintenance: boolean, scale: number, brief: number) {
   const state = surface.down
     ? { tone: 'down', text: `Unavailable since ${formatMinute(surface.down.startedAt)}` }
@@ -228,14 +291,16 @@ function renderSurface(surface: Status['surfaces'][number], stale: boolean, main
 <span class="state ${state.tone}">${escape(state.text)}</span>
 </div>
 ${surface.about ? `<p class="about">${escape(surface.about)}</p>` : ''}
-<div class="bars" role="img" aria-label="${barsLabel}">${surface.days.map(day => renderDay(day, brief)).join('')}</div>
+<p class="sr-only">${barsLabel}</p>
+<div class="bars" aria-hidden="true">${surface.days.map(day => renderDay(day, brief)).join('')}</div>
 <div class="scale"><span aria-hidden="true"><span class="wide">${DAYS}</span><span class="narrow">${NARROW_DAYS}</span> days ago</span><span>${escape(summary)}</span><span aria-hidden="true">Today</span></div>
 ${renderResponseTimes(surface, scale)}
 </section>`
 }
 
 // Drawn here, not by a script: the page's policy allows none, and it has to load
-// when little else does. Each slot's hover target is the full height of the chart.
+// when little else does. Each slot's target is the full height of the chart, and
+// tabindex lets a click or a tap hold its reading, which a title never showed.
 function renderResponseTimes({ label, slots }: Status['surfaces'][number], scale: number) {
   const checks = slots.reduce((sum, slot) => sum + slot.checks, 0)
   if (!checks) return ''
@@ -252,14 +317,14 @@ function renderResponseTimes({ label, slots }: Status['surfaces'][number], scale
   const points = (run: number[]) => run.map(index => `${x(index)},${y(slots[index])}`).join('L')
 
   return `<div class="response">
-<h3>Response time, past 24 hours</h3><span>${average} ms on average</span>
+<h3>Response time, past 24 hours</h3><span class="average">${average} ms on average</span>
 <div class="chart">
 <svg viewBox="0 0 ${SLOTS} 100" preserveAspectRatio="none" role="img" aria-label="${escape(`${label}: ${average} ms on average over the past 24 hours.`)}">
 <path class="grid" d="M0,0H${SLOTS}M0,50H${SLOTS}M0,100H${SLOTS}"/>
 ${runs.map(run => `<path class="area" d="M${x(run[0])},100L${points(run)}L${x(run[run.length - 1])},100Z"/><path class="line" d="M${points(run)}${run.length === 1 ? 'h0' : ''}"/>`).join('')}
-${slots.map((slot, index) => (slot.checks ? `<rect x="${index}" width="1" height="100"><title>${slot.slot.slice(11)} UTC: ${Math.round(slot.totalMs / slot.checks)} ms</title></rect>` : '')).join('')}
 </svg>
-<span class="top-tick" aria-hidden="true">${formatMs(scale)}</span><span class="mid-tick" aria-hidden="true">${formatMs(scale / 2)}</span>
+<div class="hits" aria-hidden="true">${slots.map((slot, index) => (slot.checks ? `<span tabindex="-1"><i style="--x:${(x(index) / SLOTS).toFixed(4)};--y:${y(slot)}%"></i><span class="readout">${slot.slot.slice(11)} UTC: <strong>${Math.round(slot.totalMs / slot.checks)} ms</strong></span></span>` : '<span></span>')).join('')}</div>
+<span class="tick top-tick" aria-hidden="true">${formatMs(scale)}</span><span class="tick mid-tick" aria-hidden="true">${formatMs(scale / 2)}</span>
 </div>
 <div class="scale" aria-hidden="true"><span>24 hours ago</span><span>Now</span></div>
 </div>`
@@ -294,8 +359,8 @@ function renderDay(day: Day, brief: number) {
   const downMinutes = day.measured - day.up
   const tone = day.measured === 0 ? 'none' : downMinutes === 0 ? 'up' : downMinutes <= brief ? 'brief' : 'down'
   const detail =
-    tone === 'none' ? 'no data' : tone === 'up' ? 'no downtime' : `${downMinutes} min down, ${formatPercent(day.up, day.measured)} uptime`
-  return `<span class="${tone}" title="${escape(`${formatDay(day.day)}: ${detail}`)}"></span>`
+    tone === 'none' ? 'No data' : tone === 'up' ? 'No downtime' : `${downMinutes} min down, ${formatPercent(day.up, day.measured)} uptime`
+  return `<span class="${tone}" tabindex="-1"><span class="tip"><strong>${escape(formatDay(day.day))}</strong>${escape(detail)}</span></span>`
 }
 
 function renderOutage(outage: Outage, status: Status) {
@@ -360,6 +425,7 @@ a{color:var(--link)}
 .top{border-bottom:1px solid var(--line)}
 .top>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1.5rem;padding-block:.75rem}
 .brand{display:flex;align-items:center;min-height:2rem;font-weight:600;color:var(--fg);text-decoration:none}
+.feed{font-size:.875rem}
 h1{font-size:1.625rem;line-height:1.25;margin:0;text-wrap:balance}
 h2{font-size:1rem;margin:0}
 h3{font-size:.8125rem;font-weight:600;margin:0}
@@ -377,10 +443,15 @@ h3{font-size:.8125rem;font-weight:600;margin:0}
 .surface-head{display:flex;justify-content:space-between;align-items:baseline;gap:0 1rem;flex-wrap:wrap}
 .about{margin:.25rem 0 .875rem;font-size:.875rem;color:var(--muted)}
 .state{font-size:.875rem;font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .bars{display:flex;gap:2px;height:2.25rem}
-.bars span{flex:1;border-radius:2px;background:var(--none)}
-.bars span:hover{opacity:.7}
-.bars .up,.legend .up{background:var(--up)}.bars .brief,.legend .brief{background:var(--brief)}.bars .down,.legend .down{background:var(--down)}
+.bars>span{position:relative;flex:1;border-radius:2px;background:var(--none);outline:none;transition:opacity .1s}
+.bars:is(:hover,:has(:focus))>span:not(:hover,:focus){opacity:.45}
+.bars>.up,.legend .up{background:var(--up)}.bars>.brief,.legend .brief{background:var(--brief)}.bars>.down,.legend .down{background:var(--down)}
+.tip{position:absolute;z-index:1;bottom:calc(100% + .375rem);left:50%;transform:translateX(-50%);width:max-content;padding:.375rem .625rem;border-radius:.5rem;background:var(--fg);color:var(--bg);font-size:.75rem;line-height:1.35;white-space:nowrap;pointer-events:none;visibility:hidden}
+.tip strong{display:block}
+.bars>span:is(:hover,:focus)>.tip{visibility:visible}
+.bars>span:nth-child(-n+12)>.tip{left:0;transform:none}.bars>span:nth-last-child(-n+12)>.tip{left:auto;right:0;transform:none}
 .legend{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;list-style:none;margin:0;padding:0;font-size:.75rem;color:var(--muted)}
 .legend li{display:flex;align-items:center;gap:.375rem}
 .legend span{width:.625rem;height:.625rem;border-radius:2px;background:var(--none)}
@@ -388,20 +459,28 @@ h3{font-size:.8125rem;font-weight:600;margin:0}
 .scale>span{white-space:nowrap}.scale>span:nth-child(2):not(:last-child){font-weight:600;color:var(--fg);white-space:normal;text-align:center}
 .narrow{display:none}
 .response{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 1rem;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.8125rem}
-.response>span{color:var(--muted)}
-.chart{position:relative;width:100%;height:5rem;margin-top:1rem;padding-left:3rem}
+.average{color:var(--muted)}
+.response:has(.hits>:is(:hover,:focus))>.average{visibility:hidden}
+.chart{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:5rem;margin-top:1rem;padding-left:3rem}
+.chart svg,.hits{grid-area:1/1}
 .chart svg{display:block;width:100%;height:100%;overflow:visible}
 .chart path{fill:none;vector-effect:non-scaling-stroke}
 .chart .grid{stroke:var(--line)}
 .chart .line{stroke:var(--link);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .chart .area{fill:var(--link);opacity:.1}
-.chart rect{fill:transparent}.chart rect:hover{fill:var(--fg);opacity:.35}
-.chart span{position:absolute;left:0;font-size:.75rem;line-height:1;color:var(--muted);transform:translateY(-50%)}.top-tick{top:0}.mid-tick{top:50%}
+.hits{display:grid;grid-template-columns:repeat(${SLOTS},1fr)}
+.hits>span{outline:none}
+.hits i,.readout{position:absolute;visibility:hidden;pointer-events:none}
+.hits>:is(:hover,:focus)>*{visibility:visible}
+.hits i{top:0;bottom:0;left:calc(3rem + (100% - 3rem) * var(--x));width:1px;background:var(--muted)}
+.hits i::after{content:"";position:absolute;top:var(--y);left:50%;width:.5rem;height:.5rem;border-radius:50%;background:var(--link);box-shadow:0 0 0 2px var(--card);transform:translate(-50%,-50%)}
+.readout{right:0;bottom:calc(100% + 1rem);white-space:nowrap}
+.tick{position:absolute;left:0;font-size:.75rem;line-height:1;color:var(--muted);transform:translateY(-50%)}.top-tick{top:0}.mid-tick{top:50%}
 .response .scale{width:100%;padding-left:3rem}
 .history{margin-top:2rem}.history>p{margin:.5rem 0 0}.history ul{margin-top:.75rem}
 .history li{padding:.625rem 0;border-top:1px solid var(--line)}
 .muted{color:var(--muted)}
 footer{margin-top:2.5rem;font-size:.875rem;color:var(--muted)}
-@media (max-width:40rem){.bars span:nth-child(-n+${DAYS - NARROW_DAYS}){display:none}.bars{gap:3px}.wide{display:none}.narrow{display:inline}.headline{margin:1.75rem 0 1.5rem}.headline svg{width:2.75rem;height:2.75rem}h1{font-size:1.375rem}}
+@media (max-width:40rem){.bars>span:nth-child(-n+${DAYS - NARROW_DAYS}){display:none}.bars>span:nth-child(n+${DAYS - NARROW_DAYS + 1}):nth-child(-n+${DAYS - NARROW_DAYS + 8})>.tip{left:0;transform:none}.bars{gap:3px}.response h3{flex-basis:100%}.readout{left:0;right:auto}.wide{display:none}.narrow{display:inline}.headline{margin:1.75rem 0 1.5rem}.headline svg{width:2.75rem;height:2.75rem}h1{font-size:1.375rem}}
 @media (max-width:19rem){.scale>span{white-space:normal}}
 `

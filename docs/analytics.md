@@ -139,6 +139,15 @@ node scripts/analytics/report.mjs --database my-site-analytics --include-bots
 
 It prints visitors, visits, page views and average reading time, then top pages, referrers, campaigns, events and countries. It runs `wrangler d1 execute --remote`, so wrangler must be logged in (or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set). `--local` reads a local database instead (add `--config` and `--persist-to` if you created it with them, as in the local trial above), `--include-bots` uses the raw tables, and `ANALYTICS_D1_DATABASE` can replace `--database`.
 
+To see visits one by one, with the source, the pages read and for how long, and events:
+
+```bash
+node scripts/analytics/visits.mjs --database my-site-analytics --site example.com
+node scripts/analytics/visits.mjs --database my-site-analytics --site example.com --country DE /pricing/
+```
+
+**Name the site in every query of your own** (`WHERE site = '...' AND at >= '...'`). The indexes start with it, so D1 reads that period's rows and not the whole table. D1's daily limit on rows read covers all databases in the account, and past it the [uptime monitor](uptime.md) cannot record its checks either.
+
 For anything else, use SQL directly:
 
 ```bash
