@@ -39,7 +39,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     user = users(:one)
 
     assert_difference "MagicLink.count", 1 do
-      post session_path, params: { email_address: user.email }
+      post session_path, params: { browser_check: "1", email_address: user.email }
     end
 
     assert_redirected_to session_magic_link_path
@@ -47,9 +47,24 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_nil cookies[:session_token]
   end
 
+  test "a sign-in the page's script never touched sends nothing, keeps the address and spends no allowance" do
+    SessionsController.cache_store.expects(:increment).never
+
+    assert_no_difference "MagicLink.count" do
+      post session_path, params: { email_address: users(:one).email, utm_source: "linkedin" }
+    end
+
+    assert_redirected_to new_session_path(utm_source: "linkedin")
+    assert_equal I18n.t("shared.browser_check.retry"), flash[:alert]
+
+    follow_redirect!
+
+    assert_select "input[name=email_address][value=?]", users(:one).email
+  end
+
   test "valid new email creates an unverified user" do
     assert_difference ["User.count", "MagicLink.count"], 1 do
-      post session_path, params: { email_address: "new@example.com" }
+      post session_path, params: { browser_check: "1", email_address: "new@example.com" }
     end
 
     assert_not_predicate User.find_by!(email: "new@example.com"), :email_verified?
@@ -57,7 +72,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
   test "invalid email follows the same redirect without creating a record" do
     assert_no_difference ["User.count", "MagicLink.count"] do
-      post session_path, params: { email_address: "not-an-email" }
+      post session_path, params: { browser_check: "1", email_address: "not-an-email" }
     end
 
     assert_redirected_to session_magic_link_path
@@ -69,7 +84,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     SessionsController.cache_store.stubs(:increment).returns(1, 6)
 
     assert_no_difference "MagicLink.count" do
-      post session_path, params: { email_address: user.email }
+      post session_path, params: { browser_check: "1", email_address: user.email }
     end
 
     assert_redirected_to session_magic_link_path
@@ -82,7 +97,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     ActionController::Base.allow_forgery_protection = true
 
     assert_no_difference ["User.count", "MagicLink.count"] do
-      post session_path, params: { email_address: "stale-tab@example.com" }
+      post session_path, params: { browser_check: "1", email_address: "stale-tab@example.com" }
     end
 
     assert_redirected_to new_session_path

@@ -22,8 +22,12 @@ module AvatarHelper
     end
   end
 
+  # A relative expiry gives every render a different signature. Round down so
+  # browsers can reuse thumbnails without extending the storage URL lifetime.
   def avatar_src(thumbnail)
-    rails_storage_proxy_path(thumbnail)
+    now = Time.current
+    expires_at = now.change(min: now.min.div(5) * 5) + ActiveStorage.urls_expire_in
+    rails_storage_proxy_path(thumbnail, expires_in: nil, expires_at: expires_at)
   end
 
   private

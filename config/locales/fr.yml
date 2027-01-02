@@ -457,6 +457,9 @@ fr:
       edit: Modifier
       new: Nouveau
       show: Afficher
+    browser_check:
+      javascript_required: Activez JavaScript dans votre navigateur pour continuer.
+      retry: La page ne s'est pas entièrement chargée. Veuillez réessayer.
     errors:
       not_authorized: Vous n'êtes pas autorisé à effectuer cette action.
       not_subscribed: Vous devez vous abonner pour accéder à cette page.

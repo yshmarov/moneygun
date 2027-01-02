@@ -47,7 +47,7 @@ class Mcp::ConnectionFlowTest < ActionDispatch::IntegrationTest
     get oauth_authorization_path(request_params)
 
     assert_redirected_to new_session_path
-    post session_path, params: { email_address: "newcomer@acme.example" }
+    post session_path, params: { browser_check: "1", email_address: "newcomer@acme.example" }
     newcomer = User.find_by!(email: "newcomer@acme.example")
     post session_magic_link_path, params: { code: newcomer.magic_links.sole.code }
 
@@ -79,7 +79,7 @@ class Mcp::ConnectionFlowTest < ActionDispatch::IntegrationTest
     get oauth_authorization_path(request_params)
 
     assert_redirected_to new_session_path
-    post session_path, params: { email_address: @user.email }
+    post session_path, params: { browser_check: "1", email_address: @user.email }
     post session_magic_link_path, params: { code: @user.magic_links.last.code }
 
     assert_redirected_to new_session_two_factor_path

@@ -9,10 +9,10 @@ module OrganizationsHelper
     end
   end
 
-  def organization_avatar(organization, classes: "size-8", loading: nil)
+  def organization_avatar(organization, classes: "size-8", alt: organization.name, loading: nil)
     avatar_tag(
       src: (avatar_src(organization.logo_thumbnail) if organization.logo.attached?),
-      alt: organization.name,
+      alt: alt,
       initials: organization.name,
       classes: classes,
       variant: :organization,

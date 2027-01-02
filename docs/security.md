@@ -48,6 +48,12 @@ Avatar and logo variants are preprocessed after the attachment commit so the fir
 
 SVG UI icons are external, cacheable files rendered through `icon_tag` and CSS masks. Every SVG needs an XML namespace. Keep multicolor brand marks as `image_tag` assets instead of converting them to masks or inlining them.
 
+## Forms that email a stranger
+
+The sign-in form sends mail to whatever address is typed in, so a bot can use it to email people who never asked. `BrowserCheck` refuses a post that lacks a field which only the page's script adds; most bots post the HTML without running it. A person whose page did not finish loading gets the form back with their address filled in, and a `<noscript>` line says that JavaScript is required.
+
+Use it on every public form that sends mail to a typed-in address: include the concern, call `require_browser_check only: :create` before any `rate_limit` (a refused post must not spend an inbox's allowance), define `browser_check_failed`, and render `shared/browser_check` inside the form. Refusals are logged as `[Browser check]` with the user agent.
+
 ## Browser boundary
 
 Production responses enforce Content Security Policy and Permissions Policy. CSP uses per-request script nonces, denies object embedding, restricts framing, and reports violations to `/csp-reports`. The reporting endpoint records only a fixed set of safe browser fields, never the full submitted document. A sample of page loads (`config.x.csp.trusted_types_sample_rate`, 10% in production) also carries a report-only `require-trusted-types-for 'script'` policy; the endpoint logs only the sink name and script path and line of each violation, so you can list the places JavaScript writes HTML before deciding to enforce Trusted Types.
