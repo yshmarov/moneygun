@@ -18,7 +18,24 @@ case "${1:-}" in
   rails)
     [[ $# -ge 2 && -n "$2" ]] || usage
     shift
-    set -- bin/rails "$@"
+    if [[ $1 == runner || $1 == r ]]; then
+      shift
+      [[ $# -gt 0 ]] || usage
+      if [[ ! ${CONSOLE_REASON:-} =~ [^[:space:]] ]]; then
+        echo "Set CONSOLE_REASON to the purpose of this runner command." >&2
+        exit 2
+      fi
+      if [[ -n ${CODEX_THREAD_ID:-} ]]; then
+        operator=Codex
+      elif [[ -n ${CLAUDECODE:-} ]]; then
+        operator="Claude Code"
+      else
+        operator=${CONSOLE_USER:-$(id -un)}
+      fi
+      set -- bin/audited-runner "$operator" "$CONSOLE_REASON" "$@"
+    else
+      set -- bin/rails "$@"
+    fi
     # Kamal joins arguments with spaces before sending the command over SSH.
     printf -v command '%q ' "$@"
     set -- "${command% }"

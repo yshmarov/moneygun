@@ -12,6 +12,9 @@ ActiveRecordDoctor.configure do
     /^noticed_/,
     /^pay_/,
     /^pghero_/,
+    /^rails_pulse_/,
+    /^console1984_/,
+    /^audits1984_/,
     /^refer_/,
     /^solid_/
   ]
@@ -26,6 +29,9 @@ ActiveRecordDoctor.configure do
     /^Noticed::/,
     /^Pay::/,
     /^PgHero::/,
+    /^RailsPulse::/,
+    /^Console1984::/,
+    /^Audits1984::/,
     /^Refer::/,
     /^Solid/
   ]

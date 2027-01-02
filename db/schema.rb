@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_130300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -146,6 +146,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.index ["subject_type", "subject_id"], name: "index_audit_logs_on_subject_type_and_subject_id"
   end
 
+  create_table "audits1984_audits", force: :cascade do |t|
+    t.integer "status", default: 0, null: false
+    t.text "notes"
+    t.bigint "session_id", null: false
+    t.bigint "auditor_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["auditor_id"], name: "index_audits1984_audits_on_auditor_id"
+    t.index ["session_id"], name: "index_audits1984_audits_on_session_id"
+  end
+
   create_table "avo_mcp_server_access_grants", force: :cascade do |t|
     t.bigint "connection_id", null: false
     t.string "code_digest", null: false
@@ -222,6 +233,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.integer "duration_ms"
     t.datetime "created_at", null: false
     t.index ["connection_id", "id"], name: "index_avo_mcp_server_events_on_connection_id_and_id"
+  end
+
+  create_table "console1984_commands", force: :cascade do |t|
+    t.text "statements"
+    t.bigint "sensitive_access_id"
+    t.bigint "session_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["sensitive_access_id"], name: "index_console1984_commands_on_sensitive_access_id"
+    t.index ["session_id", "created_at", "sensitive_access_id"], name: "on_session_and_sensitive_chronologically"
+  end
+
+  create_table "console1984_sensitive_accesses", force: :cascade do |t|
+    t.text "justification"
+    t.bigint "session_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["session_id"], name: "index_console1984_sensitive_accesses_on_session_id"
+  end
+
+  create_table "console1984_sessions", force: :cascade do |t|
+    t.text "reason"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "runner", default: false, null: false
+    t.index ["created_at"], name: "index_console1984_sessions_on_created_at"
+    t.index ["user_id", "created_at"], name: "index_console1984_sessions_on_user_id_and_created_at"
+  end
+
+  create_table "console1984_users", force: :cascade do |t|
+    t.string "username", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["username"], name: "index_console1984_users_on_username"
   end
 
   create_table "data_exports", force: :cascade do |t|
@@ -732,6 +778,239 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.index ["organization_id"], name: "index_projects_on_organization_id"
   end
 
+  create_table "rails_pulse_deployments", force: :cascade do |t|
+    t.string "revision", null: false, comment: "Git SHA, tag, or version string"
+    t.datetime "started_at", null: false, comment: "When the deployment started"
+    t.datetime "finished_at", comment: "When the deployment finished (nil if still in progress or unknown)"
+    t.text "metadata", comment: "JSON object of arbitrary deployment metadata"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["revision"], name: "index_rails_pulse_deployments_on_revision"
+    t.index ["started_at"], name: "index_rails_pulse_deployments_on_started_at"
+  end
+
+  create_table "rails_pulse_events", force: :cascade do |t|
+    t.string "kind", null: false, comment: "What noticed it, e.g. writer_heartbeat"
+    t.string "subject", comment: "Who it is about: host:pid, rule name, job name, exception class"
+    t.string "outcome", null: false, comment: "sampled, triggered, clean, insufficient_data, ran"
+    t.decimal "value", precision: 15, scale: 6, comment: "The number behind it: requests dropped since the last sample, or the triggered metric value"
+    t.datetime "occurred_at", null: false
+    t.text "message"
+    t.text "metadata", comment: "JSON with the kind-specific detail"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kind", "occurred_at"], name: "index_rp_events_on_kind_and_occurred_at"
+    t.index ["kind", "subject", "occurred_at"], name: "index_rp_events_on_kind_subject_and_occurred_at"
+  end
+
+  create_table "rails_pulse_exception_groups", force: :cascade do |t|
+    t.string "fingerprint", null: false, comment: "SHA256 of exception_class + relative first app-code location"
+    t.string "exception_class", null: false, comment: "e.g. ActiveRecord::RecordNotFound"
+    t.string "location", comment: "Relative first app-code frame, e.g. app/models/user.rb#save"
+    t.text "message", comment: "Message from the most recent occurrence"
+    t.datetime "first_seen_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.integer "occurrence_count", default: 0, null: false
+    t.string "status", default: "open", null: false, comment: "open, resolved, ignored"
+    t.datetime "resolved_at", comment: "When the group was last resolved"
+    t.boolean "preserve", default: false, null: false, comment: "Exempt from all automatic cleanup including occurrence rows"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exception_class"], name: "index_rp_exception_groups_on_class"
+    t.index ["fingerprint"], name: "index_rp_exception_groups_on_fingerprint", unique: true
+    t.index ["last_seen_at"], name: "index_rp_exception_groups_on_last_seen_at"
+    t.index ["status"], name: "index_rp_exception_groups_on_status"
+  end
+
+  create_table "rails_pulse_exception_occurrences", force: :cascade do |t|
+    t.bigint "exception_group_id", null: false, comment: "FK to the group this occurrence belongs to"
+    t.string "exception_class", null: false
+    t.text "message"
+    t.text "backtrace", comment: "JSON array of {file, line, method} frames (first 50)"
+    t.string "request_url", comment: "Nullable — web requests only"
+    t.string "request_method", comment: "GET, POST, etc."
+    t.string "environment", comment: "production, staging, etc."
+    t.string "deploy_sha", comment: "Captured at occurrence time — cannot backfill later"
+    t.text "request_params", comment: "JSON hash of filtered request params — web requests only"
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exception_group_id"], name: "index_rp_exception_occurrences_on_group_id"
+    t.index ["occurred_at"], name: "index_rp_exception_occurrences_on_occurred_at"
+  end
+
+  create_table "rails_pulse_job_runs", force: :cascade do |t|
+    t.bigint "job_id", null: false, comment: "Link to job definition"
+    t.string "run_id", null: false, comment: "Adapter specific run id"
+    t.decimal "duration", precision: 15, scale: 6, comment: "Execution duration in milliseconds"
+    t.string "status", null: false, comment: "Execution status"
+    t.string "error_class", comment: "Error class name"
+    t.text "error_message", comment: "Error message"
+    t.integer "attempts", default: 0, null: false, comment: "Retry attempts"
+    t.datetime "occurred_at", precision: nil, null: false, comment: "When the job started"
+    t.datetime "enqueued_at", precision: nil, comment: "When the job was enqueued"
+    t.text "arguments", comment: "Serialized arguments"
+    t.string "adapter", comment: "Queue adapter"
+    t.text "tags", comment: "Execution tags"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["job_id", "occurred_at"], name: "index_rails_pulse_job_runs_on_job_and_occurred"
+    t.index ["job_id", "status"], name: "index_rails_pulse_job_runs_on_job_and_status"
+    t.index ["job_id"], name: "index_rails_pulse_job_runs_on_job_id"
+    t.index ["occurred_at"], name: "index_rails_pulse_job_runs_on_occurred_at"
+    t.index ["run_id"], name: "index_rails_pulse_job_runs_on_run_id", unique: true
+    t.index ["status"], name: "index_rails_pulse_job_runs_on_status"
+  end
+
+  create_table "rails_pulse_jobs", force: :cascade do |t|
+    t.string "name", null: false, comment: "Job class name"
+    t.string "queue_name", comment: "Default queue"
+    t.text "description", comment: "Optional description"
+    t.integer "runs_count", default: 0, null: false, comment: "Cache of total runs"
+    t.integer "failures_count", default: 0, null: false, comment: "Cache of failed runs"
+    t.integer "retries_count", default: 0, null: false, comment: "Cache of retried runs"
+    t.decimal "avg_duration", precision: 15, scale: 6, comment: "Average duration in milliseconds"
+    t.decimal "p95_duration", precision: 15, scale: 6, comment: "95th percentile duration in milliseconds"
+    t.decimal "p99_duration", precision: 15, scale: 6, comment: "99th percentile duration in milliseconds"
+    t.text "tags", comment: "JSON array of tags"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_rails_pulse_jobs_on_name", unique: true
+    t.index ["queue_name"], name: "index_rails_pulse_jobs_on_queue"
+    t.index ["runs_count"], name: "index_rails_pulse_jobs_on_runs_count"
+  end
+
+  create_table "rails_pulse_operations", force: :cascade do |t|
+    t.bigint "request_id", comment: "Link to the request"
+    t.bigint "job_run_id", comment: "Link to a background job execution"
+    t.bigint "query_id", comment: "Link to the normalized SQL query"
+    t.string "operation_type", null: false, comment: "Type of operation (e.g., database, view, gem_call)"
+    t.string "label", null: false, comment: "Display label: normalized SQL (≤255) for sql ops, controller#action / render path / cache key etc. for others"
+    t.decimal "duration", precision: 15, scale: 6, null: false, comment: "Operation duration in milliseconds"
+    t.string "codebase_location", comment: "File and line number (e.g., app/models/user.rb:25)"
+    t.float "start_time", default: 0.0, null: false, comment: "Operation start time in milliseconds"
+    t.datetime "occurred_at", precision: nil, null: false, comment: "When the request started"
+    t.integer "row_count", comment: "Number of rows returned (SQL operations, Rails 7.1+)"
+    t.boolean "cache_hit", comment: "Whether a cache_read operation hit the cache"
+    t.text "actual_sql", comment: "Actual SQL that ran for sql operations — comment-stripped, unparameterized, unbounded"
+    t.text "repeated_query_group", comment: "Normalized SQL key identifying an N+1 group"
+    t.integer "repetition_count", comment: "Number of times this query pattern repeated in the request"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at", "query_id"], name: "idx_operations_for_aggregation"
+    t.index ["job_run_id"], name: "index_rails_pulse_operations_on_job_run_id"
+    t.index ["occurred_at", "duration", "operation_type"], name: "index_rails_pulse_operations_on_time_duration_type"
+    t.index ["occurred_at", "query_id", "duration"], name: "index_rails_pulse_operations_hourly_rollup"
+    t.index ["operation_type"], name: "index_rails_pulse_operations_on_operation_type"
+    t.index ["query_id", "duration", "occurred_at"], name: "index_rails_pulse_operations_query_performance"
+    t.index ["query_id", "occurred_at"], name: "index_rails_pulse_operations_on_query_and_time"
+    t.index ["request_id"], name: "index_rails_pulse_operations_on_request_id"
+    t.check_constraint "request_id IS NOT NULL OR job_run_id IS NOT NULL", name: "rails_pulse_operations_request_or_job_run"
+  end
+
+  create_table "rails_pulse_queries", force: :cascade do |t|
+    t.string "hashed_sql", limit: 32, null: false, comment: "MD5 hash of normalized SQL for fast lookups and uniqueness"
+    t.text "normalized_sql", null: false, comment: "Full normalized SQL query string (e.g., SELECT * FROM users WHERE id = ?)"
+    t.datetime "analyzed_at", comment: "When query analysis was last performed"
+    t.text "explain_plan", comment: "EXPLAIN output from actual SQL execution"
+    t.text "issues", comment: "JSON array of detected performance issues"
+    t.text "metadata", comment: "JSON object containing query complexity metrics"
+    t.text "query_stats", comment: "JSON object with query characteristics analysis"
+    t.text "backtrace_analysis", comment: "JSON object with call chain and N+1 detection"
+    t.text "index_recommendations", comment: "JSON array of database index recommendations"
+    t.text "n_plus_one_analysis", comment: "JSON object with enhanced N+1 query detection results"
+    t.text "suggestions", comment: "JSON array of optimization recommendations"
+    t.text "tags", comment: "JSON array of tags for filtering and categorization"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hashed_sql"], name: "index_rails_pulse_queries_on_hashed_sql", unique: true
+  end
+
+  create_table "rails_pulse_requests", force: :cascade do |t|
+    t.bigint "route_id", null: false, comment: "Link to the route"
+    t.string "method", comment: "HTTP method used for this request (e.g., GET, POST)"
+    t.decimal "duration", precision: 15, scale: 6, null: false, comment: "Total request duration in milliseconds"
+    t.integer "status", null: false, comment: "HTTP status code (e.g., 200, 500)"
+    t.boolean "is_error", default: false, null: false, comment: "True if status >= 500"
+    t.string "request_uuid", null: false, comment: "Unique identifier for the request (e.g., UUID)"
+    t.string "controller_action", comment: "Controller and action handling the request (e.g., PostsController#show)"
+    t.datetime "occurred_at", precision: nil, null: false, comment: "When the request started"
+    t.text "tags", comment: "JSON array of tags for filtering and categorization"
+    t.integer "response_size_bytes", comment: "HTTP response body size in bytes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at", "route_id"], name: "idx_requests_for_aggregation"
+    t.index ["occurred_at"], name: "index_rails_pulse_requests_on_occurred_at"
+    t.index ["request_uuid"], name: "index_rails_pulse_requests_on_request_uuid", unique: true
+    t.index ["route_id", "occurred_at"], name: "index_rails_pulse_requests_on_route_id_and_occurred_at"
+    t.index ["route_id"], name: "index_rails_pulse_requests_on_route_id"
+  end
+
+  create_table "rails_pulse_rollups", force: :cascade do |t|
+    t.string "rollupable_type", null: false
+    t.bigint "rollupable_id", null: false, comment: "Link to Route or Query"
+    t.datetime "period_start", null: false, comment: "Start of the hour the folded requests occurred in"
+    t.string "writer_id", null: false, comment: "host:pid:uuid of the writer incarnation that owns the row; merged:<rollup id> once a route merge retires it"
+    t.integer "count", default: 0, null: false, comment: "Folded requests (route rows) or operations (query rows)"
+    t.integer "error_count", default: 0, null: false, comment: "Folded 5xx requests; always 0 on query rows"
+    t.integer "status_2xx", default: 0, null: false, comment: "Folded 2xx responses; always 0 on query rows"
+    t.integer "status_3xx", default: 0, null: false, comment: "Folded 3xx responses; always 0 on query rows"
+    t.integer "status_4xx", default: 0, null: false, comment: "Folded 4xx responses; always 0 on query rows"
+    t.integer "status_5xx", default: 0, null: false, comment: "Folded 5xx responses; always 0 on query rows"
+    t.decimal "sum_duration", precision: 20, scale: 6, default: "0.0", null: false, comment: "Exact sum of folded durations in milliseconds"
+    t.decimal "sum_square_duration", precision: 30, scale: 6, default: "0.0", null: false, comment: "Exact sum of squared durations, for pooled stddev"
+    t.decimal "min_duration", precision: 15, scale: 6, comment: "Smallest folded duration in milliseconds"
+    t.decimal "max_duration", precision: 15, scale: 6, comment: "Largest folded duration in milliseconds"
+    t.text "histogram", comment: "JSON of DurationHistogram bucket index => count, for percentiles"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["period_start"], name: "index_rails_pulse_rollups_on_period_start"
+    t.index ["rollupable_type", "rollupable_id", "period_start", "writer_id"], name: "idx_pulse_rollups_unique", unique: true
+  end
+
+  create_table "rails_pulse_routes", force: :cascade do |t|
+    t.text "http_methods", null: false, comment: "JSON array of HTTP methods accepted by this route (e.g., [\"GET\",\"POST\"])"
+    t.string "path", null: false, comment: "Normalized request path (e.g., /posts/:id)"
+    t.text "tags", comment: "JSON array of tags for filtering and categorization"
+    t.string "controller_action", comment: "Rails controller and action handling this route (e.g., articles#show)"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["controller_action", "path"], name: "index_rails_pulse_routes_on_controller_action_and_path", unique: true
+    t.index ["path"], name: "index_rails_pulse_routes_on_path"
+    t.index ["path"], name: "index_rails_pulse_routes_on_path_without_action", unique: true, where: "(controller_action IS NULL)"
+  end
+
+  create_table "rails_pulse_summaries", force: :cascade do |t|
+    t.datetime "period_start", null: false, comment: "Start of the aggregation period"
+    t.datetime "period_end", null: false, comment: "End of the aggregation period"
+    t.string "period_type", null: false, comment: "Aggregation period type: hour, day, week, month"
+    t.string "summarizable_type", null: false
+    t.bigint "summarizable_id", null: false, comment: "Link to Route or Query"
+    t.integer "count", default: 0, null: false, comment: "Total number of requests/operations"
+    t.float "avg_duration", comment: "Average duration in milliseconds"
+    t.float "min_duration", comment: "Minimum duration in milliseconds"
+    t.float "max_duration", comment: "Maximum duration in milliseconds"
+    t.float "p50_duration", comment: "50th percentile duration"
+    t.float "p95_duration", comment: "95th percentile duration"
+    t.float "p99_duration", comment: "99th percentile duration"
+    t.float "total_duration", comment: "Total duration in milliseconds"
+    t.float "stddev_duration", comment: "Standard deviation of duration"
+    t.integer "error_count", default: 0, comment: "Number of error responses (5xx)"
+    t.integer "success_count", default: 0, comment: "Number of successful responses"
+    t.integer "status_2xx", default: 0, comment: "Number of 2xx responses"
+    t.integer "status_3xx", default: 0, comment: "Number of 3xx responses"
+    t.integer "status_4xx", default: 0, comment: "Number of 4xx responses"
+    t.integer "status_5xx", default: 0, comment: "Number of 5xx responses"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_rails_pulse_summaries_on_created_at"
+    t.index ["period_start"], name: "index_rails_pulse_summaries_on_period_start"
+    t.index ["period_type", "period_start"], name: "index_rails_pulse_summaries_on_period"
+    t.index ["summarizable_id"], name: "index_rails_pulse_summaries_on_summarizable_id"
+    t.index ["summarizable_type", "summarizable_id", "period_type", "period_start"], name: "idx_pulse_summaries_unique", unique: true
+    t.index ["summarizable_type", "summarizable_id"], name: "index_rails_pulse_summaries_on_summarizable"
+  end
+
   create_table "refer_referral_codes", force: :cascade do |t|
     t.string "referrer_type", null: false
     t.bigint "referrer_id", null: false
@@ -1123,6 +1402,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
   add_foreign_key "pay_subscriptions", "pay_customers", column: "customer_id"
   add_foreign_key "projects", "memberships"
   add_foreign_key "projects", "organizations"
+  add_foreign_key "rails_pulse_exception_occurrences", "rails_pulse_exception_groups", column: "exception_group_id"
+  add_foreign_key "rails_pulse_job_runs", "rails_pulse_jobs", column: "job_id"
+  add_foreign_key "rails_pulse_operations", "rails_pulse_job_runs", column: "job_run_id"
+  add_foreign_key "rails_pulse_operations", "rails_pulse_queries", column: "query_id"
+  add_foreign_key "rails_pulse_operations", "rails_pulse_requests", column: "request_id"
+  add_foreign_key "rails_pulse_requests", "rails_pulse_routes", column: "route_id"
   add_foreign_key "refer_visits", "refer_referral_codes", column: "referral_code_id"
   add_foreign_key "saml_auth_requests", "sso_connections", on_delete: :cascade
   add_foreign_key "scim_connections", "organizations", on_delete: :cascade

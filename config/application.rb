@@ -42,6 +42,10 @@ module Moneygun
     config.active_support.message_serializer = :json
     config.middleware.delete Rack::Runtime
 
+    # Like the other engines' models, the console audit models stay off ApplicationRecord.
+    config.console1984.base_record_class = "::ActiveRecord::Base"
+    config.audits1984.base_controller_class = "Admin::ConsoleAudits::BaseController"
+
     config.to_prepare do
       Noticed::Notification.include Noticed::NotificationExtensions
     end

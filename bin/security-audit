@@ -104,7 +104,7 @@ else
 fi
 
 section "Application data"
-app=$(bin/production rails runner 'puts %(__APP__ rogue_audit=#{AuditLog.where.not(actor_kind: AuditLog::ACTOR_KINDS).count} odd_users=#{User.where(%q{email NOT LIKE ?}, %q{%@%}).count})' 2>/dev/null | grep -oE '__APP__ rogue_audit=[0-9]+ odd_users=[0-9]+' | head -1)
+app=$(CONSOLE_REASON="Security audit" bin/production rails runner 'puts %(__APP__ rogue_audit=#{AuditLog.where.not(actor_kind: AuditLog::ACTOR_KINDS).count} odd_users=#{User.where(%q{email NOT LIKE ?}, %q{%@%}).count})' 2>/dev/null | grep -oE '__APP__ rogue_audit=[0-9]+ odd_users=[0-9]+' | head -1)
 if [ "$app" = "__APP__ rogue_audit=0 odd_users=0" ]; then ok "no undefined audit actors or malformed accounts"; elif [ -z "$app" ]; then unver "application data not collected"; else warn "application anomalies: ${app#__APP__ }"; fi
 
 section "Result"

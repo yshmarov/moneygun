@@ -1,6 +1,6 @@
 # Admin panel
 
-Platform admins (`users.admin`, with two-factor sign-in on) get [Avo](https://avohq.io) at `/admin/avo`, and the tools beside it: jobs at `/jobs`, errors at `/errors`, feature flags at `/feature_flags`, the database at `/pghero` and health checks at `/healthcheck`. `AdminConstraint` in `config/routes/admin.rb` guards them all, and answers 404 to everyone else.
+Platform admins (`users.admin`, with two-factor sign-in on) get [Avo](https://avohq.io) at `/admin/avo`, and the tools beside it: jobs at `/jobs`, errors at `/errors`, slow pages at `/pulse`, feature flags at `/feature_flags`, the database at `/pghero`, production console sessions at `/console_audits` and health checks at `/healthcheck`. `AdminConstraint` in `config/routes/admin.rb` guards them all, and answers 404 to everyone else.
 
 Resources are in `app/avo/resources`, actions in `app/avo/actions`.
 
@@ -61,7 +61,7 @@ Whatever you tick, the policies hold:
 - It never sees tokens, webhook secrets, an invitation's link, the arguments of a job or the context of an error.
 - Banning the admin, or removing their admin rights, stops their connections at once.
 
-Two tools of our own come on top of Avo's: `healthcheck` and `database_health`. Add more in `app/tools` and list them in `config/initializers/avo.rb`. Connections, with a log of their calls, are under System in the sidebar.
+Three tools of our own come on top of Avo's: `healthcheck`, `database_health` and `rails_pulse`, which finds slow routes and their queries. Add more in `app/tools` and list them in `config/initializers/avo.rb`. Connections, with a log of their calls, are under System in the sidebar.
 
 `AVO_MCP_PATH` defaults to `/admin/mcp`. Pick a path nobody can guess for production, so scanners do not find the page. It is not a password: signing in is what protects the server.
 

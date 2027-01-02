@@ -34,7 +34,9 @@ Rails.application.configure do
     clamav_signature_update: { cron: "0 4 * * *", class: "ActiveStorageClamav::UpdateSignaturesJob" },
     capture_pghero_query_stats: { cron: "*/15 * * * *", class: "PgHero::CaptureQueryStatsJob" },
     capture_pghero_space_stats: { cron: "30 5 * * *", class: "PgHero::CaptureSpaceStatsJob" },
-    clean_pghero_stats: { cron: "45 5 * * *", class: "PgHero::CleanStatsJob" }
+    clean_pghero_stats: { cron: "45 5 * * *", class: "PgHero::CleanStatsJob" },
+    rails_pulse_summaries: { cron: "5 * * * *", class: "RailsPulse::SummaryJob" },
+    rails_pulse_cleanup: { cron: "15 1 * * *", class: "RailsPulse::CleanupJob" }
   }
 
   # On a fresh signature volume the daily 4am cron would leave uploads

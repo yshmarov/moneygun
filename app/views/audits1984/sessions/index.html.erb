@@ -1,0 +1,18 @@
+<%= render "audits1984/sessions/filter", filtered_sessions: @filtered_sessions %>
+
+<% sessions = @sessions.preload(:user, :audits, :sensitive_accesses).to_a %>
+<article class="message is-info">
+  <div class="message-body">
+    <%= t(".summary",
+          total: sessions.size,
+          pending: sessions.count { |entry| entry.audits.empty? },
+          approved: sessions.count { |entry| entry.audits.any?(&:approved?) },
+          flagged: sessions.count { |entry| entry.audits.any?(&:flagged?) }) %>
+  </div>
+</article>
+
+<turbo-frame id="sessions">
+  <div class="sessions">
+    <%= render partial: "audits1984/sessions/session", collection: sessions, cached: true %>
+  </div>
+</turbo-frame>

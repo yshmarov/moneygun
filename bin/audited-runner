@@ -1,0 +1,16 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+APP_PATH = File.expand_path("../config/application", __dir__)
+require APP_PATH
+require "rails/command"
+
+operator, reason = ARGV.shift(2)
+
+# Rails runs this hook after boot, before replacing ARGV with script arguments.
+Moneygun::Application.runner do
+  RunnerAudit.record!(operator:, reason:, arguments: ARGV)
+  AgentRunner.install!(operator:)
+end
+
+Rails::Command.invoke("runner", ARGV)

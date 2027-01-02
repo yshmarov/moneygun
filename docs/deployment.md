@@ -158,9 +158,14 @@ bin/production console                  # Rails console
 bin/production dbc                      # database console
 bin/production shell                    # Bash
 bin/production rails some:task          # any bin/rails command, once
+CONSOLE_REASON="Check the queue" bin/production rails runner 'puts GoodJob::Job.count'
 ```
 
 `bin/production` starts a temporary container with the web role's own resource limits instead of reusing the serving container. It runs the release that is serving now, which after a rollback is not the latest image, and it holds the deploy lock, so no deploy or second diagnostic runs beside it. If the command fails, the lock stays: check that no container is left, then run `bin/kamal lock release`. A Rails process booted inside the live web container shares its memory limit with Puma and can get a worker OOM-killed, so never run consoles, runners or rake tasks with `--reuse` or `docker exec` there. The Kamal aliases `console`, `shell` and `dbc` still work, but use the latest image and take no lock. Lightweight inspection that does not boot Rails (logs, process lists, cgroup counters) is fine.
+
+**The production console and runner are recorded.** The console asks for your name and a reason and keeps every command. A runner takes the reason from `CONSOLE_REASON`, refuses to start without one, and keeps the code you ran. Platform admins review both at `/console_audits`; records are deleted after a year. Keep secrets and customer data out of the reason and the code. `shell`, `dbc` and other Rails commands are not recorded.
+
+The console shows encrypted attributes as ciphertext until you type `decrypt!`, which asks why. A runner reads them normally, except for AI agents: `bin/production` recognizes Claude Code and Codex, and for them reading an encrypted attribute raises `AgentRunner::Blocked`. Any other agent should set `CONSOLE_USER="agent:<name>"` to get the same limit. This stops accidents, not someone determined: raw SQL still returns the stored values, and what is not encrypted stays readable.
 
 The web container's default limit is 1536 MB (`WEB_MEMORY`): each Puma worker can creep to about 550 MB over a day, and a 1 GB cap killed workers whenever a container outlived roughly 15 hours. `MALLOC_CONF` trims jemalloc arenas to slow that creep, and `VIPS_CONCURRENCY=1` keeps libvips to one thread, because it sizes its pool from the host's cores and ignores Docker's CPU quota. Check the sum of the role limits against the host's RAM before raising either.
 
@@ -228,6 +233,10 @@ Other numbers are single log lines, each with fixed fields and no endpoint, orga
 | `journalctl -t host-usage`       | Load, disk, available memory and swap of the host, every 5 minutes        |
 
 An app that wants metrics in a monitoring service can subscribe to the `deliver.webhooks` and `tool_call.mcp` notifications, as `config/initializers/webhooks.rb` and `config/initializers/mcp_logging.rb` do.
+
+### Slow pages
+
+`/pulse` ([Rails Pulse](https://railspulse.com)) shows how fast each route and SQL query answers, from timings kept in the application's own database. Slow requests are stored with the queries they ran, and 5% of the rest. Routes are stored as patterns (`/organizations/:id`) and queries without their values. Numbers appear after the hourly summary job, and requests are deleted after 30 days. Settings are in `config/initializers/rails_pulse.rb`.
 
 ### Errors
 

@@ -109,6 +109,9 @@ Rails.application.configure do
   # }
   config.cache_store = :solid_cache_store
   config.active_job.queue_adapter = :good_job
+  # The production console asks who you are and why, and keeps what you typed: /console_audits.
+  config.console1984.ask_for_username_if_empty = true
+  config.console1984.incinerate_after = 1.year
   config.assume_ssl = true
   config.force_ssl = true
   config.active_record.encryption.primary_key = Rails.application.key_generator.generate_key("active-record-encryption-primary-key", 32)
